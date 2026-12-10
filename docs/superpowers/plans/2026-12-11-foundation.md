@@ -93,7 +93,7 @@ The user subsequently required the unchanged MuMu original to enter its home scr
 
 - [x] Verify current MuMu installation against the fixed official APK without modifying it.
 - [x] Research original update, SDK identity, login, gateway and initialization consumers.
-- [ ] Observe current original-game startup and supported identity modes after desktop unlock.
+- [x] Observe original startup and the official-account home through direct Android ADB. No local routing was configured, so this is not offline-account acceptance.
 - [ ] Prove supported pure-external local identity/network access; record an exact blocker if not possible under the unchanged-client boundary.
 - [ ] Implement only the proven access and home initialization contracts through the shared core, with failing tests and original-game evidence.
 - [ ] Demonstrate the original home screen, basic local state and cold-start persistence using the independent server App.
