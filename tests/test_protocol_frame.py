@@ -1,4 +1,5 @@
 import unittest
+from struct import pack
 
 
 class FrameTests(unittest.TestCase):
@@ -39,10 +40,41 @@ class FrameTests(unittest.TestCase):
     def test_oversized_header_is_rejected_without_waiting_for_body(self):
         p = self.protocol
         decoder = p.FrameDecoder(max_body_size=2)
-        with self.assertRaisesRegex(ValueError, "size"):
+        with self.assertRaisesRegex(p.FrameDecodeError, "size") as failed:
             decoder.feed(bytes.fromhex("0000000300000579"))
-        with self.assertRaises(ValueError):
-            decoder.feed(p.encode_frame(1, b""))
+        self.assertEqual(failed.exception.completed_frames, ())
+
+    def test_oversized_suffix_preserves_upgrade_across_read_boundaries(self):
+        p = self.protocol
+        payload = p.encode_envelope(1402, 7, {"cardId": 900001, "itemUid2Count": {9007199254740993: 1}})
+        upgrade = p.encode_frame(1402, payload)
+        read = p.encode_frame(1301, p.encode_envelope(1301, 8, {}))
+        rejected_header = pack(">II", 1048577, 1301)
+        wire = upgrade + rejected_header
+
+        for split in (0, len(upgrade) - 1, len(upgrade), len(wire) - 1):
+            with self.subTest(split=split):
+                decoder = p.FrameDecoder()
+                frames = decoder.feed(wire[:split])
+                with self.assertRaisesRegex(p.FrameDecodeError, "size") as failed:
+                    decoder.feed(wire[split:] + read)
+                frames.extend(failed.exception.completed_frames)
+                self.assertEqual(frames, [p.Frame(1402, payload)])
+                with self.assertRaisesRegex(p.FrameDecodeError, "cannot continue") as repeated:
+                    decoder.feed(read)
+                self.assertEqual(repeated.exception.completed_frames, ())
+                with self.assertRaisesRegex(p.FrameDecodeError, "cannot continue") as finished:
+                    decoder.finish()
+                self.assertEqual(finished.exception.completed_frames, ())
+
+    def test_oversized_suffix_reports_all_completed_frames_in_order(self):
+        p = self.protocol
+        decoder = p.FrameDecoder(max_body_size=2)
+        first = p.encode_frame(401, b"")
+        second = p.encode_frame(101402, b"bc")
+        with self.assertRaisesRegex(p.FrameDecodeError, "size") as failed:
+            decoder.feed(first + second + pack(">II", 3, 1301))
+        self.assertEqual(failed.exception.completed_frames, (p.Frame(401, b""), p.Frame(101402, b"bc")))
 
     def test_end_of_stream_rejects_truncated_header_and_body(self):
         p = self.protocol
@@ -51,8 +83,11 @@ class FrameTests(unittest.TestCase):
             with self.subTest(truncated=truncated):
                 decoder = p.FrameDecoder()
                 self.assertEqual(decoder.feed(truncated), [])
-                with self.assertRaisesRegex(ValueError, "truncated"):
+                with self.assertRaisesRegex(p.FrameDecodeError, "truncated") as failed:
                     decoder.finish()
+                self.assertEqual(failed.exception.completed_frames, ())
+                with self.assertRaisesRegex(p.FrameDecodeError, "cannot continue"):
+                    decoder.feed(packet)
 
     def test_encoder_rejects_unrepresentable_command_and_large_payload(self):
         p = self.protocol

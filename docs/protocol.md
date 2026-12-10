@@ -21,7 +21,9 @@ The gateway frames each protobuf `Msg` with two big-endian unsigned 32-bit words
 
 ## Limits and errors
 
-The default frame payload limit and the protobuf payload limit are each 1 MiB. Frame decoding supports split TCP reads and multiple frames in a read. `FrameDecoder.finish()` detects truncation when the stream ends. The protobuf reader checks field boundaries, varint width and nested group depth before reading values. The typed decoder rejects duplicate `head`, `body`, `cmd`, `sequence`, and `retCode` fields, a mismatched command, and invalid known field values.
+The default frame payload limit and the protobuf payload limit are each 1 MiB. Frame decoding supports split TCP reads and multiple frames in a read. An oversized frame header raises `FrameDecodeError`, a subclass of `ValueError`. Its `completed_frames` tuple holds the frames completed by the failing `feed()` call, in wire order. Dispatch those frames before closing the connection. `FrameDecoder.finish()` raises the same error with an empty tuple when the stream ends mid-frame. After a fatal framing error, further calls to `feed()` or `finish()` raise `FrameDecodeError` with an empty tuple.
+
+The protobuf reader checks field boundaries, varint width and nested group depth before reading values. The typed decoder rejects duplicate `head`, `body`, `cmd`, `sequence`, and `retCode` fields, a mismatched command, and invalid known field values.
 
 Unknown protobuf fields are skipped by typed decoding. `starfall_server.protocol.wire.inspect_fields` returns all top-level fields in wire order. Varints are integers and length-delimited, fixed32, fixed64, and group values retain their original bytes. The typed API raises `UnsupportedCommand` with `command` and `sequence` for an unregistered command after validating `Msg` and `Head`. An unregistered response ID of 100000 or greater can carry a generic empty body with a nonzero `retCode`.
 

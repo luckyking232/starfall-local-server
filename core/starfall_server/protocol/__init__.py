@@ -7,11 +7,12 @@ from .envelope import (
     decode_envelope,
     encode_envelope,
 )
-from .frame import Frame, FrameDecoder, encode_frame
+from .frame import Frame, FrameDecodeError, FrameDecoder, encode_frame
 
 __all__ = [
     "DecodedEnvelope",
     "Frame",
+    "FrameDecodeError",
     "FrameDecoder",
     "UnsupportedCommand",
     "command_for_name",

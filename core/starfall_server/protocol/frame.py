@@ -13,6 +13,14 @@ class Frame:
     payload: bytes
 
 
+class FrameDecodeError(ValueError):
+    """Fatal stream error with the complete frames decoded by the failing call."""
+
+    def __init__(self, message: str, completed_frames: tuple[Frame, ...] = ()):
+        super().__init__(message)
+        self.completed_frames = completed_frames
+
+
 def encode_frame(command: int, payload: bytes) -> bytes:
     if type(command) is not int or not 0 <= command <= _U32_MAX:
         raise ValueError("frame command must be a uint32")
@@ -35,8 +43,9 @@ class FrameDecoder:
         self._failed = False
 
     def feed(self, chunk: bytes) -> list[Frame]:
+        """Decode complete frames, reporting any valid prefix on a fatal error."""
         if self._failed:
-            raise ValueError("frame decoder cannot continue after an invalid stream")
+            raise FrameDecodeError("frame decoder cannot continue after an invalid stream")
 
         frames = []
         data = memoryview(chunk)
@@ -54,7 +63,7 @@ class FrameDecoder:
                 self._buffer.clear()
                 if size > self._limit:
                     self._failed = True
-                    raise ValueError("frame body exceeds size limit")
+                    raise FrameDecodeError("frame body exceeds size limit", tuple(frames))
                 if size:
                     self._pending = (size, command)
                     continue
@@ -69,7 +78,7 @@ class FrameDecoder:
     def finish(self) -> None:
         """Check that end of stream coincides with a frame boundary."""
         if self._failed:
-            raise ValueError("frame decoder cannot continue after an invalid stream")
+            raise FrameDecodeError("frame decoder cannot continue after an invalid stream")
         if self._pending is not None or self._buffer:
             self._failed = True
-            raise ValueError("truncated frame at end of stream")
+            raise FrameDecodeError("truncated frame at end of stream")
