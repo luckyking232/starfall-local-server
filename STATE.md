@@ -4,7 +4,7 @@ Updated: 2026-12-11 (Asia/Shanghai).
 
 ## Stage
 
-Approved design; building the collaboration foundation.
+Approved design; foundation implemented, completing independent review and CI promotion.
 
 ## User decisions
 
@@ -18,13 +18,17 @@ Approved design; building the collaboration foundation.
 
 - Upstream research revision: 2e6c246ff7594fbe9f9139d766d8cd62b5df6b08, MIT.
 - It has a replay transport, not dynamic player state; no Android application or CI. Import only audited research/attribution, not public captures or experimental scripts.
-- Old E:/FallStar/starfall-offline is retained as research evidence. Its code and player saves are outside this implementation scope.
+- The previous in-client offline project is retained as research evidence. Its code and player saves are outside this implementation scope.
 
 ## Current work
 
-- Establish the documents-only initialization, then feature/foundation.
-- Freeze runtime contracts, implement protocol and transactional core with focused tests, build Android host using the same core.
-- Integrate CI, Pages, independent review and test→main promotion. Validate downloads and public URLs before reporting them live.
+- Public repository created: https://github.com/luckyking232/starfall-local-server . Initial main/test contain documents and metadata only (25d8b2c); runtime code stays on feature/foundation until PR checks pass.
+- Protocol and SQLite core implemented and independently reviewed. Frame-prefix Important fixed and re-approved; 30 protocol tests plus 630 independent stream segmentations.
+- Same TCP runtime/JSON bridge powers PC and Android. Current local checks: 59 passed with warnings treated as errors. Synthetic fixture is explicit; no original game claims.
+- API35 clean-emulator RED at 4938426 proved missing bridge. GREEN at aa50509/run48594566239 passed Python3.11/3.13, real APK build and Android service/demo/notification-stop/restart persistence.
+- Full review requested a public LocalServer stop/start race fix, removing local paths and correcting build links. Fixes are applied, awaiting reviewer confirmation and updated CI.
+- main/test protection requires Foundation checks and PRs, blocks force push/deletion (including admin). Main promotion policy requires same-repository test. Pages enabled for workflow deployment only after main checks.
+- Next: finish PR to test, exact-head validation, test→main PR, verify main build/Pages and downloadable APK. Do not declare the site published before deployment completes.
 
 ## Acceptance still separate
 
