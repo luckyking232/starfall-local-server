@@ -20,6 +20,20 @@
 
 后续aa50509提供真实TCP平台桥，[运行48594566239](https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239)已实际全绿：Python3.11/3.13各57项，Android开发APK构建及干净API35模拟器的启动、原协议自检、通知停止、重启后状态保持均通过。最终PR/晋级/Pages结果随实测补记。本记录不会用前一次构建成功代替运行验证。
 
-## 边界
+## 最终基础基线
+
+独立复审批准的4eb0a5a，经PR #1进入test，再经[晋级PR #2](https://github.com/luckyking232/starfall-local-server/pull/2)进入main的8a9b2a1，文件树完全相同。[main运行48598228312](https://github.com/luckyking232/starfall-local-server/actions/runs/48598228312)七个作业全部成功：Python3.11/3.13各59项、Android构建与干净API35运行、进度校验、晋级门禁和Pages部署。
+
+公开Pages首页及progress.json实际HTTP200，均标记main/8a9b2a1和上述构建。最终APK单次下载后在本机复核：36,532,612字节，包名dev.starfall.localserver、0.1.0(1)、SDK24/35、arm64-v8a/x86_64、APK v2开发签名通过。内嵌19个Python核心模块均与该main源码的编译结果一致。
+
+APK SHA-256为`7c950333ce42135ef82c6f21fbf7c9d52bfb778807d111d43841fbea402969c4`，与CI随包SHA256SUMS一致。[基础预发布](https://github.com/luckyking232/starfall-local-server/releases/tag/v0.1.0-foundation)固定该构建，不把以后的文档更新误称为重新验收原游戏。
+
+同一开发包随后安装到用户MuMu Android15/API35：实际界面启动、自检通过，角色和背包同步版本1→2。停止服务并强停本应用后重新冷启动、开服，40,960字节开发数据库逐字节相同；电脑经临时ADB转发向嵌入核心发真实角色/背包查询，读回角色等级2/经验20、材料39、金币195及两同步版本2。未再次升级来代替恢复读值，转发在查询后移除。此项验证宿主与合成开发状态，未把原游戏主页算入通过。
+
+## 最新阶段范围
+
+用户随后要求本阶段必须以离线账户进入MuMu原版主页。基础基线仍有效，但本阶段不能据此宣布完成；[原版接入记录](../access.md)另记实际阶段与阻塞。
+
+## 使用边界
 
 当前传输会话以单TCP连接为单位。跨连接的原游戏登录/重连、缓存旧回包、更新/SDK/网关和完全断网冷启仍属于ACCESS-01。开发包使用debug签名，稳定发行签名和无损升级另行建设。

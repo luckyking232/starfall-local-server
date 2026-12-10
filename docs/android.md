@@ -4,7 +4,7 @@
 
 ## 安装与使用
 
-1. 安装 CI 产出的 Android 调试 APK，打开「星落本地服务端」。
+1. 从[基础版本发布页](https://github.com/luckyking232/starfall-local-server/releases/tag/v0.1.0-foundation)下载 `starfall-local-server-dev.apk`，或在 [CI](https://github.com/luckyking232/starfall-local-server/actions/workflows/ci.yml) 选择成功运行的 `android-dev-<commit>` 产物。校验随包 `SHA256SUMS` 后安装，打开「星落本地服务端」。这是 debug 签名开发包；稳定发行签名与跨构建无损升级仍待独立建设。
 2. 点「启动本地服务」。显示「正在本机监听」后，界面会列出本机地址、实际端口和开发档。Android 13 及以上可允许通知，从通知可以回到控制台或停止服务。
 3. 点「运行同核自检」。自检通过本机 TCP 网关读取角色和背包、执行一次升级并重新读取。升级与材料消耗会写入本应用的私有 SQLite 数据库。停止后重新启动会继续使用该合成开发档。
 4. 点「停止本地服务」关闭监听。App 检测到可启动的原游戏时，可点「打开原游戏」通过系统正常打开它。原客户端的更新、SDK、登录和网关接入属于待验证的 ACCESS-01。
