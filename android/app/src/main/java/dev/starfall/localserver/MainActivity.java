@@ -176,8 +176,11 @@ public final class MainActivity extends Activity {
                     before.optLong("item_sync"), after.optLong("item_sync")));
         } else {
             JSONObject details = result.optJSONObject("details");
-            show(demoResult, getString(R.string.demo_failure, details == null
-                    ? getString(R.string.demo_failure_unknown) : details.toString()));
+            String reason = result.optString("error", "");
+            if (reason.isEmpty()) {
+                reason = details == null ? getString(R.string.demo_failure_unknown) : details.toString();
+            }
+            show(demoResult, getString(R.string.demo_failure, reason));
         }
     }
 

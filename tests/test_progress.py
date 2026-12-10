@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -76,6 +77,17 @@ class ProgressSiteTests(unittest.TestCase):
             self.assertTrue((target / "app.js").is_file())
             self.assertTrue((target / "style.css").is_file())
             self.assertEqual(json.loads((target / "progress.json").read_text(encoding="utf-8"))["features"], data["features"])
+
+    def test_template_markers_in_feature_text_remain_literal(self):
+        module = self.generator()
+        data = self.data()
+        data["features"][0]["title"] = "Literal {{BRANCH}} {{COMMIT}}"
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "source.json"
+            source.write_text(json.dumps(data), encoding="utf-8")
+            page = module.build_site(source, Path(temporary) / "site", branch="test", commit="abc")
+            embedded = re.search(r'<script type="application/json" id="progress-data">(.*?)</script>', page.read_text(encoding="utf-8"), re.S)
+            self.assertEqual(json.loads(embedded.group(1))["features"], data["features"])
 
 
 if __name__ == "__main__":

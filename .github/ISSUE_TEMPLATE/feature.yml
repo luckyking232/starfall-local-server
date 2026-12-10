@@ -1,0 +1,30 @@
+name: 功能认领
+description: 按模块和完整流程认领下一项工作
+title: "[功能编号] 任务标题"
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 玩家或开发者目标
+      description: 写清完整操作流程，关联进度编号与原版依据。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 模块、文件与协作边界
+      description: 列出负责范围、依赖接口和可能受影响的消费者。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收与证据
+      description: 成功、失败零写、通知、重试和重启等；明确宿主/Android/原游戏范围。
+    validations:
+      required: true
+  - type: textarea
+    id: ownership
+    attributes:
+      label: 负责人和依赖
+      description: 未认领时留空；先和已有任务协调，避免修改同一共享文件。

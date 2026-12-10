@@ -159,7 +159,7 @@ public final class LocalServerService extends Service {
             if (status.optBoolean("running")) {
                 publish(Phase.RUNNING, status, null, null);
             } else {
-                failListener(status, getString(R.string.error_listener));
+                failListener(status, status.optString("error", getString(R.string.error_listener)));
             }
         }, failure -> failListener(null, failure.toString()));
     }

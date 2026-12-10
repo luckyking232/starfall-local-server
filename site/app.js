@@ -8,7 +8,7 @@ const link = (text, url) => { const node = element("a",text); node.href=url; nod
 const repo=data.project.repository;
 document.getElementById("repository").href=repo;
 document.getElementById("contribute").href=repo+"/blob/main/CONTRIBUTING.md";
-document.getElementById("download").href=repo+"/releases";
+document.getElementById("download").href=repo+"/actions/workflows/ci.yml";
 if(data.build.run_url){const run=document.getElementById("run");run.href=data.build.run_url;run.hidden=false;}
 const stats=[
  [data.features.filter(f=>f.area==="foundation").length,"协作底座工作项"],

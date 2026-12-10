@@ -1,0 +1,27 @@
+name: 问题报告
+description: 提交可复现问题与已脱敏证据
+title: "[Bug] 问题标题"
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 提交 / APK版本 / 运行环境
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤和前置状态
+      description: 说明使用合成开发档还是独立原游戏验收；不要上传Token、个人归档或raw抓包。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际结果与预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 已脱敏证据与影响范围

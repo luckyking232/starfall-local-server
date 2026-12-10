@@ -80,7 +80,8 @@ def build_site(source, output, *, commit="local", branch="local", run_url=""):
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     safe_json = encoded.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
     template = (ROOT / "site/index.html").read_text(encoding="utf-8")
-    template = template.replace("{{PROGRESS_JSON}}", safe_json).replace("{{COMMIT}}", html.escape(commit)).replace("{{BRANCH}}", html.escape(branch))
+    template = template.replace("{{COMMIT}}", html.escape(commit)).replace("{{BRANCH}}", html.escape(branch))
+    template = template.replace("{{PROGRESS_JSON}}", safe_json)
     (output / "index.html").write_text(template, encoding="utf-8")
     (output / "progress.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     for filename in ("style.css", "app.js"):
