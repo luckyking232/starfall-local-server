@@ -25,6 +25,7 @@ class LocalServer:
         self.slot_id = slot_id
         self._requested_port = port
         self._port = 0
+        self._lifecycle_lock = threading.Lock()
         self._lock = threading.RLock()
         self._stopping = threading.Event()
         self._listener = None
@@ -44,7 +45,7 @@ class LocalServer:
                         and self._accept_thread.is_alive() and not self._stopping.is_set())
 
     def start(self):
-        with self._lock:
+        with self._lifecycle_lock, self._lock:
             if self.running:
                 return
             application = Application(self.data_dir)
@@ -58,38 +59,43 @@ class LocalServer:
                 listener.close()
                 application.close()
                 raise
-            self._stopping.clear()
+            # An accept or worker which outlives its join keeps its own stop signal.
+            self._stopping = threading.Event()
             self._port = listener.getsockname()[1]
             self._application = application
             self._listener = listener
-            self._accept_thread = threading.Thread(target=self._accept, args=(listener, application), daemon=True, name="starfall-listener")
+            self._accept_thread = threading.Thread(
+                target=self._accept, args=(listener, application, self._stopping),
+                daemon=True, name="starfall-listener",
+            )
             self._accept_thread.start()
 
     def stop(self):
-        with self._lock:
-            self._stopping.set()
-            listener, self._listener = self._listener, None
-            accept_thread, self._accept_thread = self._accept_thread, None
-            clients, workers = list(self._clients), list(self._workers)
-            application, self._application = self._application, None
-            if listener:
-                listener.close()
-            for client in clients:
-                try:
-                    client.shutdown(socket.SHUT_RDWR)
-                except OSError:
-                    pass
-                client.close()
-        if accept_thread and accept_thread is not threading.current_thread():
-            accept_thread.join(timeout=2)
-        for worker in workers:
-            if worker is not threading.current_thread():
-                worker.join(timeout=6)
-        if application:
-            application.close()
+        with self._lifecycle_lock:
+            with self._lock:
+                self._stopping.set()
+                listener, self._listener = self._listener, None
+                accept_thread, self._accept_thread = self._accept_thread, None
+                clients, workers = list(self._clients), list(self._workers)
+                application, self._application = self._application, None
+                if listener:
+                    listener.close()
+                for client in clients:
+                    try:
+                        client.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+                    client.close()
+            if accept_thread and accept_thread is not threading.current_thread():
+                accept_thread.join(timeout=2)
+            for worker in workers:
+                if worker is not threading.current_thread():
+                    worker.join(timeout=6)
+            if application:
+                application.close()
 
-    def _accept(self, listener, application):
-        while not self._stopping.is_set():
+    def _accept(self, listener, application, stopping):
+        while not stopping.is_set():
             try:
                 client, _ = listener.accept()
             except socket.timeout:
@@ -98,13 +104,16 @@ class LocalServer:
                 return
             client.settimeout(0.5)
             with self._lock:
-                if self._stopping.is_set():
+                if stopping.is_set():
                     client.close()
                     return
                 if len(self._clients) >= 16:
                     client.close()
                     continue
-                worker = threading.Thread(target=self._handle, args=(client, application), daemon=True, name="starfall-session")
+                worker = threading.Thread(
+                    target=self._handle, args=(client, application, stopping),
+                    daemon=True, name="starfall-session",
+                )
                 self._clients.add(client)
                 self._workers.add(worker)
                 worker.start()
@@ -130,11 +139,11 @@ class LocalServer:
         packets.append(encode_frame(response_command, encode_envelope(response_command, request.sequence, outcome.body, outcome.ret_code)))
         client.sendall(b"".join(packets))
 
-    def _handle(self, client, application):
+    def _handle(self, client, application, stopping):
         session_id = uuid.uuid4().hex
         decoder = FrameDecoder()
         try:
-            while not self._stopping.is_set():
+            while not stopping.is_set():
                 try:
                     chunk = client.recv(65536)
                 except socket.timeout:

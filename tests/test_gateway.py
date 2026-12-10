@@ -2,8 +2,11 @@ import importlib.util
 import socket
 import struct
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest.mock import patch
 
 from starfall_server.protocol import FrameDecoder, decode_envelope, encode_envelope, encode_frame
 
@@ -105,6 +108,41 @@ class GatewayTests(unittest.TestCase):
         self.server.start()
         reopened, _ = self.peer().call(1401, 3, {})
         self.assertEqual(reopened.body, state.body)
+
+    def test_restart_rejects_a_connection_accepted_before_stop(self):
+        self.server.stop()
+        accepted = threading.Event()
+        release_accept = threading.Event()
+        real_accept = socket.socket.accept
+
+        def pause_first_accept(listener):
+            connection = real_accept(listener)
+            if not accepted.is_set():
+                accepted.set()
+                release_accept.wait()
+            return connection
+
+        with patch.object(socket.socket, "accept", pause_first_accept), ThreadPoolExecutor(2) as calls:
+            self.server.start()
+            try:
+                old_peer = self.peer()
+                self.assertTrue(accepted.wait(3), "old listener did not accept the socket")
+                stopped = calls.submit(self.server.stop)
+                self.assertTrue(self.server._stopping.wait(3), "stop did not begin")
+                restarted = calls.submit(self.server.start)
+                # Hold accept beyond stop's bounded join. It must not admit the peer after restart.
+                stopped.result(timeout=5)
+                restarted.result(timeout=5)
+            finally:
+                release_accept.set()
+
+        try:
+            response, _ = old_peer.call(1401, 1, {})
+        except (EOFError, ConnectionError):
+            pass
+        else:
+            self.fail(f"old peer returned ret_code={response.ret_code} after restart")
+        self.assertEqual(self.peer().call(1401, 1, {})[0].ret_code, 0)
 
     def test_unknown_request_has_a_nonzero_response_and_session_stays_usable(self):
         peer = self.peer()
