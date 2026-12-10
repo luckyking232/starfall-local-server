@@ -4,13 +4,13 @@ Updated: 2026-12-11 (Asia/Shanghai).
 
 ## Stage
 
-Approved design; foundation implemented, completing independent review and CI promotion.
+Extensible foundation accepted through independent review and test/main PRs. The user has now made unchanged-original-game access a required goal of this stage: on the local MuMu emulator, use an offline account to enter the original home screen through our independent server App. Foundation self-tests alone do not complete this stage.
 
 ## User decisions
 
 - Create a new independent repository under the user's luckyking232 account.
 - Keep the original game APK, resources and execution logic unchanged. Add only our independent server App.
-- Deliver the extensible shared-core foundation first. Original-game cold-start connectivity is a separate acceptance gate; it is not required to pretend that the foundation is already a playable offline game.
+- Earlier boundary: deliver the extensible shared-core foundation first and verify original-game access separately. Latest user instruction expands this stage to include the actual MuMu original-game offline-account home screen; ACCESS-01 is now required before claiming this stage complete. Keep host/demo and unchanged-game evidence separate.
 - Use test to main, PR/check gates, automatic APK builds, and a GitHub Pages progress site.
 - The approved design uses an Android native host, shared Python core and SQLite.
 
@@ -22,14 +22,36 @@ Approved design; foundation implemented, completing independent review and CI pr
 
 ## Current work
 
-- Public repository created: https://github.com/luckyking232/starfall-local-server . Initial main/test contain documents and metadata only (25d8b2c); runtime code stays on feature/foundation until PR checks pass.
+- Public repository created: https://github.com/luckyking232/starfall-local-server . The initial documents-only baseline is 25d8b2c. Runtime implementation entered test through PR #1, then main through PR #2; no runtime code was pushed directly to a protected branch.
 - Protocol and SQLite core implemented and independently reviewed. Frame-prefix Important fixed and re-approved; 30 protocol tests plus 630 independent stream segmentations.
 - Same TCP runtime/JSON bridge powers PC and Android. Current local checks: 59 passed with warnings treated as errors. Synthetic fixture is explicit; no original game claims.
 - API35 clean-emulator RED at 4938426 proved missing bridge. GREEN at aa50509/run48594566239 passed Python3.11/3.13, real APK build and Android service/demo/notification-stop/restart persistence.
-- Full review requested a public LocalServer stop/start race fix, removing local paths and correcting build links. Fixes are applied, awaiting reviewer confirmation and updated CI.
+- Full review requested a public LocalServer stop/start race fix, removing local paths and correcting build links. All fixes received independent specification/quality approval at 4eb0a5a. Its push and PR CI both passed Python3.11/3.13 (59 each), APK build, clean Android35 runtime and progress validation.
+- PR #1 squashed to test at 261e56d; its push and promotion PR checks passed. PR #2 merged to main at 8a9b2a1. The implementation tree matches independently reviewed 4eb0a5a exactly.
 - main/test protection requires Foundation checks and PRs, blocks force push/deletion (including admin). Main promotion policy requires same-repository test. Pages enabled for workflow deployment only after main checks.
-- Next: finish PR to test, exact-head validation, test→main PR, verify main build/Pages and downloadable APK. Do not declare the site published before deployment completes.
+- main baseline8a9b2a1/run48598228312 passed all seven jobs including Pages deploy. Public page and progress.json each returned HTTP200 with that exact commit. APK checksum, identity, v2 debug signature, both ABIs and19 embedded shared-core modules were independently verified locally; details are in docs/evidence/foundation-verification.md.
+- v0.1.0-foundation is a public prerelease fixed at8a9b2a1, with the APK and SHA256SUMS. Both anonymous asset links returned200 and GitHub asset digests match local values. It explicitly does not complete the newly expanded original-home goal.
+- Installed that APK in the user's MuMu. Actual UI started the core and ran the real-protocol self-test (card/item sync1→2). Stopped, force-stopped only our App, cold-launched and restarted it:40,960-byte development database remained byte-identical. An external PC peer through temporary ADB forwarding then read level2/exp20, material39, coins195 and both sync2 from the embedded core. This is MuMu host evidence, not original-game access.
+
+## Next development work
+
+- ACCESS-01: https://github.com/luckyking232/starfall-local-server/issues/3 . Establish unchanged-game evidence for update, SDK/identity, gateway, login, cold start and city; do not infer this from the host demo.
+- GAME-01: https://github.com/luckyking232/starfall-local-server/issues/4 . Versioned import, backup/migration and explicit user-facing slot management.
+- GAME-02: https://github.com/luckyking232/starfall-local-server/issues/5 . Original versioned character rules and complete dependent consumers, replacing only explicitly synthetic rules after evidence is agreed.
+- Follow CONTRIBUTING.md: claim one bounded task, coordinate shared contracts, test the complete state/notification/consumer/restart chain, then feature/fix PR to test and promotion PR to main. Do not restart old in-client work from historical instructions.
 
 ## Acceptance still separate
 
 ACCESS-01: unchanged original-game update/SDK/login/gateway/cold-start/main-city chain. The foundation does not alter these to claim success.
+
+## Active access investigation
+
+- User reports an original Starfall installation in local MuMu and authorizes real practical testing. Verify its current version, signature, resource state and existing network adaptations before use; do not assume an old modified research installation is pristine.
+- Preserve existing game/account data and old in-client research. Use our own local account and record the real stage reached; do not use official credentials or modify the original game files/process to pass acceptance.
+- First normal-sandbox ADB inventory found no device and CIM access was denied. Retry the same inventory under controlled execution before diagnosing MuMu as absent or broken.
+- Controlled MuMu manager inventory found the existing Android15 instance stopped. Launched instance0 normally, then connected its reported localhost:16384 ADB endpoint. Original installed package is 2.0.0/build23, target31, non-debuggable; APK SHA256 ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad matches the frozen official APK. No external files/o directory or global HTTP proxy was present.
+- Started the original public PnAppStartUpActivity with normal MAIN/LAUNCHER intent; Android reports cold launch success into UnityPlayerActivity. Windows UI capture then encountered a locked desktop and paused. User unlocked and corrected that Android ADB is independent: resumed direct Android screencap/state inspection, with no dependency on desktop UI. Do not claim login or home from process existence.
+- Independent original-APK evidence: SDK guest mode sends channel api/login; cached identity callbacks still have a cold-process api/init dependency, whose initialized flag is not persistent. No public offline-account mode was found. Do not inspect or transmit real JWTs to test this. Practical UI and the pure external feasibility gate remain open.
+- Direct ADB screencap first observed original title/START. After the short START tap and asynchronous loading, returning through our App's normal game-launch button actually showed the official-account home with a system notice. No local routing was configured: this is the original official service path, not an offline account or ACCESS-01 success. No official gameplay/reward/upgrade action was performed. Native display/input viewport is1600x900, rotation90.
+- A clarification is pending on whether this stage must be completely offline from cold start, or may temporarily retain channel SDK networking while game account/data use the local service. Do not silently adopt the weaker boundary; the accepted unchanged-client constraints remain in force.
+- A bounded Wi-Fi isolation with a preinstalled host-RPC recovery reproduced ADB shell timeouts despite cached get-state=device. Host RPC restored Wi-Fi and controlled ADB verified wifi_on=1. Do not repeat blind Wi-Fi toggles. A temporary PC rejection-proxy preflight was unreachable across execution boundaries; Android proxy was never changed (baseline null) and no reverse mapping was added for that attempt.

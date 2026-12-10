@@ -14,10 +14,11 @@
       "issue": null,
       "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
       "evidence": [
-        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48598228312",
+        "https://github.com/luckyking232/starfall-local-server/pull/2"
       ],
       "blocker": "",
-      "summary": "独立源仓、test/main必需PR与CI门禁已配置；首次完整晋级随本仓PR验证。"
+      "summary": "独立源仓、test/main 必需 PR 与 CI 门禁；已通过 PR #1 与晋级 PR #2 跑通。"
     },
     {
       "id": "FND-02",
@@ -28,7 +29,7 @@
       "issue": null,
       "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
       "evidence": [
-        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48598228312"
       ],
       "blocker": "",
       "summary": "双 u32 帧、typed Protobuf、精确 64 位 ID、分片和非法输入验证。"
@@ -42,7 +43,7 @@
       "issue": null,
       "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
       "evidence": [
-        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48598228312"
       ],
       "blocker": "",
       "summary": "独立槽、原子扣发、首次回执、错误回滚和重启保持。"
@@ -56,7 +57,7 @@
       "issue": null,
       "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
       "evidence": [
-        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48598228312"
       ],
       "blocker": "",
       "summary": "合成开发规则，经正式请求路径计算；同一角色连续变化，库存通知同步。"
@@ -70,7 +71,7 @@
       "issue": null,
       "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
       "evidence": [
-        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48598228312"
       ],
       "blocker": "",
       "summary": "App 私有存档、前台服务、启停和真实嵌入核心自检。"
@@ -84,7 +85,7 @@
       "issue": null,
       "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
       "evidence": [
-        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48598228312"
       ],
       "blocker": "",
       "summary": "干净检出构建、嵌入运行、停止和重启持久化；开发包单独标注。"
@@ -98,7 +99,7 @@
       "issue": null,
       "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
       "evidence": [
-        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48598228312"
       ],
       "blocker": "",
       "summary": "进度生成与CI校验通过；正式Pages仅由main全绿运行部署，当前构建版本见页脚。"
@@ -109,11 +110,11 @@
       "area": "access",
       "status": "blocked",
       "owner": null,
-      "issue": null,
+      "issue": "https://github.com/luckyking232/starfall-local-server/issues/3",
       "pull_request": null,
       "evidence": [],
-      "blocker": "更新、SDK / 身份、网关到主城的完整原版接入链尚未验收。",
-      "summary": "独立门槛。基础自检、构建成功与正常拉起游戏均不代表此项通过。"
+      "blocker": "已核原版安装；SDK游客和冷启动身份仍有渠道初始化依赖，公开本地身份入口及主页链尚未验证。",
+      "summary": "当前阶段必需目标：MuMu原版使用离线账户进入原主页。底座自检和正常拉起均不代表此项通过。"
     },
     {
       "id": "GAME-01",
@@ -121,7 +122,7 @@
       "area": "gameplay",
       "status": "planned",
       "owner": null,
-      "issue": null,
+      "issue": "https://github.com/luckyking232/starfall-local-server/issues/4",
       "pull_request": null,
       "evidence": [],
       "blocker": "",
@@ -133,7 +134,7 @@
       "area": "gameplay",
       "status": "planned",
       "owner": null,
-      "issue": null,
+      "issue": "https://github.com/luckyking232/starfall-local-server/issues/5",
       "pull_request": null,
       "evidence": [],
       "blocker": "",
