@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "星落本地服务端",
+    "repository": "https://github.com/luckyking232/starfall-local-server"
+  },
+  "features": [
+    {
+      "id": "FND-01",
+      "title": "协作仓库与 test → main 流程",
+      "area": "foundation",
+      "status": "automated_verified",
+      "owner": "luckyking232",
+      "issue": null,
+      "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
+      "evidence": [
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+      ],
+      "blocker": "",
+      "summary": "独立源仓、test/main必需PR与CI门禁已配置；首次完整晋级随本仓PR验证。"
+    },
+    {
+      "id": "FND-02",
+      "title": "原协议子集与流式分帧",
+      "area": "foundation",
+      "status": "automated_verified",
+      "owner": "luckyking232",
+      "issue": null,
+      "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
+      "evidence": [
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+      ],
+      "blocker": "",
+      "summary": "双 u32 帧、typed Protobuf、精确 64 位 ID、分片和非法输入验证。"
+    },
+    {
+      "id": "FND-03",
+      "title": "SQLite 事务与持久存档",
+      "area": "foundation",
+      "status": "automated_verified",
+      "owner": "luckyking232",
+      "issue": null,
+      "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
+      "evidence": [
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+      ],
+      "blocker": "",
+      "summary": "独立槽、原子扣发、首次回执、错误回滚和重启保持。"
+    },
+    {
+      "id": "FND-04",
+      "title": "角色 / 背包 / 升级动态联动",
+      "area": "foundation",
+      "status": "automated_verified",
+      "owner": "luckyking232",
+      "issue": null,
+      "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
+      "evidence": [
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+      ],
+      "blocker": "",
+      "summary": "合成开发规则，经正式请求路径计算；同一角色连续变化，库存通知同步。"
+    },
+    {
+      "id": "FND-05",
+      "title": "Android 同核服务端 App",
+      "area": "foundation",
+      "status": "automated_verified",
+      "owner": "luckyking232",
+      "issue": null,
+      "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
+      "evidence": [
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+      ],
+      "blocker": "",
+      "summary": "App 私有存档、前台服务、启停和真实嵌入核心自检。"
+    },
+    {
+      "id": "FND-06",
+      "title": "自动 APK 构建与模拟器验证",
+      "area": "foundation",
+      "status": "automated_verified",
+      "owner": "luckyking232",
+      "issue": null,
+      "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
+      "evidence": [
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+      ],
+      "blocker": "",
+      "summary": "干净检出构建、嵌入运行、停止和重启持久化；开发包单独标注。"
+    },
+    {
+      "id": "FND-07",
+      "title": "公开开发台账与构建入口",
+      "area": "foundation",
+      "status": "automated_verified",
+      "owner": "luckyking232",
+      "issue": null,
+      "pull_request": "https://github.com/luckyking232/starfall-local-server/pull/1",
+      "evidence": [
+        "https://github.com/luckyking232/starfall-local-server/actions/runs/48594566239"
+      ],
+      "blocker": "",
+      "summary": "进度生成与CI校验通过；正式Pages仅由main全绿运行部署，当前构建版本见页脚。"
+    },
+    {
+      "id": "ACCESS-01",
+      "title": "未修改原 App 的纯离线冷启动",
+      "area": "access",
+      "status": "blocked",
+      "owner": null,
+      "issue": null,
+      "pull_request": null,
+      "evidence": [],
+      "blocker": "更新、SDK / 身份、网关到主城的完整原版接入链尚未验收。",
+      "summary": "独立门槛。基础自检、构建成功与正常拉起游戏均不代表此项通过。"
+    },
+    {
+      "id": "GAME-01",
+      "title": "原账号导入、新档和多存档",
+      "area": "gameplay",
+      "status": "planned",
+      "owner": null,
+      "issue": null,
+      "pull_request": null,
+      "evidence": [],
+      "blocker": "",
+      "summary": "白名单导入、迁移、备份与用户可操作的槽位管理。"
+    },
+    {
+      "id": "GAME-02",
+      "title": "角色、图鉴与全部养成",
+      "area": "gameplay",
+      "status": "planned",
+      "owner": null,
+      "issue": null,
+      "pull_request": null,
+      "evidence": [],
+      "blocker": "",
+      "summary": "原版属性、突破、技能、觉醒、徽章、印章、时装和图鉴的联动验收。"
+    },
+    {
+      "id": "GAME-03",
+      "title": "背包、经济、商店与任务",
+      "area": "gameplay",
+      "status": "planned",
+      "owner": null,
+      "issue": null,
+      "pull_request": null,
+      "evidence": [],
+      "blocker": "",
+      "summary": "统一奖励与扣费、货格限购、日界、邮件、成就和各系统进度。"
+    },
+    {
+      "id": "GAME-04",
+      "title": "编队、战斗、主线与剧情",
+      "area": "gameplay",
+      "status": "planned",
+      "owner": null,
+      "issue": null,
+      "pull_request": null,
+      "evidence": [],
+      "blocker": "",
+      "summary": "真实队伍、关卡、胜负、结算、首通、章节奖励和重播。"
+    },
+    {
+      "id": "GAME-05",
+      "title": "招募、保底与首次角色获得",
+      "area": "gameplay",
+      "status": "blocked",
+      "owner": null,
+      "issue": null,
+      "pull_request": null,
+      "evidence": [],
+      "blocker": "原版出卡分配、保底交叠和初态等缺证规则需集中核对。",
+      "summary": "新卡到详情、养成、编队和重启保持按完整流程验收。"
+    },
+    {
+      "id": "GAME-06",
+      "title": "探索、远征、肉鸽与历史活动",
+      "area": "gameplay",
+      "status": "planned",
+      "owner": null,
+      "issue": null,
+      "pull_request": null,
+      "evidence": [],
+      "blocker": "",
+      "summary": "逐玩法、期次和分支认领；旧研究证据作为参考，不计作本仓已实现。"
+    },
+    {
+      "id": "GAME-07",
+      "title": "公会、竞技和世界 BOSS 本地模拟",
+      "area": "gameplay",
+      "status": "planned",
+      "owner": null,
+      "issue": null,
+      "pull_request": null,
+      "evidence": [],
+      "blocker": "",
+      "summary": "保留原版客户端分工，模拟身份与排名明确标识。"
+    },
+    {
+      "id": "GAME-08",
+      "title": "完整开荒、安装与最终交付",
+      "area": "gameplay",
+      "status": "planned",
+      "owner": null,
+      "issue": null,
+      "pull_request": null,
+      "evidence": [],
+      "blocker": "",
+      "summary": "新号完整流程、干净设备、无电脑与官方服务、升级恢复和权限撤销。"
+    }
+  ]
+}
