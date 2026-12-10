@@ -1,0 +1,14 @@
+Starfall Local Server is an independent collaboration repository.
+
+Protocol research reference:
+  https://github.com/Lhfufu114514/starfall-local-server
+  pinned revision: 2e6c246ff7594fbe9f9139d766d8cd62b5df6b08
+  Copyright (c) 2026 星落抢救计划 / Starfall preservation contributors
+  License: MIT; complete attribution retained in docs/upstream-license.txt.
+
+The reference establishes observed frame boundaries and message sequence
+behavior. Its personal captures, bank.json, ntf.json, account archives,
+experimental traffic tools and live-service credentials are not imported.
+
+The game and its assets belong to their respective owners. This repository's
+license covers its own software, not the game client or game assets.
