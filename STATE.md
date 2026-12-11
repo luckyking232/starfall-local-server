@@ -58,4 +58,9 @@
 - 清本测试包数据后Core-A启动PID16051仅记child Application的pre-super attach日志，10.427s后Houdini SIGKILL，Boot尚未运行，资源未开始准备。根正用1.7GB小宿主/原Application对照分离变量，不能归因于原资源、子类或大包任一项。
 - 只读生命周期核查`.local/host-integration-research.md`：原native initialize接收Application对象；正常接入可保留原AnoApplication、由Boot绑定NativeBridge，必要时默认进程私有ContentProvider覆盖Unity直接恢复。没有修改保护/原生校验。
 - 小离线门PID6508确认无INTERNET、Updatable False、原CheckUpdateManager.OnComplete且原语音选择窗可见；纯离线前置版本门已经打通。
+- 1.703GB小宿主（classes7+childApplication+单文件资源）PID16302也在Boot前SIGKILL。仅改Manifest中Application字段2字节回原Ano的严格对照PID16527仍在Boot前SIGKILL；在同包显式启动原Pn Activity的PID16623同样退出。因此尚不能仅归因于子类，额外DEX/宿主Manifest接入也在待核范围。
+- 正在做标准`android.app.Application`的正常Android生命周期对照（没有改原库或原方法），用于确认当前离线宿主真正需要的原初始化依赖；生产实现尚未按此改动。根仍独占设备，下一步查看自动单文件准备/原Unity是否能运行。
+- 标准Application小探针PID16781实际进入Boot，单文件资源自动准备并ready，后调用原UnityActivity但原引擎未完成启动（51s等待超时，仍停Android启动图）。不能当作原Unity成功；已记录真实准备文件/marker并停止本测试进程。
+- 当前两个隔离研究：`embedded_engine_probe`在`.local/engine-probe/`实现普通DexClassLoader+Resources宿主，内嵌完整原APK不改原DEX/库，通过其正常App attach初始化再加载原UnityPlayer；根独占设备。`local_version_selection`只读分析Updatable=false时冻结Bundles目录选择。此为正常嵌入式客户端接入，无原方法/原生校验补丁。
+- 最终方案仍需同一APK自动准备、本地身份、原主页/成员真实操作和断网冷启；尚无这些最终验收，不能交付Core-A为完成品。
 
