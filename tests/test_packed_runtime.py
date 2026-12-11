@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 import subprocess
 
+import pytest
+
 from tools.compose_packed_runtime import compose
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,11 +16,12 @@ def fixture(tmp_path, bootstrap):
     modules.mkdir()
     (modules / "StandaloneJson.lua").write_bytes((ROOT / "runtime/StandaloneJson.lua").read_bytes())
     (modules / "PackedStore.lua").write_text('''
-return {new=function(root, json, seed, mkdir)
+return {new=function(root, json, seed, mkdir, validate)
   assert(root == TEST_ROOT)
   assert(seed.actor.uin == 10001 and seed.actor.name == "单机 ]=] 玩家")
   assert(seed.large == 9223372036854775806 and math.type(seed.large)=="integer")
   assert(mkdir(root.."/StarfallStandalone"))
+  assert(type(validate)=="function" and validate(seed))
   return {profile=seed}
 end}
 ''', encoding="utf-8")
@@ -51,7 +54,7 @@ def execute(tmp_path, root, prelude, payload):
 
 def test_entry_installs_local_account_with_exact_seed(tmp_path):
     modules, seed, root, prelude = fixture(tmp_path, '''
-return {install=function(store, trace)
+return {validProfile=function(profile) return profile.actor.uin==10001 end, install=function(store, trace)
   assert(CHECK_CALLS.service and not CS.xasset.Assets.Updatable and not CS.SDKManager.Instance.UseSDK)
   assert(store.profile.actor.uin==10001)
   trace("installed-fixture")
@@ -72,3 +75,11 @@ def test_entry_records_original_failure_and_propagates_it(tmp_path):
     assert "bootstrap-fixture-failure" in result.stderr
     log = (root / "StarfallStandalone/diagnostics/lua.log").read_text(encoding="utf-8")
     assert "entry-error" in log and "bootstrap-fixture-failure" in log
+
+
+@pytest.mark.parametrize("number", ["NaN", "Infinity", "-Infinity", "1e400", "9223372036854775808"])
+def test_seed_rejects_numbers_unsupported_by_local_lua(tmp_path, number):
+    seed = tmp_path / "bad.json"
+    seed.write_text('{"number":' + number + '}', encoding="utf-8")
+    with pytest.raises(ValueError):
+        compose(ROOT / "runtime", seed)

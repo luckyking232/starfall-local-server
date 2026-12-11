@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +18,22 @@ def literal(text: str) -> str:
 
 def compose(runtime: Path, seed: Path) -> bytes:
     seed_text = seed.read_text(encoding="utf-8")
-    if not isinstance(json.loads(seed_text), dict):
+    def integer(token: str) -> int:
+        value = int(token)
+        if not -(1 << 63) <= value < (1 << 63):
+            raise ValueError("seed integer is outside signed 64-bit range")
+        return value
+
+    def real(token: str) -> float:
+        value = float(token)
+        if not math.isfinite(value):
+            raise ValueError("seed real number must be finite")
+        return value
+
+    def constant(token: str):
+        raise ValueError(f"invalid JSON constant: {token}")
+
+    if not isinstance(json.loads(seed_text, parse_int=integer, parse_float=real, parse_constant=constant), dict):
         raise ValueError("local seed must be a JSON object")
     sources = {name: (runtime / (name + ".lua")).read_text(encoding="utf-8") for name in
                ("StandaloneJson", "PackedStore", "StandaloneBootstrap")}
@@ -44,8 +60,8 @@ local ok, failure = xpcall(function()
     source += "  local json = " + module("StandaloneJson") + "\n"
     source += "  local seed = json.decode(" + literal(seed_text) + ")\n"
     source += "  local Store = " + module("PackedStore") + "\n"
-    source += "  local store = Store.new(root, json, seed, mkdir)\n"
     source += "  local Bootstrap = " + module("StandaloneBootstrap") + "\n"
+    source += "  local store = Store.new(root, json, seed, mkdir, Bootstrap.validProfile)\n"
     source += '''  Bootstrap.install(store, trace)
 end, debug.traceback)
 if not ok then
