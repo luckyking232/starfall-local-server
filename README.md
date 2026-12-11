@@ -7,6 +7,13 @@
 - [完整实施计划](docs/superpowers/plans/2026-12-11-full-legacy-source-reproduction.md)
 - [实际验证与尚未完成的范围](archive/in-client-offline/VERIFICATION.md)
 
+```powershell
+git clone --single-branch --branch archive/legacy-offline-20261211 https://github.com/luckyking232/starfall-local-server.git
+cd starfall-local-server
+```
+
+然后按[从干净克隆执行](archive/in-client-offline/reproduction/IMPLEMENTATION.md#从干净克隆执行)准备固定输入；测试、构建和材料生成使用同一独立工作根。
+
 ## 工程位置
 
 `archive/in-client-offline/source` 是可独立运行测试和构建的旧项目根；`reproduction` 保存固定快照索引、完整协议定义、带许可的工具、宿主辅助代码和准备入口。候选目录与世界 BOSS 目录同时保留完整 overlay 源码及补丁，明确版本和未完成状态。

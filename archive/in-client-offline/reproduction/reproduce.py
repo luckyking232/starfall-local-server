@@ -163,7 +163,9 @@ def link_or_copy_original(source, destination):
     try:
         os.link(source, destination)
     except OSError as error:
-        if error.errno not in {errno.EXDEV, errno.EPERM, errno.EACCES, errno.ENOTSUP, errno.ENOSYS}:
+        unsupported = {errno.EXDEV, errno.EPERM, errno.EACCES, errno.ENOTSUP, errno.ENOSYS}
+        # ERROR_INVALID_FUNCTION and ERROR_NOT_SUPPORTED both map to EINVAL on Windows.
+        if error.errno not in unsupported and getattr(error, 'winerror', None) not in {1, 50}:
             raise
         # A destination that appeared while staging must remain intact.
         with source.open('rb') as original, destination.open('xb') as copy:
@@ -1040,18 +1042,20 @@ def main():
     args = parser().parse_args()
     try:
         work = Work(args)
-        if args.action == 'verify-device-payload':
+        if args.action in ('verify-device-payload', 'import-existing-archive'):
+            # These commands only read their inputs and do not need a materialized workspace.
+            sys.dont_write_bytecode = True
             sys.path.insert(0, str(SOURCE))
-            work.verify_device_payload()
-            return 0
-        if args.action in ('stage-device-payload', 'import-existing-archive'):
-            work.build_destination(payload=args.action == 'stage-device-payload')
-        work.bootstrap()
-        if args.action != 'bootstrap':
+        else:
+            if args.action == 'stage-device-payload':
+                work.build_destination(payload=True)
+            work.bootstrap()
+            if args.action == 'bootstrap':
+                return 0
             # Package provenance with the current release tools, even if the work root was
             # materialized by an earlier release. The selected Lua bytes remain explicit.
             sys.path.insert(0, str(SOURCE if args.action == 'stage-device-payload' else work.root))
-            getattr(work, args.action.replace('-', '_'))()
+        getattr(work, args.action.replace('-', '_'))()
     except (ReproductionError, OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f'reproduce: {error}', file=sys.stderr)
         return 1

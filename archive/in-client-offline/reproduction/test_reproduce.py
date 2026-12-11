@@ -134,6 +134,31 @@ def test_archive_import_keeps_documented_nested_build_destination(tmp_path):
     result = command(work, 'import-existing-archive', '--archive', str(original), '--output', relative)
     assert result.returncode == 0, result.stderr
     assert (work / relative / 'EnterGameRsp.pb').read_bytes() == b'EnterGameRspbody'
+    assert list(work.iterdir()) == [work / 'build']
+
+
+def test_archive_import_preserves_capture_in_bootstrap_support_directory(tmp_path):
+    work = tmp_path / 'work'
+    assert command(work, 'bootstrap').returncode == 0
+    original, manifest = make_capture(tmp_path)
+    source = work / 'build/repro-support'
+    entry = manifest['responses'][0]
+    body = original / entry['body_file']
+    entry['body_file'] = 'headless_compat.lua'
+    body.rename(original / entry['body_file'])
+    manifest_file = original / 'manifest.json'
+    manifest_file.write_bytes(reproduce.encoded_json(manifest))
+    before = {path.name: path.read_bytes() for path in original.iterdir()}
+    for name, data in before.items():
+        (source / name).write_bytes(data)
+
+    relative = 'build/private-import/StarfallOffline/archive'
+    result = command(work, 'import-existing-archive', '--archive', str(source), '--output', relative)
+
+    assert {name: (source / name).read_bytes() for name in before} == before
+    assert result.returncode == 0, result.stderr
+    for entry in manifest['responses']:
+        assert (work / relative / f'{entry["response"]}.pb').read_bytes() == before[entry['body_file']]
 
 
 @pytest.fixture
@@ -362,6 +387,42 @@ def test_stage_copies_original_base_when_hard_links_unavailable(small_device_sta
     copy = work.root / work.args.output / 'files/PlayerAssets/playerassets.assets'
     assert source.read_bytes() == copy.read_bytes() == b'original packed archive'
     assert not source.samefile(copy)
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='requires native Windows error codes')
+@pytest.mark.parametrize('winerror', [1, 50])
+def test_copy_fallback_for_native_windows_link_errors(tmp_path, monkeypatch, winerror):
+    import ctypes
+
+    failure = ctypes.WinError(winerror)
+    assert failure.winerror == winerror and failure.errno == errno.EINVAL
+    source = tmp_path / 'original.bundle'
+    destination = tmp_path / 'material.bundle'
+    source.write_bytes(b'original bytes')
+
+    def unsupported(*args):
+        raise failure
+
+    monkeypatch.setattr(reproduce.os, 'link', unsupported)
+    reproduce.link_or_copy_original(source, destination)
+    assert source.read_bytes() == destination.read_bytes() == b'original bytes'
+    assert not source.samefile(destination)
+
+
+def test_copy_fallback_propagates_generic_invalid_argument(tmp_path, monkeypatch):
+    source = tmp_path / 'original.bundle'
+    destination = tmp_path / 'material.bundle'
+    source.write_bytes(b'original bytes')
+
+    def invalid(*args):
+        raise OSError(errno.EINVAL, 'invalid parameter')
+
+    monkeypatch.setattr(reproduce.os, 'link', invalid)
+    with pytest.raises(OSError) as raised:
+        reproduce.link_or_copy_original(source, destination)
+    assert raised.value.errno == errno.EINVAL
+    assert source.read_bytes() == b'original bytes'
+    assert not destination.exists()
 
 
 def test_existing_destination_is_never_overwritten_when_link_fails(small_device_stage, monkeypatch):
