@@ -39,17 +39,20 @@ end
 local seed = Json.decode(read(root .. "/config/local-seed.json"))
 local revision, session, storageError, dispatches = 1, 0, nil, {}
 local stored = Json.decode(Json.encode(seed))
-local responsePath = persistent .. "/StarfallStandalone/bridge-response.json"
+local bridgePath = persistent .. "/StarfallStandalone/"
+local requestPath = bridgePath .. "bridge-request.json"
+local ackPath = bridgePath .. "bridge-ack.json"
+local responsePath = bridgePath .. "bridge-response.json"
 local fixtureState = persistent .. "/fixture-state.json"
-local previousCreateStamp
+local previousCreateStamp, previousRequestId
 if case == "restart" then
   local saved = Json.decode(read(fixtureState))
   revision, session, stored = saved.revision, saved.session, saved.profile
   assert(session == 1)
   previousCreateStamp = stored.actor.createStamp
+  previousRequestId = saved.lastRequestId
 end
-local function dispatch(payload)
-  local req = Json.decode(payload)
+local function dispatch(req)
   dispatches[#dispatches + 1] = req.op
   local failure = storageError
   if not failure then
@@ -68,25 +71,58 @@ local function dispatch(payload)
   end
   local rsp = failure and {id = req.id, ok = false, error = failure}
     or {id = req.id, ok = true, revision = revision, session = session, profile = stored}
-  write(responsePath, Json.encode(rsp))
+  return rsp
 end
 
-local nativeCalls, nativeCloses = 0, 0
+local clock, ticks, lastRequestId, pending = 0, 0, previousRequestId, nil
+local firstNonce
+local function hostTick(delay)
+  assert(delay > 0, "the bridge must wait between polls")
+  clock, ticks = clock + delay, ticks + 1
+  if pending then
+    local id = pending.id
+    if case == "store-commit" then write(responsePath, Json.encode(pending)) end
+    if case == "store-ack-error" then
+      write(ackPath, Json.encode({id = id, ok = false, error = "FIXTURE_ROLLBACK"}))
+    elseif case == "store-ack-mismatch" then
+      write(ackPath, Json.encode({id = "stale-request", ok = true}))
+    elseif case ~= "store-ack-timeout" then
+      write(ackPath, Json.encode({id = id, ok = true}))
+    end
+    pending = nil
+  end
+  local request = io.open(requestPath, "rb")
+  if not request then return end
+  local payload = request:read("a")
+  request:close()
+  local parsed = Json.decode(payload)
+  if parsed.id == lastRequestId then return end
+  local nonce = assert(parsed.id:match("^(.+)%-%d+$"), "the request needs a startup nonce and sequence")
+  if firstNonce then assert(nonce == firstNonce) end
+  firstNonce = nonce
+  if previousRequestId then assert(nonce ~= previousRequestId:match("^(.+)%-%d+$")) end
+  lastRequestId = parsed.id
+  pending = dispatch(parsed)
+  if case == "store-response-mismatch" then
+    write(responsePath, Json.encode({id = "stale-request", ok = true, profile = stored, revision = revision, session = session}))
+  elseif case == "store-commit" then
+    local uncommitted = Json.decode(Json.encode(pending))
+    uncommitted.profile.actor.name = "pre-commit fixture data"
+    write(responsePath, Json.encode(uncommitted))
+  else
+    write(responsePath, Json.encode(pending))
+  end
+end
+
 local userWarnings = {}
 CS = {
   UnityEngine = {
     Application = {persistentDataPath = persistent},
-    AndroidJavaClass = function(name)
-      assert(name == "dev.fallstar.standalone.NativeBridge")
-      return {
-        CallStatic = function(_, method, payload)
-          assert(method == "dispatch" and type(payload) == "string")
-          nativeCalls = nativeCalls + 1
-          dispatch(payload)
-        end,
-        Dispose = function() nativeCloses = nativeCloses + 1 end,
-      }
-    end,
+    Time = setmetatable({}, {__index = function(_, name)
+      assert(name == "realtimeSinceStartup")
+      return clock
+    end}),
+    AndroidJavaClass = function() error("the child host classloader is inaccessible to xLua") end,
   },
   SDKManager = {Instance = {UseSDK = true}},
   xasset = {Assets = {Updatable = true}},
@@ -99,23 +135,65 @@ CS = {
   VideoManager = {Singleton = {}},
 }
 
-local function startStore()
-  return require("StandaloneStore").new(persistent)
+local function startStore(pause)
+  return require("StandaloneStore").new(persistent, Json, pause or hostTick)
 end
 
 if case == "store" then
   local store, rival = startStore(), startStore()
   assert(store:load().profile.actor.uin == 10001)
   assert(store:beginSession().session == 1 and rival:beginSession().session == 2)
-  stored.map = {["9007199254740993"] = math.maxinteger}
+  stored.map = {[1] = math.mininteger, [9007199254740993] = math.maxinteger}
   local snapshot = rival:load()
   local oldProfile = store:load()
   snapshot.profile.settings = "{\"musicOn\":true}"
   assert(rival:save(snapshot.profile, snapshot.revision).profile.settings == snapshot.profile.settings)
   local result, err = store:save(oldProfile.profile, oldProfile.revision)
   assert(result == nil and err == "REVISION_CONFLICT")
-  assert(store:load().profile.map["9007199254740993"] == math.maxinteger)
-  assert(nativeCalls == nativeCloses)
+  local roundTrip = store:load().profile.map
+  assert(roundTrip["1"] == math.mininteger and roundTrip["9007199254740993"] == math.maxinteger)
+  print("RUNTIME_OK " .. case)
+  return
+elseif case:match("^store%-") then
+  local store = startStore()
+  if case == "store-commit" then
+    write(ackPath, '{"id":"previous-process","ok":true}')
+    local result, err = store:load()
+    assert(result, "file bridge must wait for a committed response; got " .. tostring(err))
+    assert(result.profile.actor.name == "单机玩家" and ticks == 2)
+  elseif case == "store-in-flight" then
+    local rival = startStore()
+    local guarded = startStore(function(delay)
+      local result, err = rival:load()
+      assert(result == nil and err == "BRIDGE_BUSY", "another request was allowed in flight")
+      hostTick(delay)
+    end)
+    local result, err = guarded:load()
+    assert(result and result.profile.actor.uin == 10001, tostring(err))
+    assert(#dispatches == 1 and ticks == 2)
+  elseif case == "store-late-ack" then
+    local late = startStore(function(delay)
+      hostTick(delay)
+      if ticks == 2 then clock = clock + 6 end
+    end)
+    local result, err = late:load()
+    assert(Json.decode(read(ackPath)).id == lastRequestId, "the late acknowledgment was not published")
+    assert(result == nil and err == "BRIDGE_ACK_TIMEOUT", "a matching acknowledgment arrived after the deadline")
+  else
+    local expected = ({["store-ack-error"] = "FIXTURE_ROLLBACK", ["store-ack-timeout"] = "BRIDGE_ACK_TIMEOUT",
+      ["store-ack-mismatch"] = "BRIDGE_ACK_MISMATCH", ["store-response-mismatch"] = "BRIDGE_RESPONSE_INVALID",
+      ["store-request-io"] = "BRIDGE_REQUEST_IO", ["store-ack-io"] = "BRIDGE_ACK_IO"})[case]
+    local result, err = store:load()
+    assert(result == nil and err == expected, "expected " .. expected .. ", got " .. tostring(err))
+    if case == "store-ack-timeout" or case == "store-ack-mismatch" then
+      assert(ticks > 2 and ticks < 400 and clock >= 3 and clock < 10, "out-of-bounds acknowledgment wait")
+      assert(Json.decode(read(responsePath)).id == lastRequestId, "the early response was not published")
+    elseif case == "store-request-io" or case == "store-ack-io" then
+      assert(ticks == 0 and #dispatches == 0)
+    else
+      assert(ticks == 2)
+    end
+  end
   print("RUNTIME_OK " .. case)
   return
 end
@@ -168,7 +246,14 @@ Time = {realtimeSinceStartup = 0, timeScale = 1}
 Application, RuntimePlatform = {platform = 1}, {Android = 1, IPhonePlayer = 2}
 SystemInfo = {graphicsDeviceID = 0, graphicsDeviceVendorID = 0}
 LuaUtil = {GetDeviceId = function() return "host-fixture" end, GetChannel = function() return "host-fixture" end}
-LeanTween = {delayedCall = function(_, callback) queue[#queue + 1] = callback end}
+LeanTween = {delayedCall = function(delay, callback)
+  queue[#queue + 1] = function()
+    hostTick(delay)
+    Time.realtimeSinceStartup = clock
+    callback()
+  end
+  return {setIgnoreTimeScale = function(_, ignore) assert(ignore == true) end}
+end}
 UpdateManager = {AddRegularUpdateWithParams = function() end, AddRegularUpdate = function() end,
   AddUpdateHandler = function(callback) activeUpdates[callback] = true end,
   RemoveUpdateHandler = function(callback) activeUpdates[callback] = nil end}
@@ -277,7 +362,17 @@ elseif case == "last-initial-reply" then
 end
 
 local loginWindow = originalRequire("LoginWindow")
-if failedLogin then
+if case == "cancel-bridge" then
+  loginWindow.OnShowAnimationEnd()
+  table.remove(queue, 1)()
+  assert(#dispatches == 1 and dispatches[1] == "load")
+  LoginMgr.StopGame()
+  drain()
+  assert(session == 0 and #dispatches == 1 and beginHome == 0 and not waiting and not Net.IsConnect())
+  loginWindow.ClickEnterGame()
+  drain()
+  assert(session == 1 and beginHome == 1 and not waiting and ActorData.GetUin() == 10001)
+elseif failedLogin then
   loginWindow.OnShowAnimationEnd()
   drain()
   assert(didFault, "the startup response fault was not triggered")
@@ -305,11 +400,11 @@ elseif case == "broken-storage" or case == "broken-seed" then
     reason = "INVALID_CARD_CONFIG"
     stored.cards[1].cardId = -1
   end
-  local calls = nativeCalls
+  local calls = #dispatches
   loginWindow.OnShowAnimationEnd()
   drain()
   assert(beginHome == 0 and not Net.IsConnect() and not waiting)
-  assert(nativeCalls == calls + 1 and session == 0 and revision == 1 and #userWarnings > 0)
+  assert(#dispatches == calls + 1 and session == 0 and revision == 1 and #userWarnings > 0)
   assert(read(persistent .. "/StarfallStandalone/diagnostics/lua.log"):find(reason, 1, true))
 else
   loginWindow.OnShowAnimationEnd()
@@ -343,14 +438,15 @@ else
     end
     assert(errors == 2 and #userWarnings >= 2)
   else
-    local saved = startStore():load()
+    local saved = Json.decode(read(responsePath))
     assert(saved.profile.actor.uin == ActorData.GetUin())
     assert(stored.actor.name == "单机玩家")
     assert(stored.actor.createStamp > 0 and stored.actor.createStamp == ActorData.GetCreateStamp())
     if case == "restart" then
       assert(stored.actor.createStamp == previousCreateStamp)
-      assert(table.concat(dispatches, ",") == "load,beginSession,load")
+      assert(table.concat(dispatches, ",") == "load,beginSession")
     else
+      saved.lastRequestId = lastRequestId
       write(fixtureState, Json.encode(saved))
     end
   end

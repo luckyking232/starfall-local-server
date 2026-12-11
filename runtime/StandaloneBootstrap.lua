@@ -131,6 +131,7 @@ function Bootstrap.install(store, trace)
   local waiter = require("MsgWaiter")
   local codes = ProtoEnum.RET_CODE
   local replies, generation, starting, skipAutoLogin = nil, 0, false, false
+  local loginWorker
 
   local function warn(reason)
     trace(reason)
@@ -248,10 +249,9 @@ function Bootstrap.install(store, trace)
     warn(reason)
   end
 
-  local function startLogin()
-    if net.IsConnect() then return end
-    skipAutoLogin = false
+  local function beginLogin(current)
     local snapshot, failure = store:load()
+    if current ~= generation then return end
     if not snapshot then return failLogin(failure) end
     if not validProfile(snapshot.profile) then return failLogin("INVALID_PROFILE") end
     local firstLogin = snapshot.profile.actor.createStamp == 0
@@ -265,10 +265,12 @@ function Bootstrap.install(store, trace)
     end
     if firstLogin then
       snapshot, failure = store:save(snapshot.profile, snapshot.revision)
+      if current ~= generation then return end
       if not snapshot then return failLogin(failure) end
     end
     local previousRevision = snapshot.revision
     snapshot, failure = store:beginSession()
+    if current ~= generation then return end
     if not snapshot then return failLogin(failure) end
     if snapshot.revision ~= previousRevision + 1 then return failLogin("REVISION_CONFLICT") end
     if not validProfile(snapshot.profile) then return failLogin("INVALID_PROFILE") end
@@ -292,6 +294,31 @@ function Bootstrap.install(store, trace)
       trace("connect-error " .. tostring(connectFailure))
       abortStartup("本地登录初始化失败")
     end
+  end
+
+  local function startLogin()
+    if loginWorker or net.IsConnect() then return end
+    skipAutoLogin = false
+    waiter.ShowWaitingWindow()
+    local current = generation
+    local worker = coroutine.create(function() beginLogin(current) end)
+    loginWorker = worker
+    local function advance()
+      if loginWorker ~= worker then return end
+      local ok, delay = coroutine.resume(worker)
+      if not ok then
+        loginWorker = nil
+        trace("login-worker-error " .. debug.traceback(worker, tostring(delay)))
+        if current == generation then
+          if starting then abortStartup("本地登录初始化失败") else failLogin("本地档案读取失败") end
+        end
+      elseif coroutine.status(worker) == "dead" then
+        loginWorker = nil
+      else
+        LeanTween.delayedCall(delay, advance):setIgnoreTimeScale(true)
+      end
+    end
+    advance()
   end
 
   local transitionIn = UIUtil.ChangeLoginScreenEffectIn
