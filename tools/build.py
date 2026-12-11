@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 from dataclasses import dataclass
 import hashlib
 import json
@@ -42,6 +43,9 @@ RUNTIME_PATHS = {
        ("StandaloneBootstrap.lua", "StandaloneStore.lua", "StandaloneJson.lua")},
 }
 STAGE_PATH = re.compile(r"(PlayerAssets|Bundles)/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+")
+DEX_INDEX_WIDTHS = {0: 112, 1: 4, 2: 4, 3: 12, 4: 8, 5: 8, 6: 32, 7: 4, 8: 8}
+DEX_DATA_SECTIONS = {*range(0x1000, 0x1004), *range(0x2000, 0x2007), 0xF000}
+DEX_WORD_ALIGNED_SECTIONS = {*DEX_INDEX_WIDTHS, *range(0x1000, 0x1004), 0x2001, 0x2006, 0xF000}
 
 
 @dataclass(frozen=True)
@@ -87,6 +91,7 @@ class StageEntry:
 @dataclass(frozen=True)
 class PlannedRelease:
     source: Path
+    source_stamp: tuple[int, ...]
     input_files: tuple[Path, ...]
     replacements: dict[str, bytes]
     additions: dict[str, bytes | Path]
@@ -130,6 +135,20 @@ def hash_file(path: Path, *, with_md5_crc: bool = False) -> tuple[int, str, str,
                 md5.update(block)
                 crc32 = zlib.crc32(block, crc32)
     return size, sha256.hexdigest(), md5.hexdigest() if md5 is not None else "", crc32
+
+
+def source_stamp(path: Path) -> tuple[int, ...]:
+    stat = path.stat()
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+
+def check_source_stamp(path: Path, expected: tuple[int, ...]) -> None:
+    try:
+        actual = source_stamp(path)
+    except OSError as error:
+        raise ValueError("source APK changed or became inaccessible during the build") from error
+    if actual != expected:
+        raise ValueError("source APK changed during the build")
 
 
 def stage_rows(data: bytes) -> dict[str, tuple[int, str]]:
@@ -214,6 +233,41 @@ def validate_seed(data: bytes) -> None:
         raise ValueError(f"invalid local seed: {error}") from error
 
 
+def validate_dex_map(data: bytes, data_start: int) -> None:
+    map_offset, = struct.unpack_from("<I", data, 52)
+    if map_offset < data_start or map_offset % 4 or map_offset + 4 > len(data):
+        raise ValueError("invalid host DEX map offset")
+    count, = struct.unpack_from("<I", data, map_offset)
+    start = map_offset + 4
+    end = start + count * 12
+    if not count or end > len(data):
+        raise ValueError("invalid host DEX map length")
+
+    sections = {}
+    previous_end = 0
+    for kind, reserved, size, offset in struct.iter_unpack("<HHII", memoryview(data)[start:end]):
+        minimum_end = end if kind == 0x1000 else offset + size * DEX_INDEX_WIDTHS.get(kind, 1)
+        if (reserved or not size or kind in sections or offset < previous_end or minimum_end > len(data)
+                or kind in DEX_WORD_ALIGNED_SECTIONS and offset % 4):
+            raise ValueError("invalid or overlapping host DEX map section")
+        if kind in DEX_DATA_SECTIONS:
+            if offset < data_start:
+                raise ValueError("host DEX map data section lies outside the data area")
+        elif kind not in DEX_INDEX_WIDTHS or minimum_end > data_start:
+            raise ValueError("invalid host DEX map section type or index bounds")
+        if kind == 0x1000 and (size, offset) != (1, map_offset):
+            raise ValueError("invalid host DEX map self-reference")
+        sections[kind] = size, offset
+        previous_end = minimum_end
+
+    if sections.get(0) != (1, 0) or 0x1000 not in sections:
+        raise ValueError("host DEX map is missing the header or map list")
+    for kind in range(1, 7):
+        declared = struct.unpack_from("<II", data, 48 + kind * 8)
+        if sections.get(kind, (0, 0)) != declared:
+            raise ValueError("host DEX map disagrees with the header tables")
+
+
 def dex_classes(data: bytes) -> set[str]:
     def u32(offset: int) -> int:
         return struct.unpack_from("<I", data, offset)[0]
@@ -235,6 +289,7 @@ def dex_classes(data: bytes) -> set[str]:
     data_size, data_start = struct.unpack_from("<II", data, 104)
     if not data_size or data_start < classes + class_count * 32 or data_start + data_size != len(data):
         raise ValueError("invalid host DEX data bounds")
+    validate_dex_map(data, data_start)
     names = set()
     for index in range(class_count):
         type_index = u32(classes + index * 32)
@@ -338,9 +393,11 @@ def projected_entries(raw, archive: zipfile.ZipFile, replacements: dict[str, byt
 
 def plan_release(inputs: ReleaseInputs, identity: FixedInputs) -> PlannedRelease:
     source = input_path(inputs.source, "source APK")
-    if source.stat().st_size != identity.source_bytes:
+    fixed_source_stamp = source_stamp(source)
+    if fixed_source_stamp[2] != identity.source_bytes:
         raise ValueError("source APK size does not match the fixed input")
     source_size, source_sha256, _, _ = hash_file(source)
+    check_source_stamp(source, fixed_source_stamp)
     if (source_size, source_sha256) != (identity.source_bytes, identity.source_sha256):
         raise ValueError("source APK size or SHA-256 does not match the fixed input")
 
@@ -409,9 +466,11 @@ def plan_release(inputs: ReleaseInputs, identity: FixedInputs) -> PlannedRelease
     add_payload(SEED_ASSET, seed, descriptor(seed_data), zlib.crc32(seed_data))
     add_payload(DEX_ENTRY, dex, descriptor(dex_data), zlib.crc32(dex_data))
 
+    check_source_stamp(source, fixed_source_stamp)
     with source.open("rb") as raw, zipfile.ZipFile(raw) as archive:
         replacements = replacements_for(archive, stage)
         entries, estimated_size = projected_entries(raw, archive, replacements, added_info)
+    check_source_stamp(source, fixed_source_stamp)
     inventory = {
         "schema": 1, "resourceVersion": RESOURCE_VERSION, "releaseId": release_id,
         "apkEntries": entries, "installedFiles": resources,
@@ -434,7 +493,7 @@ def plan_release(inputs: ReleaseInputs, identity: FixedInputs) -> PlannedRelease
         },
     }
     input_files = (source, stage_manifest, stub, dex, seed, *runtime_inputs, *(item.path for item in stage.values()))
-    return PlannedRelease(source, input_files, replacements, additions, manifest, inventory)
+    return PlannedRelease(source, fixed_source_stamp, input_files, replacements, additions, manifest, inventory)
 
 
 def validate_outputs(outputs: tuple[Path, ...], inputs: tuple[Path, ...]) -> None:
@@ -446,6 +505,11 @@ def validate_outputs(outputs: tuple[Path, ...], inputs: tuple[Path, ...]) -> Non
             raise ValueError(f"output aliases a build input or another output: {output}")
         if any(other in resolved.parents for other in resolved_outputs):
             raise ValueError(f"output is inside another output path: {output}")
+        for parent in resolved.parents:
+            if parent.exists():
+                if not parent.is_dir():
+                    raise ValueError(f"output parent is not a directory: {parent}")
+                break
         paths.add(resolved)
         if output.exists():
             if not output.is_file():
@@ -457,47 +521,41 @@ def validate_outputs(outputs: tuple[Path, ...], inputs: tuple[Path, ...]) -> Non
             identities.add(identity)
 
 
-def assemble(plan: PlannedRelease, output: Path) -> None:
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".standalone-", dir=output.parent) as directory:
-        candidate = Path(directory) / "unsigned.apk"
-        written = apk.rebuild_apk(plan.source, candidate, replacements=plan.replacements, additions=plan.additions)
-        expected = plan.inventory["apkEntries"]
-        actual_size = candidate.stat().st_size
-        if actual_size > apk.ZIP32_MAX_ARCHIVE_SIZE or actual_size != plan.inventory["zip32"]["estimatedBytes"]:
-            raise ValueError("written APK size differs from its ZIP32 projection")
-        if written != expected:
-            raise ValueError("written APK inventory differs from the validated payloads")
-        with zipfile.ZipFile(candidate) as archive:
-            if archive.namelist() != [entry["path"] for entry in expected]:
-                raise ValueError("written APK has missing, unexpected or duplicate entries")
-            if archive.read(MANIFEST_ASSET) != plan.manifest:
-                raise ValueError("written APK resource manifest differs from the validated manifest")
-        os.replace(candidate, output)
+def assemble(plan: PlannedRelease, candidate: Path) -> None:
+    check_source_stamp(plan.source, plan.source_stamp)
+    written = apk.rebuild_apk(plan.source, candidate, replacements=plan.replacements, additions=plan.additions)
+    check_source_stamp(plan.source, plan.source_stamp)
+    expected = plan.inventory["apkEntries"]
+    actual_size = candidate.stat().st_size
+    if actual_size > apk.ZIP32_MAX_ARCHIVE_SIZE or actual_size != plan.inventory["zip32"]["estimatedBytes"]:
+        raise ValueError("written APK size differs from its ZIP32 projection")
+    if written != expected:
+        raise ValueError("written APK inventory differs from the validated payloads")
+    with zipfile.ZipFile(candidate) as archive:
+        if archive.namelist() != [entry["path"] for entry in expected]:
+            raise ValueError("written APK has missing, unexpected or duplicate entries")
+        if archive.read(MANIFEST_ASSET) != plan.manifest:
+            raise ValueError("written APK resource manifest differs from the validated manifest")
     plan.inventory["zip32"]["actualBytes"] = actual_size
-
-
-def publish_json(path: Path, data: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".inventory-", delete=False) as file:
-        temporary = Path(file.name)
-        try:
-            file.write(data)
-            file.close()
-            os.replace(temporary, path)
-        finally:
-            file.close()
-            temporary.unlink(missing_ok=True)
 
 
 def write_release(inputs: ReleaseInputs, identity: FixedInputs, output: Path, inventory: Path, manifest: Path,
                   *, plan_only: bool = False) -> dict:
     plan = plan_release(inputs, identity)
     validate_outputs((output, inventory, manifest), plan.input_files)
-    if not plan_only:
-        assemble(plan, output)
-    publish_json(manifest, plan.manifest)
-    publish_json(inventory, (json.dumps(plan.inventory, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    destinations = (manifest, inventory) if plan_only else (manifest, inventory, output)
+    with ExitStack() as scratch:
+        staged = {}
+        for destination in destinations:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            directory = scratch.enter_context(tempfile.TemporaryDirectory(prefix=".standalone-", dir=destination.parent))
+            staged[destination] = Path(directory) / destination.name
+        staged[manifest].write_bytes(plan.manifest)
+        if not plan_only:
+            assemble(plan, staged[output])
+        staged[inventory].write_bytes((json.dumps(plan.inventory, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        for destination in destinations:
+            os.replace(staged[destination], destination)
     return plan.inventory
 
 

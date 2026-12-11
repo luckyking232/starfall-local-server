@@ -29,6 +29,12 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def checksum_dex(code):
+    code[12:32] = hashlib.sha1(code[32:]).digest()
+    struct.pack_into("<I", code, 8, zlib.adler32(code[12:]))
+    return bytes(code)
+
+
 def host_dex(*classes):
     descriptors = sorted(classes)
     size = len(descriptors)
@@ -58,9 +64,7 @@ def host_dex(*classes):
     for index in range(size):
         code.extend(struct.pack("<8I", index, 1, 0xFFFFFFFF, 0, 0xFFFFFFFF, 0, 0, 0))
     code.extend(data)
-    code[12:32] = hashlib.sha1(code[32:]).digest()
-    struct.pack_into("<I", code, 8, zlib.adler32(code[12:]))
-    return bytes(code)
+    return checksum_dex(code)
 
 
 class BuildInventoryTests(unittest.TestCase):
@@ -126,11 +130,9 @@ class BuildInventoryTests(unittest.TestCase):
         data = {"version": 1, "snapshot_timestamp": int(VERSION), "files": self.stage_rows}
         (self.stage / "staging-manifest.json").write_text(json.dumps(data), encoding="utf-8")
 
-    def build(self, *, plan_only=False, output=None, identity_options=None):
-        try:
-            from tools import build
-        except ImportError:
-            self.fail("standalone resource builder is missing")
+    def build_inputs(self, identity_options=None):
+        from tools import build
+
         stats = {"source_bytes": self.source.stat().st_size, "source_sha256": digest(self.source.read_bytes()),
                  "player_files": 3, "player_bytes": sum(len(d) for k, d in self.payloads.items()
                                                        if k.startswith("PlayerAssets/")),
@@ -139,7 +141,13 @@ class BuildInventoryTests(unittest.TestCase):
                  "stub_bytes": self.stub.stat().st_size}
         stats.update(identity_options or {})
         inputs = build.ReleaseInputs(self.project, self.source, self.stage, self.stub, self.dex)
-        return build.write_release(inputs, build.FixedInputs(**stats), output or self.output,
+        return inputs, build.FixedInputs(**stats)
+
+    def build(self, *, plan_only=False, output=None, identity_options=None):
+        from tools import build
+
+        inputs, identity = self.build_inputs(identity_options)
+        return build.write_release(inputs, identity, output or self.output,
                                    self.inventory, self.manifest, plan_only=plan_only)
 
     def test_plan_uses_only_listed_bundles_and_maps_actual_stub_and_runtime(self):
@@ -209,12 +217,57 @@ class BuildInventoryTests(unittest.TestCase):
             self.build()
         self.assertFalse(self.output.exists())
 
+    def test_existing_outputs_survive_an_invalid_report_parent(self):
+        self.output.write_bytes(b"previous APK")
+        self.inventory.write_bytes(b"previous inventory")
+        self.manifest.write_bytes(b"previous manifest")
+        previous_manifest = self.manifest
+        blocker = self.root / "ordinary-file"
+        blocker.write_bytes(b"parent is a file")
+        self.manifest = blocker / "nested/manifest.json"
+
+        with self.assertRaisesRegex(ValueError, "output parent"):
+            self.build()
+
+        self.assertEqual(self.output.read_bytes(), b"previous APK")
+        self.assertEqual(self.inventory.read_bytes(), b"previous inventory")
+        self.assertEqual(previous_manifest.read_bytes(), b"previous manifest")
+
+    def test_rejects_source_changed_since_validation(self):
+        from tools import build
+
+        plan = build.plan_release(*self.build_inputs())
+        with self.source.open("ab") as source:
+            source.write(b"source changed after hashing")
+
+        with self.assertRaisesRegex(ValueError, "source APK changed"):
+            build.assemble(plan, self.output)
+        self.assertFalse(self.output.exists())
+
     def test_rejects_non_production_or_corrupt_dex(self):
         valid = self.dex.read_bytes()
         for non_host in (b"not-a-dex", valid[:-1] + b"X", host_dex(HOST_CLASSES[0]),
                          host_dex(*HOST_CLASSES, "Lcom/ano/gshell/AnoApplication;")):
             with self.subTest(size=len(non_host)), self.assertRaisesRegex(ValueError, "DEX"):
                 self.dex.write_bytes(non_host)
+                self.build(plan_only=True)
+
+    def test_rejects_invalid_dex_map_with_valid_checksum(self):
+        valid = self.dex.read_bytes()
+        offset, = struct.unpack_from("<I", valid, 52)
+        mutations = [
+            (52, 0),
+            (52, offset + 1),
+            (offset, 0xFFFFFFFF),
+            (offset + 4 + 3 * 12 + 4, len(HOST_CLASSES) - 1),
+            (offset + 4 + 4 * 12 + 8, len(valid)),
+            (offset + 4 + 5 * 12, 0x2002),
+        ]
+        for field, value in mutations:
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, "DEX map"):
+                changed = bytearray(valid)
+                struct.pack_into("<I", changed, field, value)
+                self.dex.write_bytes(checksum_dex(changed))
                 self.build(plan_only=True)
 
     def test_rejects_seed_without_local_identity_or_valid_schema(self):
