@@ -1,0 +1,7 @@
+--- a/archive/in-client-offline/research/codex-profile-save-cost-benchmark/measure.lua
++++ b/archive/in-client-offline/research/codex-profile-save-cost-benchmark/measure.lua
+@@ -3,3 +3,3 @@
+ assert(variant == "before" or variant == "after")
+-local scratch = "./build/codex-profile-save-cost-benchmark/" .. variant
++local scratch = "./build/codex-profile-save-cost-locale-benchmark/" .. variant
+ local input = "./build/codex-resume-20261208/seals-ui-starting-profile.json"

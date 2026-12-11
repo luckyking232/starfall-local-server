@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-11",
+  "platform": "Windows x64",
+  "variant": "baseline",
+  "full_pipeline_commit": "1d8fdab15d88d256fb654332e314b9a050128881",
+  "final_controller_commit": "2e1df16730c18ec5f0f5b0bf50e444f9df8c61a0",
+  "runtime_source_tree": "e6c9c201d8bbdb1e571b4aea565bb32c3527f22f",
+  "runtime_and_overlays_identical_between_commits": true,
+  "clean_clone": {
+    "source": "committed local Git repository",
+    "no_hardlinks": true,
+    "manifest_files_verified_before_prepare": 452,
+    "inputs": "hash-verified raw official APK/CDN and Google SDK ZIP caches only",
+    "borrowed_derived_game_modules_or_outputs": false
+  },
+  "pipeline": [
+    {
+      "stage": "clone",
+      "exit_code": 0,
+      "seconds": 0.62
+    },
+    {
+      "stage": "prepare",
+      "exit_code": 0,
+      "seconds": 377.14
+    },
+    {
+      "stage": "host",
+      "exit_code": 0,
+      "seconds": 206.0
+    },
+    {
+      "stage": "bridge",
+      "exit_code": 0,
+      "seconds": 8.89
+    },
+    {
+      "stage": "seed",
+      "exit_code": 0,
+      "seconds": 1.46
+    },
+    {
+      "stage": "payload",
+      "exit_code": 0,
+      "seconds": 144.32
+    },
+    {
+      "stage": "verify",
+      "exit_code": 0,
+      "seconds": 34.18
+    }
+  ],
+  "host": {
+    "tests": 447,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pytest_seconds": 203.29,
+    "junit": "cleanroom-host.xml",
+    "junit_adaptations": "hostname replaced by cleanroom; absolute work paths replaced by [work]"
+  },
+  "preparation": {
+    "snapshot": "134405862109014364",
+    "bundles": 13058,
+    "bundle_bytes": 3670234339,
+    "normalized_modules": 14600,
+    "decompiled_modules": 14560,
+    "known_ByName_decompile_failures": 40,
+    "physical_modules": 341,
+    "physical_module_bytes": 19438731,
+    "schema_and_descriptor_match": true
+  },
+  "bridge": {
+    "bytes": 45596,
+    "sha256": "d5b8c2e08f147f27a70d13573644ac9b87a2b72f3bf974b11a69e58817addf38",
+    "signature_verified": true,
+    "certificate_sha256": "83bcad58bd07aa6955764b5d0a9770372c71a8f0359e74efeda7c9a603509a42",
+    "frozen_update_asset_bytes": 534,
+    "tls_asset_matches_local_generation": true,
+    "apk_published": false,
+    "reason": "contains locally generated private TLS key; build your own"
+  },
+  "synthetic_seed": {
+    "response_count": 7,
+    "schema_sha256": "9f4bfddce967797b8d82cb83b190ab8e89049e33045c4e9c335f52703bc51481",
+    "config_lock_sha256": "d707e1f11096af82297bc1e5e137a743ef5a3ef8aa496d4202baa95c0198a6cb",
+    "real_account_data_used": false
+  },
+  "device_payload": {
+    "git_revision": "1d8fdab15d88d256fb654332e314b9a050128881",
+    "manifest_sha256": "57199c09a1692dd9cd6c343a4d9a6fdb2d81a565115d3baef0536cd1f41fa380",
+    "files": 7935,
+    "bytes": 4100003999,
+    "layers": {
+      "login-stub": 1,
+      "official-base": 7538,
+      "offline-lua": 46,
+      "original-physical-lua": 342,
+      "synthetic-seed": 8
+    },
+    "latest_controller_reverification": {
+      "commit": "2e1df16730c18ec5f0f5b0bf50e444f9df8c61a0",
+      "entry_sha256": "f129ae20c27b1427441741a8029321d3419ceedbcf3c802180b6020fe08d9cae",
+      "exit_code": 0,
+      "seconds": 33.14
+    }
+  },
+  "independent_entry_regression": {
+    "commit": "2e1df16730c18ec5f0f5b0bf50e444f9df8c61a0",
+    "passed": 57,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 44.19
+  },
+  "acceptance_limits": [
+    "No new device or original UI acceptance",
+    "Arena candidate and WorldBoss WIP full suites not rerun",
+    "First non-root import and no-network cold start remain unverified",
+    "Full game implementation is incomplete; missing original rules remain suspended"
+  ]
+}

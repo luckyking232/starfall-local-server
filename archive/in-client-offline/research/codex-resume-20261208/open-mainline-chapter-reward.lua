@@ -1,0 +1,11 @@
+return function(result,util)
+ ld("Adventure")
+ AdventureService.GetSceneInfoReq({ProtoEnum.SCENE_TYPE.MAIN_LINE},function()
+  local scene=assert(AdventureData.GetSceneData(ProtoEnum.SCENE_TYPE.MAIN_LINE))
+  local nextId=AdventureMgr.GetNextRewardedChapter(scene.rewardedChapter)
+  local conf=TableData.GetConfig(nextId,"BaseChapter")
+  util.log("mainlineRewardUI currentChapter="..scene.currentChapter.." currentStage="..scene.currentStage.." rewarded="..scene.rewardedChapter.." next="..nextId.." requiredStage="..conf.chapter_reward_stage.." passed="..tostring(AdventureData.IsStagePassed(conf.chapter_reward_stage)))
+  assert(scene.currentChapter==50000104 and scene.rewardedChapter==50000102 and nextId==50000103,"unexpected original mainline progress")
+  OpenWindow(WinResConfig.PlotRewardWindow.name)
+ end)
+end

@@ -1,0 +1,47 @@
+local path = CS.UnityEngine.Application.persistentDataPath
+local slot = assert(io.open(path .. "/StarfallOffline/profile-slot.txt", "r"))
+assert(slot:read("a") == "gacha-research", "refusing to draw against a non-test profile")
+slot:close()
+local result = assert(loadfile(path .. "/o.gacha-production.lua"))()
+local function log(text)
+  local file = assert(io.open(path .. "/offline_gacha_probe.txt", "a"))
+  file:write(tostring(os.time()) .. " " .. tostring(text) .. "\n")
+  file:close()
+end
+local function guard(callback)
+  return function()
+    local ok, err = xpcall(callback, debug.traceback)
+    if not ok then
+      log(err)
+      error(err)
+    end
+  end
+end
+LeanTween.delayedCall(18, guard(function()
+  local fixture = result.store.load().testFixture
+  local cardId = assert(fixture and fixture.expectedCardId, "missing new-card fixture")
+  assert(cardId == 10000224, "unexpected new-card target")
+  assert(CardData.GetCardDataById(cardId) == nil, "test target already exists in the runtime")
+  log("runtimeMissingBefore=true cardId=" .. cardId)
+  ld("Lottery", function()
+    OpenWindow(WinResConfig.LotteryWindow.name)
+    LeanTween.delayedCall(5, guard(function()
+      local before = #ActorData.GetCardList()
+      log("request mode=24001921 runtimeCards=" .. before)
+      LotteryService.DoGachaReq(24001921)
+      LeanTween.delayedCall(22, guard(function()
+        local card = CardData.GetCardDataById(cardId)
+        assert(card, "new card is still absent from the original runtime cache")
+        assert(CardData.GetCardDataByUid(card.cardUid).cardId == cardId, "new card uid lookup failed")
+        assert(CardData.FashionIsContain(card.fashionId) ~= nil, "new card fashion is unavailable")
+        assert(#ActorData.GetCardList() == before + 1, "runtime card was not inserted exactly once")
+        log("runtimeCardVisible=true uidMatches=true fashionVisible=true cardId=" .. cardId)
+        LeanTween.delayedCall(5, guard(function()
+          OpenWindow(WinResConfig.CardDetailsWindow.name, nil, cardId)
+          log("detailsOpened=true cardId=" .. cardId)
+        end))
+      end))
+    end))
+  end)
+end))
+return result

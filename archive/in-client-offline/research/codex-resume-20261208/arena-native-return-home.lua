@@ -1,0 +1,10 @@
+return function(result,u)
+ assert(not codexMini1Calibration and debug.getinfo(Net.Send).source=='OfflineBootstrap')
+ local rev=result.store.revision()
+ UIMgr:CloseToWindow(WinResConfig.HomeWindow.name)
+ LeanTween.delayedCall(1,function()
+  assert(UIMgr:GetTopWindow()==WinResConfig.HomeWindow.name and not result.store.load().historicalMiniGames)
+  local req=result.lastRequest and require('pb').decode('Msg',result.lastRequest)
+  u.log('ARENA_NATIVE_HOME actualTop=HomeWindow diagnosticCloseToHome=true oldRevision='..rev..' revision='..result.store.revision()..' lastOriginalRequest='..tostring(req and Proto.MsgNameByID[req.head.cmd])..' noSubmittedMini1Ledger=true bareProductionNet=true')
+ end)
+end

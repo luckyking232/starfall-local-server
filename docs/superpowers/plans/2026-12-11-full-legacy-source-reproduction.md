@@ -1,6 +1,6 @@
 # 完整旧工程开源与复现 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 在独立分支公开全部自有旧工程及支撑代码，让新开发者从干净目录获取固定输入、运行标准测试、构建伴侣和生成可安装材料，继续开发已有系统。
 
@@ -28,11 +28,11 @@
 
 **Interfaces:** 子项目根为 `source`；原料默认生成到 `source/resources`、`source/outputs`、`source/build`，均忽略。`prepare --cache <frozen-snapshot> --apk <apk>`、`test-host`、`build-bridge`、`stage-device-payload --output <new-dir>` 或等价清晰子命令。`--lua`/环境 `LUA54` 和 `LUAC54` 支持显式路径，其他项目路径不作为后备依赖。Task 2 消费 `reproduction/protocol/descriptor.json` 和准备出的配置/逻辑模块。
 
-- [ ] RED：空目录准备失败须准确指缺件；错版本/错 hash 拒绝且不留下成功清单；新目标保护；合成下载数据和 fixture 覆盖 resume、LF/CRLF、参数路径。
-- [ ] GREEN：从固定清单重建元数据，下载/缓存校验逐包，提取原模块，派生原源/宿主模块并跟踪失败名单；补齐公开邮件和同规模 Profile 性能夹具；移除硬编码 Lua、兄弟仓和旧 dist 依赖。
-- [ ] 利用现有 `android_resources`、`original_lua_bundle`、`arena_runtime_assets`、证书/伴侣脚本和原料校验，不重写游戏逻辑或重走失败大包路线。设备输出包含原底料清单、stub覆盖、Lua、物理模块与清单，不自动写设备或覆盖存档。
-- [ ] 从私有审计 `repro-contracts.md` 落实两个自有 helper、LLVM、JDK/SDK、opmap/JAR、固定原模块和两项合成夹具。关键缺件不以 skip/快照代替。
-- [ ] 报告具体 RED/GREEN 命令与来源；只写任务文件，不提交共享暂存区。完整结果交根复核和统一提交。
+- [x] RED：空目录准备失败须准确指缺件；错版本/错 hash 拒绝且不留下成功清单；新目标保护；合成下载数据和 fixture 覆盖 resume、LF/CRLF、参数路径。
+- [x] GREEN：从固定清单重建元数据，下载/缓存校验逐包，提取原模块，派生原源/宿主模块并跟踪失败名单；补齐公开邮件和同规模 Profile 性能夹具；移除硬编码 Lua、兄弟仓和旧 dist 依赖。
+- [x] 利用现有 `android_resources`、`original_lua_bundle`、`arena_runtime_assets`、证书/伴侣脚本和原料校验，不重写游戏逻辑或重走失败大包路线。设备输出包含原底料清单、stub覆盖、Lua、物理模块与清单，不自动写设备或覆盖存档。
+- [x] 从私有审计 `repro-contracts.md` 落实两个自有 helper、LLVM、JDK/SDK、opmap/JAR、固定原模块和两项合成夹具。关键缺件不以 skip/快照代替。
+- [x] 报告具体 RED/GREEN 命令与来源；只写任务文件，不提交共享暂存区。完整结果交根复核和统一提交。
 
 ## Task 2: 无个人账号的公开示例种子
 
@@ -40,15 +40,15 @@
 
 **Interfaces:** `python -m tools.public_demo_seed --schema <descriptor.json> --config <prepared-original-modules> --output <new-path>/StarfallOffline/archive`。使用公开原接口描述符和冻结配置；不得从真实 profile/响应拷贝。依赖的固定接口由根提供，配置由 Task 1 生成。
 
-- [ ] RED：按原真实 schema 检验七份基础响应、合成 int64 身份、卡牌/时装/技能对应、同源章节、manifest/hash、新目录保护与可重建字节；已有档、坏 descriptor/config 均拒绝。
-- [ ] GREEN：按 `public-seed-contracts.md` 生成 EnterGame、主线、Home场景2、章节、卡牌、物品、编队的真实 protobuf 消息体。角色从原配置选择，属性由原公式计算；不能用零面板空包冒充完成。示例起始资源明确标为开发赠予，原掉落、价格、随机规则不改变。
-- [ ] 稳定合成玩家昵称和身份，原 `archive` 槽启用条件保持；manifest 标记 `source=synthetic_public_demo/localSimulation=true`。不预写交易、战报、通关或抽卡回执；不覆盖任何现有目录。
-- [ ] 独立 schema 解码/原消费者或导入器验证，说明与原机历史档范围差异，不将未测示例算作原 UI 通过。
+- [x] RED：按原真实 schema 检验七份基础响应、合成 int64 身份、卡牌/时装/技能对应、同源章节、manifest/hash、新目录保护与可重建字节；已有档、坏 descriptor/config 均拒绝。
+- [x] GREEN：按 `public-seed-contracts.md` 生成 EnterGame、主线、Home场景2、章节、卡牌、物品、编队的真实 protobuf 消息体。角色从原配置选择，属性由原公式计算；不能用零面板空包冒充完成。示例起始资源明确标为开发赠予，原掉落、价格、随机规则不改变。
+- [x] 稳定合成玩家昵称和身份，原 `archive` 槽启用条件保持；manifest 标记 `source=synthetic_public_demo/localSimulation=true`。不预写交易、战报、通关或抽卡回执；不覆盖任何现有目录。
+- [x] 独立 schema 解码/原消费者或导入器验证，说明与原机历史档范围差异，不将未测示例算作原 UI 通过。
 
 ## Task 3: 根集成与干净目录交付
 
 - [ ] 所有既有源码、未完成 overlay 的可开发形式、支撑代码、许可证和版本清单可见；无隐藏 sibling/cache 依赖。
 - [ ] 固定各作者产物并独立复审；原副本与公开适配逐文件记录来源和 hash，Git 属性保证跨 checkout 字节一致。
-- [ ] 另建干净目录，只用公开代码、明确版本工具和经 hash 校验的缓存/官方输入，运行旧标准套件与伴侣构建、示例种子和设备材料生成，保留精确通过/失败/skip。
-- [ ] 根独立服务端现有检查继续通过；README 以克隆、准备、测试、构建、示例、已知缺口和继续开发顺序描述，不称完整游戏。
+- [x] 另建干净目录，只用公开代码、明确版本工具和经 hash 校验的缓存/官方输入，运行旧标准套件与伴侣构建、示例种子和设备材料生成，保留精确通过/失败/skip。
+- [x] 根独立服务端现有检查继续通过；README 以克隆、准备、测试、构建、示例、已知缺口和继续开发顺序描述，不称完整游戏。
 - [ ] 只向 `archive/legacy-offline-20261211` 推送，核远端 HEAD/目录/CI。不合入 main/test，不上传账号/游戏资源/私钥，不改其它开发工作树。

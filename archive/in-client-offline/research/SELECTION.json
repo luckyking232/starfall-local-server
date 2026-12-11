@@ -1,0 +1,3481 @@
+{
+  "schema_version": 1,
+  "scope": "旧 build/codex-* 目录树和 build/ 直属层中登记的 551 个源码类路径，按旧工程相对路径记录。公开路径相对 archive/in-client-offline。",
+  "counts": {
+    "added": 187,
+    "excluded": 248,
+    "published": 84,
+    "alias": 31,
+    "added_as_patch": 1
+  },
+  "exclusion_scope": "其中 246 个排除项只登记路径元数据。旧 build/codex-* 内另有 322 个非源码路径，仅作扩展名统计。本清单与仓库交付均以公开代码和受控复现材料为范围。",
+  "entries": [
+    {
+      "source_path": "build/OfflineBootstrap-debug.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/OfflineBootstrap-debug.lua",
+      "reason": "含初始化时序指标的旧 OfflineBootstrap 独立版本"
+    },
+    {
+      "source_path": "build/OfflineMail-debug.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/OfflineMail-debug.lua",
+      "reason": "含步骤跟踪的 OfflineMail 历史调试版本"
+    },
+    {
+      "source_path": "build/OfflineProfile-debug.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/OfflineProfile-debug.lua",
+      "reason": "含恢复及写入诊断的 OfflineProfile 历史调试版本"
+    },
+    {
+      "source_path": "build/OfflinePurchase-ui-debug.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/OfflinePurchase-ui-debug.lua",
+      "reason": "跟踪原购买 UI 到本地模块的历史版本"
+    },
+    {
+      "source_path": "build/arena_practice_cached.py",
+      "status": "added",
+      "public_path": "research/build-root-history/arena_practice_cached.py",
+      "reason": "竞技宿主测试的快速缓存选择器"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/ActorData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/ActorMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/ActorScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseArenaLevel.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseArenaMap.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseAttribute.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseBattleTarget.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseBuilding.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseBurst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseCard.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseCardLevelUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseCardQualityUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseFashion.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseFixed.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseJob.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseMap.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseSealJob.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseSkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseSkillBuff.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseSkillBuffEffect.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseSkillLevelUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseSkillParameter.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseSkillShow.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseSkillShowDisplay.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseStage.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BaseSubSkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleAction.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleActionDisplay.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleBackground.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleBomb.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleBuff.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleBuffEffect.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleBuffMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleBullet.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleBurst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleBurstSkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleCamp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleChoose.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleConst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleControl.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleDataCount.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleHurtNum.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleManuallySkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleMessageBar.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleOperation.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattlePathFinding.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleRecord.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleScene.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleSkillWait.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleSummonWait.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleTransform.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleUnit.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/BattleVoice.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/CardAttribute.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/CardData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/CardMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/CardScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/GlobalConst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/MathUtil.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/NumberUtil.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/StringUtil.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/TableData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/bytecode/Util.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/enum.lua",
+      "status": "excluded",
+      "content_read": false,
+      "canonical_path": "research/codex-arena-isolation-research/prepare.py",
+      "relation": "generated_from_original_schema",
+      "reason": "冻结协议 schema 派生的原枚举，使用自有代码在本地生成。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/extract_native_closure.py",
+      "status": "added",
+      "public_path": "research/codex-arena-isolation-research/extract_native_closure.py",
+      "reason": "核原 TextAsset 与宿主规范化转换的一一关系；导出66项最小 real VM闭包",
+      "references": [
+        "source/docs/superpowers/plans/2026-12-08-arena-isolated-runtime-task.md:26",
+        "source/outputs/codex-arena-isolation-design.md:45",
+        "source/outputs/codex-arena-isolation-design.md:62",
+        "source/outputs/codex-arena-isolation-design.md:68"
+      ]
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-abi-probe.lua",
+      "status": "added",
+      "public_path": "research/codex-arena-isolation-research/native-abi-probe.lua",
+      "reason": "已初始化原 Lua VM 中加载两个官方原物理模块的 ABI 观测",
+      "references": [
+        "source/docs/superpowers/plans/2026-12-08-arena-isolated-runtime-task.md:26",
+        "source/outputs/codex-arena-isolation-design.md:45",
+        "source/outputs/codex-arena-isolation-design.md:62",
+        "source/outputs/codex-arena-isolation-design.md:68"
+      ]
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/ActorData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/ActorMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/ActorScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseArenaLevel.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseArenaMap.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseAttribute.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseBattleTarget.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseBuilding.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseBurst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseCard.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseCardLevelUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseCardQualityUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseFashion.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseFixed.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseJob.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseMap.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseSealJob.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseSkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseSkillBuff.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseSkillBuffEffect.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseSkillLevelUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseSkillParameter.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseSkillShow.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseSkillShowDisplay.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseStage.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BaseSubSkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleAction.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleActionDisplay.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleBackground.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleBomb.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleBuff.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleBuffEffect.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleBuffMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleBullet.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleBurst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleBurstSkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleCamp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleChoose.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleConst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleControl.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleDataCount.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleHurtNum.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleManuallySkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleMessageBar.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleOperation.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattlePathFinding.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleRecord.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleScene.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleSkillWait.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleSummonWait.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleTransform.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleUnit.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/BattleVoice.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/CardAttribute.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/CardData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/CardMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/CardScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/GlobalConst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/MathUtil.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/NumberUtil.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/StringUtil.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/TableData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw-closure/Util.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw/BaseArenaLevel.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/native-raw/BattleMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/prepare.py",
+      "status": "added",
+      "public_path": "research/codex-arena-isolation-research/prepare.py",
+      "reason": "标准 Lua opcode 回转并从原 .proto 派生枚举",
+      "references": [
+        "source/docs/superpowers/plans/2026-12-08-arena-isolated-runtime-task.md:26",
+        "source/outputs/codex-arena-isolation-design.md:45",
+        "source/outputs/codex-arena-isolation-design.md:62",
+        "source/outputs/codex-arena-isolation-design.md:68"
+      ]
+    },
+    {
+      "source_path": "build/codex-arena-isolation-research/probe.lua",
+      "status": "added",
+      "public_path": "research/codex-arena-isolation-research/probe.lua",
+      "reason": "在隔离世界验证原竞技同步/分批、随机和 live 插槽稳定性",
+      "references": [
+        "source/docs/superpowers/plans/2026-12-08-arena-isolated-runtime-task.md:26",
+        "source/outputs/codex-arena-isolation-design.md:45",
+        "source/outputs/codex-arena-isolation-design.md:62",
+        "source/outputs/codex-arena-isolation-design.md:68"
+      ]
+    },
+    {
+      "source_path": "build/codex-arena-native-codec-compare/compare.py",
+      "status": "published",
+      "public_path": "research/codex-arena-native-codec-compare/compare.py",
+      "reason": "对比竞技宿主与原 APK 样本的消息、字段和值"
+    },
+    {
+      "source_path": "build/codex-arena-native-codec-compare/produce_host.lua",
+      "status": "published",
+      "public_path": "research/codex-arena-native-codec-compare/produce_host.lua",
+      "reason": "导出原 Proto.Schema/描述符，运行竞技宿主固定对局并编码合成响应"
+    },
+    {
+      "source_path": "build/codex-arena-practice-review/boundaries.lua",
+      "status": "added",
+      "public_path": "research/codex-arena-practice-review/boundaries.lua",
+      "reason": "竞技独立审查的三个反例：异步窗口代际、坏索引、离窗已提交重试",
+      "references": [
+        "source/outputs/codex-mini2-physics-diagnosis.md:61",
+        "source/outputs/codex-seal-ui-convergence-report.md:5",
+        "source/outputs/codex-seal-ui-timing-analysis.md:25",
+        "source/docs/superpowers/plans/2026-12-08-arena-practice-chain-fixes.md:24",
+        "source/outputs/codex-arena-practice-chain-report.md:83"
+      ]
+    },
+    {
+      "source_path": "build/codex-local-dns-edns-fix/DnsResponderRedRunner.java",
+      "status": "added",
+      "public_path": "research/codex-local-dns-edns-fix/DnsResponderRedRunner.java",
+      "reason": "DNS 单套件 RED 入口",
+      "references": [
+        "source/docs/superpowers/plans/2026-12-08-local-dns-edns-fix-task.md:20",
+        "source/outputs/codex-local-dns-report.md:90",
+        "source/outputs/codex-local-dns-review.md:33"
+      ]
+    },
+    {
+      "source_path": "build/codex-local-dns-review/EdnsDoProbe.java",
+      "status": "added",
+      "public_path": "research/codex-local-dns-review/EdnsDoProbe.java",
+      "reason": "合成 DNS 报文观察 EDNS DO 置位回显",
+      "references": [
+        "source/docs/superpowers/plans/2026-12-08-local-dns-edns-fix-task.md:20",
+        "source/outputs/codex-local-dns-report.md:90",
+        "source/outputs/codex-local-dns-review.md:33"
+      ]
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/Activity3MiniGameSubmitWindow.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/Activity3MiniGameWindow.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/Activity3_MiniGameService.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/BaseActivityGameDifficulty.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/BaseActivityStageConfig.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/BaseActivityStageGame.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/BaseTask.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/Util.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/prepare.py",
+      "status": "added",
+      "public_path": "research/codex-mini3-contracts-research/prepare.py",
+      "reason": "按模块闭包用原 opcode 映射反汇编与标准 Lua 重组",
+      "references": [
+        "source/outputs/codex-mini3-original-contracts.md:11",
+        "source/outputs/codex-mini3-original-contracts.md:52",
+        "source/outputs/codex-mini3-original-contracts.md:53"
+      ]
+    },
+    {
+      "source_path": "build/codex-mini3-contracts-research/probe.lua",
+      "status": "added",
+      "public_path": "research/codex-mini3-contracts-research/probe.lua",
+      "reason": "接通原 Mini3 窗口的合成宿主试验，核规则、难度日号、提交/退出和任务事件",
+      "references": [
+        "source/outputs/codex-mini3-original-contracts.md:11",
+        "source/outputs/codex-mini3-original-contracts.md:52",
+        "source/outputs/codex-mini3-original-contracts.md:53"
+      ]
+    },
+    {
+      "source_path": "build/codex-profile-io-performance/measure.lua",
+      "status": "added",
+      "public_path": "research/codex-profile-io-performance/measure.lua",
+      "reason": "按存档阶段计时、表引用和备份字节核对",
+      "references": [
+        "source/docs/superpowers/plans/2026-12-08-profile-save-cost-task.md:13",
+        "source/outputs/codex-profile-io-performance-analysis.md:39",
+        "source/outputs/codex-profile-save-cost-report.md:30"
+      ]
+    },
+    {
+      "source_path": "build/codex-profile-save-cost-benchmark/OfflineProfile-unsafe-write-trust.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-profile-save-cost-benchmark/OfflineProfile-unsafe-write-trust.lua",
+      "reason": "自有被撤回旧候选，用于保存失败边界研究"
+    },
+    {
+      "source_path": "build/codex-profile-save-cost-benchmark/before/OfflineProfile.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-profile-save-cost-benchmark/before/OfflineProfile.lua",
+      "reason": "自有旧发布前基线，用于 save-cost 对照"
+    },
+    {
+      "source_path": "build/codex-profile-save-cost-benchmark/measure.lua",
+      "status": "added",
+      "public_path": "research/codex-profile-save-cost-benchmark/measure.lua",
+      "reason": "档案优化前后对照计时并冷启重放",
+      "references": [
+        "source/docs/superpowers/plans/2026-12-08-profile-save-cost-task.md:13",
+        "source/outputs/codex-profile-io-performance-analysis.md:39",
+        "source/outputs/codex-profile-save-cost-report.md:30"
+      ]
+    },
+    {
+      "source_path": "build/codex-profile-save-cost-locale-benchmark/before/OfflineProfile.lua",
+      "status": "alias",
+      "canonical_path": "research/historical-snapshots/codex-profile-save-cost-benchmark/before/OfflineProfile.lua",
+      "canonical_source_path": "build/codex-profile-save-cost-benchmark/before/OfflineProfile.lua",
+      "relation": "same_bytes",
+      "reason": "原自有源码逐字节一致，使用已列发布路径。"
+    },
+    {
+      "source_path": "build/codex-profile-save-cost-locale-benchmark/measure.lua",
+      "status": "added_as_patch",
+      "public_path": "research/codex-profile-save-cost-locale-benchmark/measure.lua.patch",
+      "reason": "原区域试验与标准测量脚本只差一行 scratch 目录设置，应用补丁可重建原源码。",
+      "canonical_path": "research/codex-profile-save-cost-benchmark/measure.lua",
+      "references": [
+        "source/docs/superpowers/plans/2026-12-08-profile-save-cost-task.md:13",
+        "source/outputs/codex-profile-io-performance-analysis.md:39",
+        "source/outputs/codex-profile-save-cost-report.md:30"
+      ]
+    },
+    {
+      "source_path": "build/codex-resume-20261208/actor-acceptance.failed-private-interface.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/actor-acceptance.failed-private-interface.lua",
+      "reason": "Actor 研究失败的旧接口尝试"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/actor-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/actor-acceptance.lua",
+      "reason": "角色维护正式入口的原客户端调用和研究诊断"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/actor-cold-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/actor-cold-acceptance.lua",
+      "reason": "角色设置冷启恢复与业务零写检查"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/actor-ui-readonly.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/actor-ui-readonly.lua",
+      "reason": "原成员 UI 的界面与控制状态诊断"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-abi-call.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/arena-native-abi-call.lua",
+      "reason": "原 VM 消费旧宿主规范化物料的 ABI 检查"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-e608c337b335/OfflineArenaModules.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineArenaModules.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-e608c337b335/OfflineArenaSolver.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineArenaSolver.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-e608c337b335/OfflineBattleFixture.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineBattleFixture.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-e608c337b335/native_runner.lua",
+      "status": "alias",
+      "canonical_path": "source/tests/lua/offline_arena_native_runner.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-guard-cases.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-native-guard-cases.lua",
+      "reason": "原 VM 求解的六项边界和修改量用例"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-guard-postcheck.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-native-guard-postcheck.lua",
+      "reason": "复核六个竞技边界结束后全局、UI 和档案无变动"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-raw-abi-call.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-native-raw-abi-call.lua",
+      "reason": "原 VM 对官方 raw TextAsset 的私环境 ABI 探测"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-return-home.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/arena-native-return-home.lua",
+      "reason": "竞技（原生命周期、布阵与原 VM）自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-native-solver-run.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-native-solver-run.lua",
+      "reason": "原 VM 运行预置竞技合成对局及检查全局、原 UI、存档不变"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-native-controls.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-practice-native-controls.lua",
+      "reason": "识别竞技原窗口按钮及可见几何"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-native-end-lifecycle-research.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-practice-native-end-lifecycle-research.lua",
+      "reason": "在竞技失败路径结束观察、复核零写入并解除挂钩"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-native-formation-pieces.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-practice-native-formation-pieces.lua",
+      "reason": "枚举真实布阵可见组件和坐标以定位手势目标"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-native-harness.template.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-practice-native-harness.template.lua",
+      "reason": "显式目标提交和研究槽的竞技原 APK 探针调度模板"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-native-lifecycle-trace.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-practice-native-lifecycle-trace.lua",
+      "reason": "跟踪原大厅、布阵和弹框关闭顺序，并还原原处理器"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-native-observer.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/arena-practice-native-observer.lua",
+      "reason": "竞技（原生命周期、布阵与原 VM）自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-native-scope-check.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/arena-practice-native-scope-check.lua",
+      "reason": "观察竞技 scope、注册窗和原 UI 实际状态"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-native.lua",
+      "status": "alias",
+      "canonical_path": "research/codex-resume-20261208/arena-practice-native-harness.template.lua",
+      "canonical_source_path": "build/codex-resume-20261208/arena-practice-native-harness.template.lua",
+      "relation": "template_render",
+      "source_marker": "@REVIEWED_COMMIT@",
+      "historical_marker": "4e611ebddf7afec41758fb40b4c01f7be93718d1",
+      "reason": "按所列值替换一处提交标记即可重建原版本。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-predeploy-baseline.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/arena-practice-predeploy-baseline.lua",
+      "reason": "竞技（原生命周期、布阵与原 VM）自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/arena-practice-previous-o.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/arena-practice-previous-o.lua",
+      "reason": "竞技（原生命周期、布阵与原 VM）自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-acceptance-6986cf6.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/bag-acceptance-6986cf6.lua",
+      "reason": "背包与兑换原 UI自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-acceptance-b68ed3a.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/bag-acceptance-b68ed3a.lua",
+      "reason": "背包原入口行为与缺证商品操作的研究验收载入器"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-acceptance.lua",
+      "status": "alias",
+      "canonical_path": "research/codex-resume-20261208/bag-acceptance-6986cf6.lua",
+      "canonical_source_path": "build/codex-resume-20261208/bag-acceptance-6986cf6.lua",
+      "relation": "log_version_marker",
+      "source_marker": "version=6986cf6",
+      "historical_marker": "version=6be876c",
+      "reason": "按所列值替换一处提交标记即可重建原版本。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-exchange-hit-read.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/bag-exchange-hit-read.lua",
+      "reason": "背包兑换窗口可见目标和点击区域检查"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-final-cold-acceptance.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/bag-final-cold-acceptance.lua",
+      "reason": "背包与兑换原 UI自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-first-cold-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/bag-first-cold-acceptance.lua",
+      "reason": "背包首次冷启以及对照档零写检查"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-fix-diagnostic-encoder.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/bag-fix-diagnostic-encoder.lua",
+      "reason": "背包与兑换原 UI自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-open-explore-exchange.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/bag-open-explore-exchange.lua",
+      "reason": "背包与兑换原 UI自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-open-premium-exchange.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/bag-open-premium-exchange.lua",
+      "reason": "背包与兑换原 UI自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-read-visible-warnings.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/bag-read-visible-warnings.lua",
+      "reason": "用实际可见文本框尺寸检查背包失败提示"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-ui-read.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/bag-ui-read.lua",
+      "reason": "背包与兑换原 UI自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/bag-upgrade-cold-acceptance.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/bag-upgrade-cold-acceptance.lua",
+      "reason": "背包与兑换原 UI自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-control-cold-acceptance.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/battle-control-cold-acceptance.lua",
+      "reason": "主线/资源战斗与拒绝对照自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/battle-evidence-acceptance.lua",
+      "reason": "原主线和资源关正负对照的槽位研究入口"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-arm-guard.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/battle-evidence-arm-guard.lua",
+      "reason": "资源场景原请求被拒时的零写和恢复重复入口核查"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-arm-main-control.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/battle-evidence-arm-main-control.lua",
+      "reason": "主线/资源战斗与拒绝对照自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-open-main-control.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/battle-evidence-open-main-control.lua",
+      "reason": "主线/资源战斗与拒绝对照自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-open-resource.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/battle-evidence-open-resource.lua",
+      "reason": "主线/资源战斗与拒绝对照自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-probe-formation.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/battle-evidence-probe-formation.lua",
+      "reason": "读取原布阵运行态以选择不越权的观测时点"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-probe-main-result.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/battle-evidence-probe-main-result.lua",
+      "reason": "主线/资源战斗与拒绝对照自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-probe-return.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/battle-evidence-probe-return.lua",
+      "reason": "主线/资源战斗与拒绝对照自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-probe-runtime-ui.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/battle-evidence-probe-runtime-ui.lua",
+      "reason": "主线/资源战斗与拒绝对照自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/battle-evidence-probe-ui-manager.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/battle-evidence-probe-ui-manager.lua",
+      "reason": "原窗口管理器实际状态诊断"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-cold-verify.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/card-cold-verify.lua",
+      "reason": "卡牌收集冷启后原窗口读取及业务字段差异检查"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-collection-634-acceptance.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/card-collection-634-acceptance.lua",
+      "reason": "卡牌原 UI 和图鉴缓存自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-collection-acceptance.lua",
+      "status": "alias",
+      "canonical_path": "research/codex-resume-20261208/card-collection-634-acceptance.lua",
+      "canonical_source_path": "build/codex-resume-20261208/card-collection-634-acceptance.lua",
+      "relation": "log_version_marker",
+      "source_marker": "version=6345078",
+      "historical_marker": "version=af6b513",
+      "reason": "按所列值替换一处提交标记即可重建原版本。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-finish-native.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/card-finish-native.lua",
+      "reason": "卡牌原 UI 和图鉴缓存自有研究辅助（完成收尾与恢复）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-native-observer.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/card-native-observer.lua",
+      "reason": "卡牌原 UI 和图鉴缓存自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-short-reason-native.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/card-short-reason-native.lua",
+      "reason": "校验短拒绝理由在原 UI 中的可见尺寸和业务零写"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-verify-details.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/card-verify-details.lua",
+      "reason": "卡牌属性、战力与原详情 UI 对照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-verify-focus-events.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/card-verify-focus-events.lua",
+      "reason": "核对关注唯一性、原 ActorData 列表排序和相关事件"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-verify-growth.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/card-verify-growth.lua",
+      "reason": "核查图鉴成长与真实属性消费者/UI 一致"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/card-verify-rewards.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/card-verify-rewards.lua",
+      "reason": "对照原列表与业务档验证图鉴领奖和回执"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/cold-market-device.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/cold-market-device.py",
+      "reason": "市集冷启前后对照档读取与复原证据"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineArchive.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineArchive.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineBadges.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineBadges.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineBattle.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineBattle.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineBattleFixture.lua",
+      "status": "excluded",
+      "canonical_path": "source/patches/lua/OfflineBattleFixture.lua",
+      "relation": "same_content_lf_normalized",
+      "reason": "旧现场设备夹具副本。公开工作流使用已独立审核的项目文件和本地生成的合成输入。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineBenefits.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineBenefits.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineBootstrap.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineBootstrap.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineDispatch.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineDispatch.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineEnergy.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineEnergy.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineExpedition.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineExpedition.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineExploration.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineExploration.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineFrost.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineFrost.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineGacha.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineGacha.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineGrowth.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineGrowth.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineGuild.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineGuild.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineJson.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineJson.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineMail.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineMail.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineProfile.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineProfile.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineProgress.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineProgress.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflinePurchase.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflinePurchase.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineShop.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineShop.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineSupplies.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineSupplies.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineTasks.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineTasks.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineTeam.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineTeam.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/device-lua/OfflineTime.lua",
+      "status": "alias",
+      "canonical_path": "source/patches/lua/OfflineTime.lua",
+      "relation": "same_bytes",
+      "reason": "使用已纳入公开项目源码的相应文件。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/expedition-318-native-return.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/expedition-318-native-return.lua",
+      "reason": "原探索关撤回与主界面恢复，检查结果与写入"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/expedition-native-battle-rejections.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/expedition-native-battle-rejections.lua",
+      "reason": "探索战斗准备与挑战拒绝，检查未生成业务写入"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/expedition-native-finish.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/expedition-native-finish.lua",
+      "reason": "探索流程/撤回自有研究辅助（完成收尾与恢复）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/expedition-native-observer.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/expedition-native-observer.lua",
+      "reason": "探索流程/撤回自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/expedition-native-rejections.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/expedition-native-rejections.lua",
+      "reason": "探索入口的原 UI 拒绝、按钮恢复和零写边界"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/expedition-native-return-state.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/expedition-native-return-state.lua",
+      "reason": "探索流程/撤回自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/formal-before.lua",
+      "status": "added",
+      "public_path": "research/historical-snapshots/codex-resume-20261208/formal-before.lua",
+      "reason": "外置运行历史部署的自有 Lua 版本快照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/formal-restored-loader.lua",
+      "status": "alias",
+      "canonical_path": "research/historical-snapshots/codex-resume-20261208/formal-before.lua",
+      "canonical_source_path": "build/codex-resume-20261208/formal-before.lua",
+      "relation": "same_bytes",
+      "reason": "原自有源码逐字节一致，使用已列发布路径。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/frost-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/frost-acceptance.lua",
+      "reason": "霜冻原 UI 的领奖、结算与幂等验收"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/frost-cold-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/frost-cold-acceptance.lua",
+      "reason": "霜冻冷启恢复和重复请求对照"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/frost-index-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/frost-index-acceptance.lua",
+      "reason": "霜冻候选档索引与重启后的历史回执验证"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/gacha-evidence-finish-observer.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/gacha-evidence-finish-observer.lua",
+      "reason": "原招募和本地缺证路径自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/gacha-evidence-fixture-currency.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/gacha-evidence-fixture-currency.lua",
+      "reason": "只在合成研究标记下幂等注入本地抽卡测试货币"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/gacha-evidence-legacy-native-codec.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/gacha-evidence-legacy-native-codec.lua",
+      "reason": "原招募和本地缺证路径自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/gacha-evidence-open-window.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/gacha-evidence-open-window.lua",
+      "reason": "原招募和本地缺证路径自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/gacha-evidence-probe-controls.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/gacha-evidence-probe-controls.lua",
+      "reason": "原招募和本地缺证路径自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/gacha-evidence-probe-touch.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/gacha-evidence-probe-touch.lua",
+      "reason": "原招募和本地缺证路径自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/gacha-evidence-reason-geometry.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/gacha-evidence-reason-geometry.lua",
+      "reason": "读真实招募缺证拒绝提示的绘制边界"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/historical-market-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/historical-market-acceptance.lua",
+      "reason": "原历史集市用户流程的研究载入器"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/historical-mini1-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/historical-mini1-acceptance.lua",
+      "reason": "花田原 APK 验收的合成槽研究载入器"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/historical-mini2-acceptance.lua",
+      "status": "alias",
+      "canonical_path": "research/codex-resume-20261208/historical-mini2-c01-acceptance.lua",
+      "canonical_source_path": "build/codex-resume-20261208/historical-mini2-c01-acceptance.lua",
+      "relation": "log_version_marker",
+      "source_marker": "version=c01f0e7",
+      "historical_marker": "version=3186bcd",
+      "reason": "按所列值替换一处提交标记即可重建原版本。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/historical-mini2-c01-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/historical-mini2-c01-acceptance.lua",
+      "reason": "合成大西瓜短帧保护专用研究载入器"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/inspect-actor-settings.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/inspect-actor-settings.lua",
+      "reason": "读取原角色设置控件和绑定状态"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/inspect-allowed-names.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/inspect-allowed-names.lua",
+      "reason": "原窗口或回调状态自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/inspect-month-home.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/inspect-month-home.lua",
+      "reason": "原窗口或回调状态自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/inspect-player-controls.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/inspect-player-controls.lua",
+      "reason": "原窗口或回调状态自有研究辅助（识别控件与有效点击位置）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/inspect-rename.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/inspect-rename.lua",
+      "reason": "原窗口或回调状态自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/inspect-seals.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/inspect-seals.lua",
+      "reason": "原窗口或回调状态自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/loader.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/loader.lua",
+      "reason": "历史外置加载、现场前置或设备研究自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/local-dns-native-home-probe.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/local-dns-native-home-probe.lua",
+      "reason": "原版经伴侣冷启后读取原主城与当前档的最小诊断探针"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/make-reviewed-release.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/make-reviewed-release.py",
+      "reason": "必要发布工具。从固定 Git blob 导出外置 o、Lua 与逐 SHA256 清单"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/market-arm-deferred.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/market-arm-deferred.lua",
+      "reason": "测原集市异步回调，观察目标窗关闭后的消费状态"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/market-finish-native.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/market-finish-native.lua",
+      "reason": "历史集市自有研究辅助（完成收尾与恢复）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/market-native-cold-verify.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/market-native-cold-verify.lua",
+      "reason": "历史集市自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/market-native-controls.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/market-native-controls.lua",
+      "reason": "探测原历史页市集按钮几何和启用状态"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/market-native-observer.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/market-native-observer.lua",
+      "reason": "历史集市自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-calibration-cleanup.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini1-calibration-cleanup.lua",
+      "reason": "移除花田校准阶段的临时观察、还原原回调"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-calibration-finish.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-calibration-finish.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助（完成收尾与恢复）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-calibration-observer.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-calibration-observer.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-calibration-result-inspect.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-calibration-result-inspect.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-calibration-return-home.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-calibration-return-home.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-calibration-state.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-calibration-state.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-cold-original-main.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-cold-original-main.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-current-top.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-current-top.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-daily-claimed-state.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-daily-claimed-state.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-exit-finish.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-exit-finish.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助（完成收尾与恢复）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-exit-readiness.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-exit-readiness.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-exit-warning-arm.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-exit-warning-arm.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-finish-native-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini1-finish-native-acceptance.lua",
+      "reason": "花田完整阶段后复核回执、清理探针并保持原功能"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-first-natural-accepted.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-first-natural-accepted.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-main-after-claims.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-main-after-claims.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-native-close-order-calibration.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini1-native-close-order-calibration.lua",
+      "reason": "跟踪花田已挂原过渡和结束事件，复核关闭回调顺序"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-native-cold-verify.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-native-cold-verify.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-native-countdown-order-watch.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini1-native-countdown-order-watch.lua",
+      "reason": "记录原倒计时界面生命周期中的动作与 UI 先后"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-native-game-controls.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini1-native-game-controls.lua",
+      "reason": "从原花田窗口采集可见控件以驱动实际点击"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-native-natural-result.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini1-native-natural-result.lua",
+      "reason": "读取花田实际自然结束的本轮结果与界面"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-native-observer.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-native-observer.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-native-records-check.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini1-native-records-check.lua",
+      "reason": "校验原花田记录窗口和当前本地业务记录"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-paused-check.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-paused-check.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-task-claimed-state.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-task-claimed-state.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-task-controls.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini1-task-controls.lua",
+      "reason": "花田原 UI 与提交时序自有研究辅助（识别控件与有效点击位置）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-ui-calibration.lua",
+      "status": "alias",
+      "canonical_path": "research/codex-resume-20261208/arena-practice-previous-o.lua",
+      "canonical_source_path": "build/codex-resume-20261208/arena-practice-previous-o.lua",
+      "relation": "same_bytes",
+      "reason": "原自有源码逐字节一致，使用已列发布路径。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini1-window-lifecycle-audit.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini1-window-lifecycle-audit.lua",
+      "reason": "记录原倒计时与提交窗进入和关闭生命周期"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-abandon-invalid-diagnostic.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-abandon-invalid-diagnostic.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-after-first-natural.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-after-first-natural.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-after-two-natural.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-after-two-natural.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-background-arm.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-background-arm.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-background-check.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-background-check.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-c01-native-observer.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-c01-native-observer.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-capture-geometry-metadata.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-capture-geometry-metadata.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-capture-wall-escape.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini2-capture-wall-escape.lua",
+      "reason": "复制物理世界、果实与接触几何，诊断穿墙"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-cold-main-ui.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-cold-main-ui.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-current-window.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-current-window.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-daily-claimed-state.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-daily-claimed-state.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-finish-native-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini2-finish-native-acceptance.lua",
+      "reason": "短帧候选完成后清理研究钩子、核写入和状态"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-finish-no-escape-capture.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-finish-no-escape-capture.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助（完成收尾与恢复）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-finish-physics-diagnostics.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-finish-physics-diagnostics.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-first-task-claimed.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-first-task-claimed.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-guard-audit-status.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini2-guard-audit-status.lua",
+      "reason": "报告短帧过滤与 World 实例运行状态"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-guard-inspect-bodies.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-guard-inspect-bodies.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-guard-native-audit.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini2-guard-native-audit.lua",
+      "reason": "观察当前真实 physics world 与短帧保护，检查是否误挂另一实例"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-guard-pause-check.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-guard-pause-check.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-inspect-live-guard.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-inspect-live-guard.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-native-cold-verify.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-native-cold-verify.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-native-first-failure.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-native-first-failure.lua",
+      "reason": "首个异常物理方式诊断，围绕原 world 采集有界的步进和接触几何",
+      "references": [
+        "source/outputs/codex-mini2-physics-diagnosis.md:61",
+        "source/outputs/codex-seal-ui-convergence-report.md:5",
+        "source/outputs/codex-seal-ui-timing-analysis.md:25",
+        "source/docs/superpowers/plans/2026-12-08-arena-practice-chain-fixes.md:24",
+        "source/outputs/codex-arena-practice-chain-report.md:83"
+      ]
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-native-observer.lua",
+      "status": "alias",
+      "canonical_path": "research/codex-resume-20261208/mini2-c01-native-observer.lua",
+      "canonical_source_path": "build/codex-resume-20261208/mini2-c01-native-observer.lua",
+      "relation": "log_version_marker",
+      "source_marker": "version=c01f0e7",
+      "historical_marker": "version=3186bcd",
+      "reason": "按所列值替换一处提交标记即可重建原版本。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-native-physical-state.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-native-physical-state.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-native-physics-diagnostics.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini2-native-physics-diagnostics.lua",
+      "reason": "读取原物理缩放、边界和屏幕映射并记录参数"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-native-records-check.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-native-records-check.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/Activity2_MiniGameController.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/Arbiter.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/Body.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/Circle.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/CollideManager.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/Create.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/PhysicsConst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/PhysicsScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/Polygon.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/Rectangle.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/Segment.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/Shape.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/World.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/failure-fixture.lua",
+      "status": "excluded",
+      "content_read": false,
+      "canonical_path": "research/codex-resume-20261208/mini2-physics-host/replay-failure.lua",
+      "public_reference": "source/tests/fixtures/mini2_first_physics_failure.lua",
+      "reason": "旧设备物理观测的生成快照。公开保留重放算法与独立回归夹具，完整现场帧留在本地。"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/prepare-wall-event.py",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-physics-host/prepare-wall-event.py",
+      "reason": "将本地物理失败观测的有限几何/刚体字段转换为宿主重放输入"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/regular-corner-control.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-physics-host/regular-corner-control.lua",
+      "reason": "正常 60Hz/长单步下的原墙角与中心对照",
+      "references": [
+        "source/outputs/codex-mini2-physics-diagnosis.md:3",
+        "source/outputs/codex-mini2-physics-diagnosis.md:35",
+        "source/outputs/codex-mini2-physics-diagnosis.md:73",
+        "source/outputs/codex-mini2-second-physics-diagnosis.md:15",
+        "source/outputs/codex-mini2-second-physics-diagnosis.md:19"
+      ]
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/replay-failure.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-physics-host/replay-failure.lua",
+      "reason": "原物理短帧首个失败的宿主复现、步长阈值、前后稳定性",
+      "references": [
+        "source/outputs/codex-mini2-physics-diagnosis.md:3",
+        "source/outputs/codex-mini2-physics-diagnosis.md:35",
+        "source/outputs/codex-mini2-physics-diagnosis.md:73",
+        "source/outputs/codex-mini2-second-physics-diagnosis.md:15",
+        "source/outputs/codex-mini2-second-physics-diagnosis.md:19"
+      ]
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/replay-wall-event.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-physics-host/replay-wall-event.lua",
+      "reason": "从参数指定的物理 fixture 重放原控制器穿墙事件"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-physics-host/run.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-physics-host/run.lua",
+      "reason": "合成果实长按、固定步长和多种子原物理对照",
+      "references": [
+        "source/outputs/codex-mini2-physics-diagnosis.md:3",
+        "source/outputs/codex-mini2-physics-diagnosis.md:35",
+        "source/outputs/codex-mini2-physics-diagnosis.md:73",
+        "source/outputs/codex-mini2-second-physics-diagnosis.md:15",
+        "source/outputs/codex-mini2-second-physics-diagnosis.md:19"
+      ]
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-relay-first-failure.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-relay-first-failure.lua",
+      "reason": "在同一原 Lua 进程中将物理失败诊断从缓冲交给输出"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-second-task-claimed.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-second-task-claimed.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-task-controls.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-task-controls.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助（识别控件与有效点击位置）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-third-start-arm.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-third-start-arm.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-third-start-check.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/mini2-third-start-check.lua",
+      "reason": "合成大西瓜原窗口/物理与存档自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/mini2-third-start-observer.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/mini2-third-start-observer.lua",
+      "reason": "检查第三次启动被拒时界面与档案/物理实例不变"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-arm-deferred.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/music-arm-deferred.lua",
+      "reason": "音乐和收藏冷启动自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-arm-zero-write.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/music-arm-zero-write.lua",
+      "reason": "音乐和收藏冷启动自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-check-last-playlist.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/music-check-last-playlist.lua",
+      "reason": "音乐和收藏冷启动自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-cold-diff.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/music-cold-diff.lua",
+      "reason": "对比音乐变更文件与冷启前后档案的字段差异"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-cold-open-original.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/music-cold-open-original.lua",
+      "reason": "音乐和收藏冷启动自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-cold-verify.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/music-cold-verify.lua",
+      "reason": "音乐和收藏冷启动自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-empty-favorites.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/music-empty-favorites.lua",
+      "reason": "音乐和收藏冷启动自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-finish-native.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/music-finish-native.lua",
+      "reason": "音乐和收藏冷启动自有研究辅助（完成收尾与恢复）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-native-controls.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/music-native-controls.lua",
+      "reason": "报告原音乐页控件可见性和坐标"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-native-observer.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/music-native-observer.lua",
+      "reason": "音乐和收藏冷启动自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-native-playback-state.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/music-native-playback-state.lua",
+      "reason": "读取原播放器当前播放及界面状态"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/music-preferences-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/music-preferences-acceptance.lua",
+      "reason": "原音乐偏好研究载入器及槽位保护"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/native-waiter-top-window.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/native-waiter-top-window.lua",
+      "reason": "局部诊断原 MsgWaiter 前台窗与挂等待时的状态"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/open-badge-ui.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/open-badge-ui.lua",
+      "reason": "打开原界面测试入口自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/open-mainline-chapter-reward.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/open-mainline-chapter-reward.lua",
+      "reason": "打开原界面测试入口自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/open-random-box-original-ui.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/open-random-box-original-ui.lua",
+      "reason": "打开原界面测试入口自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/play-mini1-native-ui.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/play-mini1-native-ui.py",
+      "reason": "从原窗口探针产出的控件几何进行花田原 UI 点击"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/read-badge-final-state.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/read-badge-final-state.lua",
+      "reason": "原 UI / 业务状态只读检查自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/read-mainline-reward-after.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/read-mainline-reward-after.lua",
+      "reason": "原 UI / 业务状态只读检查自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/read-owned-card-conversion.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/read-owned-card-conversion.lua",
+      "reason": "原 UI / 业务状态只读检查自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/read-warning-geometry.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/read-warning-geometry.lua",
+      "reason": "核对原提示气泡及文字真实可见区域"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/resource-study-close-month.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/resource-study-close-month.lua",
+      "reason": "原月卡与资源窗口自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/resource-study-month-state.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/resource-study-month-state.lua",
+      "reason": "原月卡与资源窗口自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seal-ui-timing-sim.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/seal-ui-timing-sim.lua",
+      "reason": "无设备的原纹章 UI 时延模拟，受控原回调和虚拟时钟"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-acceptance.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-acceptance.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-bar-probe.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-bar-probe.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-cold-acceptance.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-cold-acceptance.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-controls.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-controls.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（识别控件与有效点击位置）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-enable-old-unlocks.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-enable-old-unlocks.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-frame-probe.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-frame-probe.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-hit-details.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-hit-details.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-hit-probe.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-hit-probe.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-level-ui-probe.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-level-ui-probe.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（状态观测）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-perf-acceptance.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-perf-acceptance.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-record-future.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-record-future.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-restore-production-send.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-restore-production-send.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（完成收尾与恢复）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-tween-state-probe.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-tween-state-probe.lua",
+      "reason": "原纹章动画与 Tween 时间线诊断",
+      "references": [
+        "source/outputs/codex-mini2-physics-diagnosis.md:61",
+        "source/outputs/codex-seal-ui-convergence-report.md:5",
+        "source/outputs/codex-seal-ui-timing-analysis.md:25",
+        "source/docs/superpowers/plans/2026-12-08-arena-practice-chain-fixes.md:24",
+        "source/outputs/codex-arena-practice-chain-report.md:83"
+      ]
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-acceptance.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/seals-ui-acceptance.lua",
+      "reason": "原纹章界面成长研究载入器"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-arm-rejection-guard.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-ui-arm-rejection-guard.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-check-rejection-guard.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-ui-check-rejection-guard.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-cold-acceptance.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-ui-cold-acceptance.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助（阶段验收或冷启动）"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-month-geometry.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-ui-month-geometry.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-relay-cold-report.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-ui-relay-cold-report.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-remove-timing.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/seals-ui-remove-timing.lua",
+      "reason": "解除纹章时序和性能测量挂钩"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-reopen.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-ui-reopen.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-setup-job2-material.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-ui-setup-job2-material.lua",
+      "reason": "纹章养成或真实原生计时自有研究辅助"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-state-probe.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/seals-ui-state-probe.lua",
+      "reason": "原纹章 UI 的实际状态与消费者内部变量诊断"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-time-one-growth-unity.lua",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/seals-ui-time-one-growth-unity.lua",
+      "reason": "单次真实纹章成长请求用 Unity 时钟测耗时"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/seals-ui-time-one-growth.lua",
+      "status": "added",
+      "public_path": "research/codex-resume-20261208/seals-ui-time-one-growth.lua",
+      "reason": "Stopwatch 单次成长时间探针的旧原机尝试"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/send-device-probe.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/send-device-probe.py",
+      "reason": "向指定研究槽送入白名单测试通道 Lua，复用路径隔离检查"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/stage-arena-native-solver.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/stage-arena-native-solver.py",
+      "reason": "按固定审核提交分发竞技求解器、原生 runner 并逐件回读 SHA"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/stage-arena-practice-device.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/stage-arena-practice-device.py",
+      "reason": "竞技研究槽完整部署、固定源码和物理资产验证、研究及正式槽保护"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/stage-historical-mini2-device.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/stage-historical-mini2-device.py",
+      "reason": "历史小游戏二研究槽部署与参照档保护"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/stage-market-device.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/stage-market-device.py",
+      "reason": "历史市集研究槽、配套脚本和对照档准备"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/stage-mini1-calibration-device.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/stage-mini1-calibration-device.py",
+      "reason": "花田窗口校准研究槽切换与固定发布清单部署"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/stage-mini1-device.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/stage-mini1-device.py",
+      "reason": "花田玩法验收部署、合成研究标识、对照档保护"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/stage-mini2-guard-device.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/stage-mini2-guard-device.py",
+      "reason": "物理短帧保护候选部署与旧存档保护"
+    },
+    {
+      "source_path": "build/codex-resume-20261208/stage-music-device.py",
+      "status": "published",
+      "public_path": "research/codex-resume-20261208/stage-music-device.py",
+      "reason": "音乐偏好研究槽与目标发布 Lua 部署"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/ActorData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/ActorMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/ActorScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseAttribute.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseBadge.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseBadgeSuit.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseBattleTarget.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseBuilding.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseBurst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseCard.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseCardGradeUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseCardHandBookGrow.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseCardLevelUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseCardQualityUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseChapter.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseFashion.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseFixed.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseItem.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseJob.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseMap.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseMonster.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseMonsterGroup.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseMonsterPart3000.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseMonsterPart4070.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseMonsterPart4071.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BasePlayerLevelUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSeal.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSealJob.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSkillBuff.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSkillBuffEffect.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSkillLevelUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSkillParameter.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSkillShow.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSkillShowDisplay.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSkillSummon.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSkillSummonGroup.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseStage.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseSubSkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseWorldBoss.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseWorldBossPhase.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BaseWorldBossSpawn.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleAction.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleActionDisplay.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleBackground.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleBomb.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleBuff.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleBuffEffect.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleBuffMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleBullet.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleBurst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleBurstSkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleCamp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleChoose.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleConst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleControl.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleDataCount.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleHurtNum.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleManuallySkill.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleMessageBar.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleOperation.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattlePathFinding.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleRecord.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleScene.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleSkillWait.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleSummonWait.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleTransform.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleUnit.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/BattleVoice.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/CardAttribute.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/CardData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/CardMgr.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/CardScriptList.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/GlobalConst.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/MathUtil.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/NumberUtil.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/Proto.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/StringUtil.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/TableData.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/host/Util.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/prepare.py",
+      "status": "published",
+      "public_path": "research/codex-world-boss-runtime-research/prepare.py",
+      "reason": "从官方快照提取世界 BOSS 原逻辑，核对宿主 opcode 回转"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/probe.lua",
+      "status": "published",
+      "public_path": "research/codex-world-boss-runtime-research/probe.lua",
+      "reason": "宿主世界 BOSS 原进场、同步/分批战斗与阶段矩阵，用原模块产生合成用例"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/raw/BaseChapter.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/raw/BaseMonsterGroup.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/raw/BasePlayerLevelUp.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/raw/BaseWorldBoss.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/raw/BaseWorldBossPhase.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/raw/BaseWorldBossSpawn.lua",
+      "status": "excluded",
+      "content_read": false,
+      "reason": "原游戏模块生成缓存，公开复现从操作者持有的正版本地输入准备。"
+    },
+    {
+      "source_path": "build/codex-world-boss-runtime-research/wire.py",
+      "status": "published",
+      "public_path": "research/codex-world-boss-runtime-research/wire.py",
+      "reason": "验证世界 BOSS 结算所需原协议子图，做本地合成输入的动态 Protobuf 往返"
+    },
+    {
+      "source_path": "build/device-dispatch-production-loader.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/device-dispatch-production-loader.lua",
+      "reason": "设备历史生产 o 载入器"
+    },
+    {
+      "source_path": "build/device-growth-deployed.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/device-growth-deployed.lua",
+      "reason": "设备确实部署过的旧成长模块"
+    },
+    {
+      "source_path": "build/device-loader-before-ui-probe.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/device-loader-before-ui-probe.lua",
+      "reason": "设备 UI 观察之前的外置载入器备份"
+    },
+    {
+      "source_path": "build/device-mail-current-probe.lua",
+      "status": "alias",
+      "canonical_path": "research/build-root-history/offline-mail-cache-probe.lua",
+      "canonical_source_path": "build/offline-mail-cache-probe.lua",
+      "relation": "same_bytes",
+      "reason": "与 offline-mail-cache-probe.lua 完全同 SHA，保留测试入口引用的 canonical 文件。"
+    },
+    {
+      "source_path": "build/json-runtime-decompiled.lua",
+      "status": "excluded",
+      "content_read": true,
+      "reason": "0 字节，派生的失败占位，无自有代码。"
+    },
+    {
+      "source_path": "build/music-fix-review-probe.py",
+      "status": "added",
+      "public_path": "research/build-root-history/music-fix-review-probe.py",
+      "reason": "音乐偏好修复后独立评审用例"
+    },
+    {
+      "source_path": "build/music-review-probe.py",
+      "status": "added",
+      "public_path": "research/build-root-history/music-review-probe.py",
+      "reason": "音乐偏好修复前独立评审与原协议回放"
+    },
+    {
+      "source_path": "build/o.before-frost-research.lua",
+      "status": "alias",
+      "canonical_path": "research/build-root-history/device-dispatch-production-loader.lua",
+      "canonical_source_path": "build/device-dispatch-production-loader.lua",
+      "relation": "same_bytes",
+      "reason": "与 device-dispatch-production-loader.lua 原字节相同。"
+    },
+    {
+      "source_path": "build/o.before-gacha-fix.lua",
+      "status": "alias",
+      "canonical_path": "research/build-root-history/device-dispatch-production-loader.lua",
+      "canonical_source_path": "build/device-dispatch-production-loader.lua",
+      "relation": "same_bytes",
+      "reason": "与 device-dispatch-production-loader.lua 原字节相同。"
+    },
+    {
+      "source_path": "build/offline-acceptance-o.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-acceptance-o.lua",
+      "reason": "早期离线验收 o，以本地战斗和物品台账核对为主"
+    },
+    {
+      "source_path": "build/offline-battle-replay-probe.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-battle-replay-probe.lua",
+      "reason": "战斗幂等回放和研究报告"
+    },
+    {
+      "source_path": "build/offline-benefits-replay-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-benefits-replay-entry.lua",
+      "reason": "权益任务回执重放和原客户端 UI 研究"
+    },
+    {
+      "source_path": "build/offline-dispatch-complete-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-dispatch-complete-entry.lua",
+      "reason": "派遣完成阶段的原 Lua 研究入口"
+    },
+    {
+      "source_path": "build/offline-dispatch-fixture-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-dispatch-fixture-entry.lua",
+      "reason": "合成派遣队伍和重复行为测试的种子入口"
+    },
+    {
+      "source_path": "build/offline-dispatch-open-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-dispatch-open-entry.lua",
+      "reason": "派遣自有夹具加原窗口打开检查"
+    },
+    {
+      "source_path": "build/offline-dispatch-replay-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-dispatch-replay-entry.lua",
+      "reason": "派遣请求及回执多次重放的原 Lua 入口"
+    },
+    {
+      "source_path": "build/offline-expedition-callback-probe.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-expedition-callback-probe.lua",
+      "reason": "原探索计时回调交接与顶层窗口探针"
+    },
+    {
+      "source_path": "build/offline-expedition-choice-probe.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-expedition-choice-probe.lua",
+      "reason": "读取选择状态、探索缺证和原 UI 提示"
+    },
+    {
+      "source_path": "build/offline-expedition-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-expedition-entry.lua",
+      "reason": "原探索首轮研究入口"
+    },
+    {
+      "source_path": "build/offline-expedition-probe.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-expedition-probe.lua",
+      "reason": "原探索窗口、数据和状态推进观察"
+    },
+    {
+      "source_path": "build/offline-expedition-replay-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-expedition-replay-entry.lua",
+      "reason": "原探索回放入口，保留生产 bootstrap 返回对象"
+    },
+    {
+      "source_path": "build/offline-expedition-replay-probe.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-expedition-replay-probe.lua",
+      "reason": "原探索回执重放与本地体力变更检查"
+    },
+    {
+      "source_path": "build/offline-free-gift-debug.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-free-gift-debug.lua",
+      "reason": "自有本地免费礼物购买/重复回执宿主调试"
+    },
+    {
+      "source_path": "build/offline-free-gift-replay-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-free-gift-replay-entry.lua",
+      "reason": "原免费礼物重复领取及业务状态观察"
+    },
+    {
+      "source_path": "build/offline-frost-probe-entry.lua",
+      "status": "alias",
+      "canonical_path": "research/codex-resume-20261208/loader.lua",
+      "canonical_source_path": "build/codex-resume-20261208/loader.lua",
+      "relation": "same_bytes",
+      "reason": "与上一批 import_plan 的 build/codex-resume-20261208/loader.lua 原字节一致，不重复导入。"
+    },
+    {
+      "source_path": "build/offline-gacha-probe-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-gacha-probe-entry.lua",
+      "reason": "抽卡本地运行态和旧报错前置的探针入口"
+    },
+    {
+      "source_path": "build/offline-init-trace-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-init-trace-entry.lua",
+      "reason": "外置 Lua 模块发现、开机与引导初始化追踪"
+    },
+    {
+      "source_path": "build/offline-json-isolation-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-json-isolation-entry.lua",
+      "reason": "分离测量原 JSON 解析、读取与档案恢复阶段"
+    },
+    {
+      "source_path": "build/offline-mail-cache-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-mail-cache-entry.lua",
+      "reason": "读取本地邮件缓存时的历史位点入口"
+    },
+    {
+      "source_path": "build/offline-mail-cache-probe.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-mail-cache-probe.lua",
+      "reason": "本地邮件缓存、加载和协议消费者状态观测"
+    },
+    {
+      "source_path": "build/offline-mail-live-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-mail-live-entry.lua",
+      "reason": "本地邮件活动阶段原 Lua 入口"
+    },
+    {
+      "source_path": "build/offline-mail-live-probe.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-mail-live-probe.lua",
+      "reason": "读取当前本地邮件状态、唯一领取回执和 revision"
+    },
+    {
+      "source_path": "build/offline-mail-wire-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-mail-wire-entry.lua",
+      "reason": "邮箱本地 codec 路径的诊断加载入口"
+    },
+    {
+      "source_path": "build/offline-profile-trace-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-profile-trace-entry.lua",
+      "reason": "测存档主路径加载、解码与备用路径"
+    },
+    {
+      "source_path": "build/offline-purchase-replay-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-purchase-replay-entry.lua",
+      "reason": "原购买回执重放与本地交易状态诊断"
+    },
+    {
+      "source_path": "build/offline-replay-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-replay-entry.lua",
+      "reason": "战斗回放入口，加载原版本外置 o 和本地 probe"
+    },
+    {
+      "source_path": "build/offline-ui-probe-entry.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-ui-probe-entry.lua",
+      "reason": "原 UI 检查的轻量研究启动器"
+    },
+    {
+      "source_path": "build/offline-ui-probe.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/offline-ui-probe.lua",
+      "reason": "原 UI 布阵窗口、拖放回调和触控观察"
+    },
+    {
+      "source_path": "build/replay-actual-o.lua",
+      "status": "alias",
+      "canonical_path": "research/build-root-history/offline-replay-entry.lua",
+      "canonical_source_path": "build/offline-replay-entry.lua",
+      "relation": "same_bytes",
+      "reason": "与 offline-replay-entry.lua 原字节一致。"
+    },
+    {
+      "source_path": "build/seals-review-old-bootstrap.lua",
+      "status": "added",
+      "public_path": "research/build-root-history/seals-review-old-bootstrap.lua",
+      "reason": "纹章审查使用的旧 OfflineBootstrap 调试快照"
+    }
+  ]
+}

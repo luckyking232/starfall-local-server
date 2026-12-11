@@ -670,5 +670,1705 @@
     "issue": "清理脚本引用研究过程中固定全局和包装对象；同版本安装/清理配对，不能在别的会话直接执行。",
     "source_path": "build/codex-resume-20261208/seals-ui-remove-timing.lua",
     "sha256": "e004cb52f05de66e6996b3878a7017a230af30cb7c8b1fa13064cfd2a8bc5c84"
+  },
+  {
+    "path": "research/codex-arena-isolation-research/extract_native_closure.py",
+    "role": "核原 TextAsset 与宿主规范化转换的一一关系；导出66项最小 real VM闭包",
+    "reusable": true,
+    "issue": "保留读取哈希/模块名清单的算法，可从合成竞技宿主探针生成 observed-raw-modules.sha256.txt。用本地固定 CDN；现行 341 项导出与旧 66 项原证明不同。",
+    "source_path": "build/codex-arena-isolation-research/extract_native_closure.py",
+    "sha256": "13c4a014cf640a8abd1f0eb656587b9fd4614a87fa33560310fedf1bcd355cb1",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-arena-isolation-research/native-abi-probe.lua",
+    "role": "已初始化原 Lua VM 中加载两个官方原物理模块的 ABI 观测",
+    "reusable": false,
+    "issue": "历史独立探针。原物理输入由合法本地快照生成，配合隔离研究槽；不宣称整局或首次安装。",
+    "source_path": "build/codex-arena-isolation-research/native-abi-probe.lua",
+    "sha256": "0db5bb0257f7f50f694e117f4c4649be69504333831ec43577a88c702239460a",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-arena-isolation-research/prepare.py",
+    "role": "标准 Lua opcode 回转并从原 .proto 派生枚举",
+    "reusable": true,
+    "issue": "需要固定版本的 Lua 字节码、unluac、opcode 映射和原始 schema。按公开 reproduction 准备自有工作目录的输入；枚举和字节码均由本地生成。",
+    "source_path": "build/codex-arena-isolation-research/prepare.py",
+    "sha256": "03c27520ae31e5a3fd2525d903d49a3ef12e98e3a8fe39ef1c1c4a58a1200980",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-arena-isolation-research/probe.lua",
+    "role": "在隔离世界验证原竞技同步/分批、随机和 live 插槽稳定性",
+    "reusable": true,
+    "issue": "内置投喂为合成队伍，uid 由队伍与索引计算；兼容工作根和标准字节码/枚举由准备工具提供。",
+    "source_path": "build/codex-arena-isolation-research/probe.lua",
+    "sha256": "3bd0f9f32698a5babbe9f042af1ec511ecc22660ec496449fe2f956c0d652812",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-arena-practice-review/boundaries.lua",
+    "role": "竞技独立审查的三个反例：异步窗口代际、坏索引、离窗已提交重试",
+    "reusable": false,
+    "issue": "文件中的 actor、NPC 和战斗记录为手写合成边界值。三个反例针对当时的实现，依赖冻结原 UI 模块，作为历史失败对照。",
+    "source_path": "build/codex-arena-practice-review/boundaries.lua",
+    "sha256": "e597ea70f6a3f42efa52be831bdcd0c1d495a090839b3211ea51250c7b103b78",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-local-dns-edns-fix/DnsResponderRedRunner.java",
+    "role": "DNS 单套件 RED 入口",
+    "reusable": false,
+    "issue": "只调用已公开 DnsResponderTest.run。正式公开入口可引用 TestRunner；历史包装可留。",
+    "source_path": "build/codex-local-dns-edns-fix/DnsResponderRedRunner.java",
+    "sha256": "38e6a8aa9377faa8fa475260ad85e91dfb14dd7aff3803e0a0d805676850cf8f",
+    "status": "historical_failure_reference"
+  },
+  {
+    "path": "research/codex-local-dns-review/EdnsDoProbe.java",
+    "role": "合成 DNS 报文观察 EDNS DO 置位回显",
+    "reusable": true,
+    "issue": "报文为手工合成，独立本地运行，无 DNS 网络或设备访问。可保留历史主类。",
+    "source_path": "build/codex-local-dns-review/EdnsDoProbe.java",
+    "sha256": "7f5a1b5a703496c476aa5a461da37dd9e9b05d25cee215d1d832ca9f768dd578",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-mini3-contracts-research/prepare.py",
+    "role": "按模块闭包用原 opcode 映射反汇编与标准 Lua 重组",
+    "reusable": true,
+    "issue": "需要旧目录约定、固定 Lua 字节码、unluac 与 opcode 映射。按公开 reproduction 准备自有工作目录的输入，依脚本内模块集合逐指令核对。",
+    "source_path": "build/codex-mini3-contracts-research/prepare.py",
+    "sha256": "e4be123169728139759ac912a7627ab3f1c66d3d4dfb57093a4fe9c55211c27e",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-mini3-contracts-research/probe.lua",
+    "role": "接通原 Mini3 窗口的合成宿主试验，核规则、难度日号、提交/退出和任务事件",
+    "reusable": true,
+    "issue": "只向本地原模块目录读派生件，用公开测试替身，不携带原可执行字节码。",
+    "source_path": "build/codex-mini3-contracts-research/probe.lua",
+    "sha256": "d73f7450fec1d9317ae26b3b93f59af7badfcd9800a83880038703258b5560d0",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-profile-io-performance/measure.lua",
+    "role": "按存档阶段计时、表引用和备份字节核对",
+    "reusable": true,
+    "issue": "保留原测量目录、纹章成长与备份字节断言。复用时用 reproduction 的合成档生成流程准备可支付成长且足够大的独立测试档，再配置输入与工作目录。",
+    "source_path": "build/codex-profile-io-performance/measure.lua",
+    "sha256": "f8a24a009f60b890ede316a404fc788745157711802f08fb84831a6fcfcb44fa",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/historical-snapshots/codex-profile-save-cost-benchmark/OfflineProfile-unsafe-write-trust.lua",
+    "role": "自有被撤回旧候选，用于保存失败边界研究",
+    "reusable": false,
+    "issue": "该旧候选因写入可信假设破坏失败边界而被撤回。源码供对照旧实现和失败条件，使用正式版本评估存档。",
+    "source_path": "build/codex-profile-save-cost-benchmark/OfflineProfile-unsafe-write-trust.lua",
+    "sha256": "2da040b1f2245ef7cbb14224adebaf1bea0308bd3decfb1ac2e5a0a1695f8a7e",
+    "status": "rejected_candidate"
+  },
+  {
+    "path": "research/historical-snapshots/codex-profile-save-cost-benchmark/before/OfflineProfile.lua",
+    "role": "自有旧发布前基线，用于 save-cost 对照",
+    "reusable": false,
+    "issue": "旧 Git 归属 patches/lua/OfflineProfile.lua；保留一个历史快照，供新合成性能对照。",
+    "source_path": "build/codex-profile-save-cost-benchmark/before/OfflineProfile.lua",
+    "sha256": "b91e4c69153e6128053c4dfd2ff229002f769bbc10881f239c160884b4e8a27d",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/codex-profile-save-cost-benchmark/measure.lua",
+    "role": "档案优化前后对照计时并冷启重放",
+    "reusable": true,
+    "issue": "保留原 before/after 测量目录和阶段断言。复用时用 reproduction 的合成档生成流程准备可支付成长且足够大的独立测试档，再配置候选模块和输入。区域实验的一处工作目录变化见对应补丁。",
+    "source_path": "build/codex-profile-save-cost-benchmark/measure.lua",
+    "sha256": "5c1ab2d88414c2dbe3a519d238d7a7e8203d2d14716d193d862df0b9fb236c57",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-profile-save-cost-locale-benchmark/measure.lua.patch",
+    "role": "档案优化区域小数点保护的宿主前后对照",
+    "reusable": false,
+    "issue": "从常规存档测量脚本应用这一行工作目录补丁可重建原区域实验代码。区域设置、候选模块、样本顺序和合成大档由实验环境单独提供。",
+    "source_path": "build/codex-profile-save-cost-locale-benchmark/measure.lua",
+    "sha256": "d3d7c4bccc1f1c8b83695b6db114abd37c3714e7b99a36d3cc2625853ea1a02e",
+    "status": "historical_variant_patch",
+    "public_adaptation": "旧区域实验源码以一行差异保存。"
+  },
+  {
+    "path": "research/codex-resume-20261208/actor-acceptance.failed-private-interface.lua",
+    "role": "Actor 研究失败的旧接口尝试",
+    "reusable": false,
+    "issue": "独立自有 hook，失败版本标为历史案头阅读；要求新合成槽并改旧 Lua 私有接口后方可使用。",
+    "source_path": "build/codex-resume-20261208/actor-acceptance.failed-private-interface.lua",
+    "sha256": "3c2ef448cbcf318a83624ce841d61040a519967bfffa33ca421558581bef9e13",
+    "status": "historical_failure_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-native-abi-call.lua",
+    "role": "原 VM 消费旧宿主规范化物料的 ABI 检查",
+    "reusable": false,
+    "issue": "与公开 raw ABI 探针相比为刻意不同的旧输入，已实证 format mismatch。保留历史负控，可用本地合成槽与脚本替代固定档。",
+    "source_path": "build/codex-resume-20261208/arena-native-abi-call.lua",
+    "sha256": "39cc2fef36869bb86e0442950e79ff922907ae1121c1371d955d9c37232d8a68",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-native-return-home.lua",
+    "role": "竞技（原生命周期、布阵与原 VM）自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/arena-native-return-home.lua",
+    "sha256": "ee923ba277f5f98c2a8cc3520c71f189a67cb179fb2bdebc44367ada00d10254",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-practice-native-observer.lua",
+    "role": "竞技（原生命周期、布阵与原 VM）自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "设备观测钩子，包含本地回包、请求体与档案快照写出。原槽与合成标识检查保留，运行时输入输出由独立合成研究槽产生。",
+    "source_path": "build/codex-resume-20261208/arena-practice-native-observer.lua",
+    "sha256": "41a4f64fc32197fe317eaeb55312701c5f8e2cee43d10425add7cb74fcc072ad",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-practice-predeploy-baseline.lua",
+    "role": "竞技（原生命周期、布阵与原 VM）自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/arena-practice-predeploy-baseline.lua",
+    "sha256": "4f452a899c033f70b5280c3267ff6bb90d07a3806836aca731a3a2eeb377ec09",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-practice-previous-o.lua",
+    "role": "竞技（原生命周期、布阵与原 VM）自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/arena-practice-previous-o.lua",
+    "sha256": "0e88cc875c7b6ce8a9254b1881c55f1cb7a4160e181273b96b6a9d709f80408d",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-acceptance-6986cf6.lua",
+    "role": "背包与兑换原 UI自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/bag-acceptance-6986cf6.lua",
+    "sha256": "a782b27cb22c9615b60399fdb456277e80d703178291a45ed7eefa5eae23d0f2",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-final-cold-acceptance.lua",
+    "role": "背包与兑换原 UI自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "徽章实例断言已换为合成 UID；与读徽章及升级冷启动脚本一致。需要按历史流程准备合成预期档、回放组和本地收据。",
+    "source_path": "build/codex-resume-20261208/bag-final-cold-acceptance.lua",
+    "sha256": "15ed826b770953017b4b1f28239311389e7567df80f373ab900d7c002e704432",
+    "status": "historical_reference",
+    "public_adaptation": "改用合成实例 UID。"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-fix-diagnostic-encoder.lua",
+    "role": "背包与兑换原 UI自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/bag-fix-diagnostic-encoder.lua",
+    "sha256": "4b765fafcb3ceaea721787e04c79d1d08e8bb8b34665143143febab01a9c7fef",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-open-explore-exchange.lua",
+    "role": "背包与兑换原 UI自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/bag-open-explore-exchange.lua",
+    "sha256": "a6fdbbadfe48aa0d9b89596eed54cc95a408a8a4d50bcb2632fcd8a4d8256fc4",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-open-premium-exchange.lua",
+    "role": "背包与兑换原 UI自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/bag-open-premium-exchange.lua",
+    "sha256": "458bc91d3f9d1220a899a2e729c4ce5d0e47ee82d50b7b8d749e9a28027eb9a4",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-ui-read.lua",
+    "role": "背包与兑换原 UI自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/bag-ui-read.lua",
+    "sha256": "cfd4c95fbdf8aae92cd59140975be7884e940a2784a5d0940fe0f5d740f1890c",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-upgrade-cold-acceptance.lua",
+    "role": "背包与兑换原 UI自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "徽章实例断言已换为合成 UID；与读徽章及最终冷启动脚本一致。需要按历史流程准备合成预期档、回放组和本地收据。",
+    "source_path": "build/codex-resume-20261208/bag-upgrade-cold-acceptance.lua",
+    "sha256": "67fea8eb0264f3fde5485732fa7b5e7155eefc8567a1f4d18a926ced4c7de8c8",
+    "status": "historical_reference",
+    "public_adaptation": "改用合成实例 UID。"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-control-cold-acceptance.lua",
+    "role": "主线/资源战斗与拒绝对照自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "运行时读取本地 ChallengeStageReq PB 与预期档。采用孤立合成战斗另行生成输入，并核对历史帧数、场景、修订与收据断言。",
+    "source_path": "build/codex-resume-20261208/battle-control-cold-acceptance.lua",
+    "sha256": "536a96d67f8359420b8e3f329c26d3ed82c4cf9086cb0fcfbf8262c0c6842c7f",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-arm-main-control.lua",
+    "role": "主线/资源战斗与拒绝对照自有研究辅助",
+    "reusable": false,
+    "issue": "设备观测钩子，运行时经原协议编码并写出本地请求 PB。复现须用孤立合成原客户端研究槽和对应主线控制场景。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-arm-main-control.lua",
+    "sha256": "2394bace086d9c7f2ce18a98d36445539d07d241351f521716a63aea4d486ee8",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-open-main-control.lua",
+    "role": "主线/资源战斗与拒绝对照自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-open-main-control.lua",
+    "sha256": "0e751465a83f2cc103b24f5e0bed7b48c308abcc7420e96c77aa4cea113c61ca",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-open-resource.lua",
+    "role": "主线/资源战斗与拒绝对照自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-open-resource.lua",
+    "sha256": "33724f527c35b113e247b3ba9d83e92d2da70a3f1fa351a0210da37f8f282e70",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-probe-main-result.lua",
+    "role": "主线/资源战斗与拒绝对照自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "运行时读取本地 ChallengeStageReq PB。采用孤立合成战斗另行生成输入；源码保留原解码和伤害统计。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-probe-main-result.lua",
+    "sha256": "2ed6c735830271433df062ce82046b978baf153ff5064bec3024dfda8c9b75c3",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-probe-return.lua",
+    "role": "主线/资源战斗与拒绝对照自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-probe-return.lua",
+    "sha256": "b051fb726ca4a151eb4b55d7c450efb5166ff88c0cc353beae369f7052653206",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-probe-runtime-ui.lua",
+    "role": "主线/资源战斗与拒绝对照自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-probe-runtime-ui.lua",
+    "sha256": "a1c286968458be7d5d54933c9c40c7ca077674e952beeb57096dbcade6f3e9ae",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/card-collection-634-acceptance.lua",
+    "role": "卡牌原 UI 和图鉴缓存自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/card-collection-634-acceptance.lua",
+    "sha256": "9d0cbca7e467feb50e1fff3b1a1d87bd557ad53c426b8541f24ef83f88b07dea",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/card-finish-native.lua",
+    "role": "卡牌原 UI 和图鉴缓存自有研究辅助（完成收尾与恢复）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/card-finish-native.lua",
+    "sha256": "3e2c3a2a519239ea369cb9af14fa1ae99cf4f2e7523fb88cc3ac1bbbbf6ad6ae",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/card-native-observer.lua",
+    "role": "卡牌原 UI 和图鉴缓存自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "设备观测钩子，运行时写出本地请求 PB，并核对原 UI 缓存与收据。须用孤立合成图鉴研究槽。",
+    "source_path": "build/codex-resume-20261208/card-native-observer.lua",
+    "sha256": "73687be544364ff3b042c220c54a448768722a51464f763cf114b393362b687d",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineArchive.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/device-lua/OfflineArchive.lua",
+    "sha256": "a59e0ecd535bcf27aefbd16e4134d7e5569dca859794c9394ba8dacee4bba83e",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineBadges.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/device-lua/OfflineBadges.lua",
+    "sha256": "6914da35893dfdf3c3b7258e003d38d25af583f7f63e5e10b02008a2c97b0841",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineBattle.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/device-lua/OfflineBattle.lua",
+    "sha256": "ca254e79f61f214fcc287cc09ef30d4c55cbc5cd2d173a3be18ecf748d258a17",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineBootstrap.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/device-lua/OfflineBootstrap.lua",
+    "sha256": "d9e9b9c5136c4e6ce4a5a5dc1a2a25372b885012e07cb0ad7f7129b8116824e2",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineEnergy.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/device-lua/OfflineEnergy.lua",
+    "sha256": "5c0ab4d70e9c20b38005924bba3c24c853b0d603347f8dab8dae4d31f96f7018",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineExpedition.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/device-lua/OfflineExpedition.lua",
+    "sha256": "72808955b693e55b27a2f51fe1cd26d706c67a1ae804dc574b5fa5ee668f7b4b",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineExploration.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/device-lua/OfflineExploration.lua",
+    "sha256": "ad07a8b55311f4dbd1679556f0cbc15c8dc81cdef5581477a0d515fc9bf3f58d",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineGacha.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/device-lua/OfflineGacha.lua",
+    "sha256": "c6280e6b7e46eeaf2d573fd22b2f2d2b94adf3d718173f28888c8f6454e912d6",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineProfile.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/device-lua/OfflineProfile.lua",
+    "sha256": "477239023ba9333ddae5cb659e8018b1a39af0f3ef6188b95bac4805af14c44d",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/codex-resume-20261208/expedition-native-finish.lua",
+    "role": "探索流程/撤回自有研究辅助（完成收尾与恢复）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/expedition-native-finish.lua",
+    "sha256": "31d9939a685ecce01a290717814bc56b194c58d0b39622d59d7d7cb3aebbcefd",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/expedition-native-observer.lua",
+    "role": "探索流程/撤回自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "设备观测钩子，运行时写出本地请求 PB，并核对拒绝路径与档案字节。须用孤立合成探索研究槽。",
+    "source_path": "build/codex-resume-20261208/expedition-native-observer.lua",
+    "sha256": "5d408e11c2705c0e1db57fc2bbcd481f47ee4556cb5c05a45220e44908e2ae94",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/expedition-native-return-state.lua",
+    "role": "探索流程/撤回自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/expedition-native-return-state.lua",
+    "sha256": "fcd8547582918a2437b2f5511d388e3daaee3b3c72d0ffdf75f2080dedb1b8cc",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/historical-snapshots/codex-resume-20261208/formal-before.lua",
+    "role": "外置运行历史部署的自有 Lua 版本快照",
+    "reusable": false,
+    "issue": "与目前公开来源文件字节不同；保留为明确旧版本证据，独立于正式源码且默认不运行。",
+    "source_path": "build/codex-resume-20261208/formal-before.lua",
+    "sha256": "6fa1bc8668c5013c924839c8e3e9ce0050d47c507333b0a019effd4af14580b1",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/codex-resume-20261208/gacha-evidence-finish-observer.lua",
+    "role": "原招募和本地缺证路径自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/gacha-evidence-finish-observer.lua",
+    "sha256": "1a9923b01969a9b4507a1a2f44655eae630568e26766fe87885f3c9e8b7e4f4b",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/gacha-evidence-legacy-native-codec.lua",
+    "role": "原招募和本地缺证路径自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/gacha-evidence-legacy-native-codec.lua",
+    "sha256": "85ebb1e6cdd6555072f5e72ce3be1de4b80b8f919127c2599790e4a0f7cef013",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/gacha-evidence-open-window.lua",
+    "role": "原招募和本地缺证路径自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/gacha-evidence-open-window.lua",
+    "sha256": "2e3b843a7a04abb9cc3dfc7e91fbe8a88ec5434c69cbe0355c1c0f3d6a7f9a6d",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/gacha-evidence-probe-controls.lua",
+    "role": "原招募和本地缺证路径自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/gacha-evidence-probe-controls.lua",
+    "sha256": "6e51006658b6b45aed2841d1c6095863e6ab08761bdd0f531c168c0b98cfa201",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/gacha-evidence-probe-touch.lua",
+    "role": "原招募和本地缺证路径自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/gacha-evidence-probe-touch.lua",
+    "sha256": "245e55f7aaa2935137f400c2f8a1178d96b3721372e8fa2ad0c74cb8b1e46f0a",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/inspect-allowed-names.lua",
+    "role": "原窗口或回调状态自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/inspect-allowed-names.lua",
+    "sha256": "242e5fc064a3d6bb1d93ab03698d456ff1fdff67e7f0242dc53f5955f293596d",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/inspect-month-home.lua",
+    "role": "原窗口或回调状态自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/inspect-month-home.lua",
+    "sha256": "9cdbfb266deb52cb605144a311993f656f64855d9842c5b40e2241396f4aeed0",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/inspect-player-controls.lua",
+    "role": "原窗口或回调状态自有研究辅助（识别控件与有效点击位置）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/inspect-player-controls.lua",
+    "sha256": "3104747d51db3481f0087089d7968aec22d1978ba87c03cf5a733c4114210667",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/inspect-rename.lua",
+    "role": "原窗口或回调状态自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/inspect-rename.lua",
+    "sha256": "f97cc8027a824aa4fa43ca9b986c426db4fb0c35aa7d3e7c4f365ae688e75157",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/inspect-seals.lua",
+    "role": "原窗口或回调状态自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/inspect-seals.lua",
+    "sha256": "b02ed1ca627706793bc7bd8a304e3d56d6854b12e4202381cebcffb1b43eb874",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/loader.lua",
+    "role": "历史外置加载、现场前置或设备研究自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/loader.lua",
+    "sha256": "b46ccc0747bd06dd65a355b474b4a6d6b1f4feb21edb7d980dbafaf38ebb1e2b",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/market-finish-native.lua",
+    "role": "历史集市自有研究辅助（完成收尾与恢复）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/market-finish-native.lua",
+    "sha256": "1aeb02bf2cc0b444f1e688ad5eafbc71fdbb9bab3c53dbd3018aa46e7d576ad1",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/market-native-cold-verify.lua",
+    "role": "历史集市自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "运行时读取本地预期档、请求和 bodyHex。采用孤立合成购买另行生成输入；旧余额、购买次数和缓存断言仍为历史前提。",
+    "source_path": "build/codex-resume-20261208/market-native-cold-verify.lua",
+    "sha256": "6a2d0f2a190dc9a6d8d192adbb627b69e1d2da065fd8baea65c2c1fccd239980",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/market-native-observer.lua",
+    "role": "历史集市自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "设备观测钩子，运行时保留本地响应 bodyHex 与购买收据。须用孤立合成集市研究槽，旧余额断言属历史前提。",
+    "source_path": "build/codex-resume-20261208/market-native-observer.lua",
+    "sha256": "4a3b6e13a9db22649e3825855c988d9e8df72fba43d01b983c01964b87d92c15",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-calibration-finish.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助（完成收尾与恢复）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-calibration-finish.lua",
+    "sha256": "98ba3f7ffe4fbf605e7494e4db7bef41fba6fe8ae880d1f3b7f516edd8682e95",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-calibration-observer.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-calibration-observer.lua",
+    "sha256": "f2b4654cf7d6d2e31844e3d4d070bffacc03d69e39096beaf58dc235ba4f947a",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-calibration-result-inspect.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-calibration-result-inspect.lua",
+    "sha256": "1366fddba37af9bda1a7d20fecf734374b87935d36ec54ccc0fd88f075a56686",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-calibration-return-home.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-calibration-return-home.lua",
+    "sha256": "b10e4b9286c80114370f72ad64ece2d39f182b347ab7c8cc784947903a6d2da0",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-calibration-state.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-calibration-state.lua",
+    "sha256": "8761e8d7fb79f9a2044b9c075656798d55b1857a107d47ef765384a563d6991d",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-cold-original-main.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-cold-original-main.lua",
+    "sha256": "75e98cad720eeb3e08388eca2154eaad393405c8e3c28386b248c97d3412175a",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-current-top.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-current-top.lua",
+    "sha256": "40ce0a20e4e573735b5fd973d30e73a9a5cd2914d313d6700487434801cd8865",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-daily-claimed-state.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-daily-claimed-state.lua",
+    "sha256": "1e3761ec76da1669f421b6bc1ba63d0e5da7829979335f860840d223c14b17ea",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-exit-finish.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助（完成收尾与恢复）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-exit-finish.lua",
+    "sha256": "d4204b90cc5d46f66de3c7b0cfb4ce411aa633b18a901667361bcddf2a795b18",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-exit-readiness.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-exit-readiness.lua",
+    "sha256": "69cd41eaf048bdd4fcb60e89927cfe9dc8bc7205f6e9cb7c0d041748e909c5f3",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-exit-warning-arm.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-exit-warning-arm.lua",
+    "sha256": "d6eedb3f88c4c2ae9f375806b1002b16143d4fd85c6626b0eb7fa724631592ab",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-first-natural-accepted.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-first-natural-accepted.lua",
+    "sha256": "246a635f7c9128c8f5ec07fa23cff5a15aa8a5def75097222f067206138ae1a1",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-main-after-claims.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-main-after-claims.lua",
+    "sha256": "940ffba72d376bd0bf614f7a66c602cd47bc8ab95540f07d6689d459343abb59",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-native-cold-verify.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-native-cold-verify.lua",
+    "sha256": "3771e6a1a345852970f3b9c385356d97c7106468d5c08d9590aed49fe1e62104",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-native-observer.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "设备观测钩子，运行时写出本地请求 PB，并核验局次、回包和收据。须用孤立合成花田研究槽。",
+    "source_path": "build/codex-resume-20261208/mini1-native-observer.lua",
+    "sha256": "192c0f2eea20f83db0938659a1b0622ac4f777be2bfa3818f7de6b9b58e11118",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-paused-check.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-paused-check.lua",
+    "sha256": "3521ece34e0a034249c8e70df0a0707cbb8a5af21da5f3267fe62b7f34208057",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-task-claimed-state.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-task-claimed-state.lua",
+    "sha256": "0ae95ef73a4065abed4a40e59bae7154c26784f6154c94cd1e177c81dae67ab4",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-task-controls.lua",
+    "role": "花田原 UI 与提交时序自有研究辅助（识别控件与有效点击位置）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini1-task-controls.lua",
+    "sha256": "79cd5826f283187bf093611ed93b8f8e383bd937740b33b71766a342a1a2031c",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-abandon-invalid-diagnostic.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-abandon-invalid-diagnostic.lua",
+    "sha256": "d4e32dcea977849824ddbad244b38938f474f19f0ae9a72b0e58bea7e259b4a6",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-after-first-natural.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-after-first-natural.lua",
+    "sha256": "f3e5d725d31fabcd9f69f7bee3fbd99c30c3e4cb9d7c2f2a7704a6a098168f82",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-after-two-natural.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-after-two-natural.lua",
+    "sha256": "46308a9449535aab3f6ceed157707b045d54ef18ccee57a724184b0258f3e9e3",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-background-arm.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-background-arm.lua",
+    "sha256": "d4d84fd6141c539e0b59697251c573c16a59553bc7c49965fe077cbfc74e14d9",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-background-check.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-background-check.lua",
+    "sha256": "0aceeba55f387723690bff3c4c84ad00884a484e095cda36d165a8ebe52af716",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-c01-native-observer.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "设备观测钩子，运行时写出本地请求 PB，并核验局次、回包和收据。须用孤立合成合成大西瓜研究槽。",
+    "source_path": "build/codex-resume-20261208/mini2-c01-native-observer.lua",
+    "sha256": "af1da7710156d2a268be3f3c338e6c8c3b8370dff80eef97eaac5446dd5d710a",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-capture-geometry-metadata.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-capture-geometry-metadata.lua",
+    "sha256": "bae518a8d1e5f53b63349f1c77e76d16c81a62a28d70adbe154f235d6c02afc1",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-cold-main-ui.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-cold-main-ui.lua",
+    "sha256": "789c97e97c3d8a98e9b4db38db6d2709f631295bd3f9ef7d76042913f2483a46",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-current-window.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-current-window.lua",
+    "sha256": "99cc2c96495ec2d29facbba4c2907c3f8c35f816624acb3c15a27caa7e1149ae",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-daily-claimed-state.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-daily-claimed-state.lua",
+    "sha256": "125db976e4c8bd90f72ccfceac02b25ccf78c3b6edab79a0c188fb71fe6f1b62",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-finish-no-escape-capture.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助（完成收尾与恢复）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-finish-no-escape-capture.lua",
+    "sha256": "3c03ea427a84f15bfe9e3a3cee07d356134a239ea91093d4025fae05ca2bb474",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-finish-physics-diagnostics.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-finish-physics-diagnostics.lua",
+    "sha256": "2488de16bed5ae098e68a6871eeaf73c09616f015fe96900f68091bfbf61af96",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-first-task-claimed.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-first-task-claimed.lua",
+    "sha256": "32eecb22a7a684adb8f26a753904a7e0ac3aa8322247769d99b8149ce37605ec",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-guard-inspect-bodies.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-guard-inspect-bodies.lua",
+    "sha256": "a8d31307661f232143a48efcba695908a56203e02829fbe933e7be2241a4f994",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-guard-pause-check.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-guard-pause-check.lua",
+    "sha256": "161e1e55d63d9f20b892878d285cff64829ed31988617b0d15a9455006d80c5e",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-inspect-live-guard.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-inspect-live-guard.lua",
+    "sha256": "3b4c833d03ef8779f78efb2f8b949ae5c2d62a0d2c6ecbe8cde1ce570dff9815",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-native-cold-verify.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-native-cold-verify.lua",
+    "sha256": "5063bc62dd49563001fdafc022d9f29f5350e71f4a5fe51b46abad977a45e455",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-native-first-failure.lua",
+    "role": "首个异常物理方式诊断，围绕原 world 采集有界的步进和接触几何",
+    "reusable": false,
+    "issue": "自有 hook，不是抓包。用授权合成研究局，输出强调本地几何不携身份，随后拆临时包装。",
+    "source_path": "build/codex-resume-20261208/mini2-native-first-failure.lua",
+    "sha256": "a98361dc13ceb7c86f824188d98635eae8d5a8cf19589524b4553a152d95b43b",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-native-physical-state.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-native-physical-state.lua",
+    "sha256": "b40d49fb749884e1f1ce6baa0c93c3c536785351c428649184b6d622d1af1135",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-native-records-check.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-native-records-check.lua",
+    "sha256": "d622689d7a2bb948d93a5ef3ff656a4b606978edb6f8f7ee812840d27e3880d8",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-physics-host/prepare-wall-event.py",
+    "role": "将本地物理失败观测的有限几何/刚体字段转换为宿主重放输入",
+    "reusable": true,
+    "issue": "把操作者本地提供的物理观测转换为重放输入。有限的几何缺省值是旧实验控制参数，完整物理帧和生成夹具留在本地。",
+    "source_path": "build/codex-resume-20261208/mini2-physics-host/prepare-wall-event.py",
+    "sha256": "e98add864c388c817813e214628c92687d891e486bbc4fffe472ed9a1756c162",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-physics-host/regular-corner-control.lua",
+    "role": "正常 60Hz/长单步下的原墙角与中心对照",
+    "reusable": true,
+    "issue": "直接读旧 fixture 的静态墙；可改用固定的合成墙几何，数字为几何和 dt。",
+    "source_path": "build/codex-resume-20261208/mini2-physics-host/regular-corner-control.lua",
+    "sha256": "0dce32f5a7c4c602409ee23485814a92a759932a573fea13bc88c895d5942829",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-physics-host/replay-failure.lua",
+    "role": "原物理短帧首个失败的宿主复现、步长阈值、前后稳定性",
+    "reusable": true,
+    "issue": "旧版要求 failure-fixture.lua。用合成几何/刚体输入，或生成用户本地的脱敏观测，不随附旧失败数据。保留旧报告对应验收目标。",
+    "source_path": "build/codex-resume-20261208/mini2-physics-host/replay-failure.lua",
+    "sha256": "a1a2aafb3f61151f5f6638426b225c1d0015b479731e66329d14920f9498cc63",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-physics-host/replay-wall-event.lua",
+    "role": "从参数指定的物理 fixture 重放原控制器穿墙事件",
+    "reusable": true,
+    "issue": "发布为输入显式的自有回放算法，不随附旧事件观测。公开标准测试仅部分覆盖；保留完整历史路径。",
+    "source_path": "build/codex-resume-20261208/mini2-physics-host/replay-wall-event.lua",
+    "sha256": "5667b58b283d732b7a80849ef3cfe40956c3caf2aa883370ceca21068db0d630",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-physics-host/run.lua",
+    "role": "合成果实长按、固定步长和多种子原物理对照",
+    "reusable": true,
+    "issue": "传入本地重新生成的原控制器/标准 Lua 字节码目录，内置数字为几何、时钟和随机参数。",
+    "source_path": "build/codex-resume-20261208/mini2-physics-host/run.lua",
+    "sha256": "1fde3adb0314fddb7a1cfc859ddc9daf89c073ada95aaa1dcd8287e561fdb024",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-relay-first-failure.lua",
+    "role": "在同一原 Lua 进程中将物理失败诊断从缓冲交给输出",
+    "reusable": false,
+    "issue": "只记录物理快照；源无快照，适配明确研究槽与对象，不携真实输出。",
+    "source_path": "build/codex-resume-20261208/mini2-relay-first-failure.lua",
+    "sha256": "1c9990ee6339fd95670a9ad3ed8fc889c636f6d7214b5705aaca7c96871a7de3",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-second-task-claimed.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-second-task-claimed.lua",
+    "sha256": "fc22ac4fdce48ecbd117105387a9c7da886d9f03ca3bc7c94f42c1b47beb5466",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-task-controls.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助（识别控件与有效点击位置）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-task-controls.lua",
+    "sha256": "7c91ebb597b939873b66e245b66cc8057705c292f2b856b556c7d24e0d5a6368",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-third-start-arm.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-third-start-arm.lua",
+    "sha256": "8e58e375af723677c878282a547d38c592f4248b805b76a5cba3e7061adcc79e",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-third-start-check.lua",
+    "role": "合成大西瓜原窗口/物理与存档自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/mini2-third-start-check.lua",
+    "sha256": "991b184db4d13e624f5901eb3853d90952d07dfa84f579a04055bf8abf93bd62",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-arm-deferred.lua",
+    "role": "音乐和收藏冷启动自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/music-arm-deferred.lua",
+    "sha256": "64024cba1990c466502406c8cf7d8b32dbcabe8491555270983e28f84f027274",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-arm-zero-write.lua",
+    "role": "音乐和收藏冷启动自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/music-arm-zero-write.lua",
+    "sha256": "310ec9dc2ff4d1bc63e79b7d0967dccca2b2b9fa54ea21f7e89ed83b9f1e04e7",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-check-last-playlist.lua",
+    "role": "音乐和收藏冷启动自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/music-check-last-playlist.lua",
+    "sha256": "89d4a324ac6e802ffec12c7ba6542522bdfada669d03750f17afdb31b05e331e",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-cold-open-original.lua",
+    "role": "音乐和收藏冷启动自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/music-cold-open-original.lua",
+    "sha256": "882d80ae2b1824ea00c91f1b587079e1667dff7f1884d8fb0143da48ff9e6030",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-cold-verify.lua",
+    "role": "音乐和收藏冷启动自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/music-cold-verify.lua",
+    "sha256": "d9d11bf3e32b626278030b1f923546ec88ffed5b543c3478449c77d175bcce69",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-empty-favorites.lua",
+    "role": "音乐和收藏冷启动自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/music-empty-favorites.lua",
+    "sha256": "f8d8710792b8ebd5510f34841722e62f48a3d1694204056921f62779465abf88",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-finish-native.lua",
+    "role": "音乐和收藏冷启动自有研究辅助（完成收尾与恢复）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/music-finish-native.lua",
+    "sha256": "a19ca87206894c2f5d7cedca956e11022bb9213c62ce1eab3e917ba8e3ec8a6b",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-native-observer.lua",
+    "role": "音乐和收藏冷启动自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "设备观测钩子，运行时写出本地请求 PB，并核验原收藏、曲单与收据。须用孤立合成音乐研究槽。",
+    "source_path": "build/codex-resume-20261208/music-native-observer.lua",
+    "sha256": "862f76175d466869e5731a2c006bd39ed6d9108b3a32eb90b84c963234f1e0fe",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/open-badge-ui.lua",
+    "role": "打开原界面测试入口自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/open-badge-ui.lua",
+    "sha256": "013e142036f19761963da8e550feea72aff66ce672c970558ad0817d3d6aac48",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/open-mainline-chapter-reward.lua",
+    "role": "打开原界面测试入口自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/open-mainline-chapter-reward.lua",
+    "sha256": "78dd718291f4fd1bdfccb9e724178acb08f1668bf611de46244685fa3313c6be",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/open-random-box-original-ui.lua",
+    "role": "打开原界面测试入口自有研究辅助",
+    "reusable": false,
+    "issue": "随机箱实例断言已换为合成 UID。需要同一 UID 的合成物品、原 UI 运行环境和历史约定物品数量。",
+    "source_path": "build/codex-resume-20261208/open-random-box-original-ui.lua",
+    "sha256": "5617ce881cef6f7aac27420c6876aa4a8b3f9c0258aca99d038a334eae635039",
+    "status": "historical_reference",
+    "public_adaptation": "改用合成实例 UID。"
+  },
+  {
+    "path": "research/codex-resume-20261208/read-badge-final-state.lua",
+    "role": "原 UI / 业务状态只读检查自有研究辅助",
+    "reusable": false,
+    "issue": "徽章实例断言已换为合成 UID；与两份背包冷启动脚本一致。需要相同实例的合成存档及对应 UI 缓存。",
+    "source_path": "build/codex-resume-20261208/read-badge-final-state.lua",
+    "sha256": "b6fb56f452ade60b7665206cedbc76a793f7aa3345f47c0d0784a460138e895b",
+    "status": "historical_reference",
+    "public_adaptation": "改用合成实例 UID。"
+  },
+  {
+    "path": "research/codex-resume-20261208/read-mainline-reward-after.lua",
+    "role": "原 UI / 业务状态只读检查自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/read-mainline-reward-after.lua",
+    "sha256": "d335626ccc95a5892faafe762b5b5d817c15c4de9e0be65518a02dacf1b02722",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/read-owned-card-conversion.lua",
+    "role": "原 UI / 业务状态只读检查自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/read-owned-card-conversion.lua",
+    "sha256": "65f9538409e85f3aaa5c1da46a5868f1d5cdf8233d3365890b4208360f7d8228",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/resource-study-close-month.lua",
+    "role": "原月卡与资源窗口自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/resource-study-close-month.lua",
+    "sha256": "e198d6b5d8a6443cf02ae9be4c1747320b246a47d5999d9d6dec1e718ba15bb4",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/resource-study-month-state.lua",
+    "role": "原月卡与资源窗口自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/resource-study-month-state.lua",
+    "sha256": "776b3217e7c1f44c4258950730e640eaa58097af697d8b8f1c60304e38522986",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-acceptance.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-acceptance.lua",
+    "sha256": "79e1d91c919e4cb80782a9bc0ee8c4189f8959807a3dace4f235d2c6f7037114",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-bar-probe.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-bar-probe.lua",
+    "sha256": "79de78cdd658c93891db93345c1d5946538ec2832727cfe150b40393efc6da94",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-cold-acceptance.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-cold-acceptance.lua",
+    "sha256": "5007439386686de12c21a1f6c131505dd25903d26dcf7e9bddf45c45f9912375",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-controls.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（识别控件与有效点击位置）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-controls.lua",
+    "sha256": "2c77f735e327936ddb8707556e55fba578f9ed7a2a3d8d67f0b623853dbfe1e0",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-enable-old-unlocks.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-enable-old-unlocks.lua",
+    "sha256": "c69f81bf300f78a8baa0dcfd8df0a3cc437ca4b185b478fd347d6afe12327cba",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-frame-probe.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-frame-probe.lua",
+    "sha256": "1c0dfd04344a4b16ceaea92722b865da0aca77caddd5e65cfb892dc40103767a",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-hit-details.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-hit-details.lua",
+    "sha256": "f10e61c8f25c4f3ae396dd96843b09e56a9c7c340a4212a509417b276f25efa4",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-hit-probe.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-hit-probe.lua",
+    "sha256": "c5fd42bb440953fc26da114741e9b2d0bc29bb5c166539a978431ec2b099afc1",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-level-ui-probe.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（状态观测）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-level-ui-probe.lua",
+    "sha256": "a821f88ce64f61bb550c1135b324ff5a05e17c2227afd1790b3cb7aa15fed3d3",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-perf-acceptance.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-perf-acceptance.lua",
+    "sha256": "c6c27b505d9672c2b8ef3767da40bf1567f1ca9f84562ae38ad6ea27baa6fcf4",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-record-future.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助",
+    "reusable": false,
+    "issue": "七条先行请求是手写实验控制项，含配表 ID、请求序号与数量/开关。随后记录挂接在旧研究槽、本地收据与请求序列上。",
+    "source_path": "build/codex-resume-20261208/seals-record-future.lua",
+    "sha256": "b2e54bf515d6c0a7aaafc2f3117125bb186a3550158954a3352f72e65f96ee80",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-restore-production-send.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（完成收尾与恢复）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-restore-production-send.lua",
+    "sha256": "e8e310f6943ed91b1b737e7b8976b77d55c14cae07ab5cdc7477965e57da4ea5",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-tween-state-probe.lua",
+    "role": "原纹章动画与 Tween 时间线诊断",
+    "reusable": false,
+    "issue": "自有可视对象探针，需已初始化原窗口；历史探针单独保存。",
+    "source_path": "build/codex-resume-20261208/seals-tween-state-probe.lua",
+    "sha256": "7351356fdee35b0fc7b78172d904fa885afacec423066d69f8643fabca6ea90d",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-arm-rejection-guard.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-ui-arm-rejection-guard.lua",
+    "sha256": "8afd0fa25ea2577c800932a8f0b5b32677c125d6e8912d1e29c0fc98b49e08f9",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-check-rejection-guard.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-ui-check-rejection-guard.lua",
+    "sha256": "32471fb22a45dafe4172b9bbac1e12f190e2bf322d39aeb8867877983dc77e7b",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-cold-acceptance.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助（阶段验收或冷启动）",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-ui-cold-acceptance.lua",
+    "sha256": "c5eefee97480f163a3b41b21cdf56130b96189a0fde1ba0b7234753313751452",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-month-geometry.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-ui-month-geometry.lua",
+    "sha256": "ce2907f72930f285244e4a9dc268cd26f8e919984608c561121e991d686058ad",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-relay-cold-report.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-ui-relay-cold-report.lua",
+    "sha256": "c6d97ba35c35f9193d50353de83697a69a469f630d56f3972068e82477a98564",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-reopen.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-ui-reopen.lua",
+    "sha256": "c79827071321ea1864e5e5db46e4c7909ad77b3e8c4bda6152f268f3566e1a7c",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-setup-job2-material.lua",
+    "role": "纹章养成或真实原生计时自有研究辅助",
+    "reusable": false,
+    "issue": "保存独立自有历史脚本。须根据原 APK 版本、研究槽以及该文件依赖的前序阶段运行，底层原游戏只从操作者本地重建。",
+    "source_path": "build/codex-resume-20261208/seals-ui-setup-job2-material.lua",
+    "sha256": "e57f03b4d982ff26ea9e30a6df1643388364a028c1550fd615da52fff787d2a1",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-time-one-growth.lua",
+    "role": "Stopwatch 单次成长时间探针的旧原机尝试",
+    "reusable": false,
+    "issue": "与已公开 Unity 时钟版实现不同。原 IL2CPP 缺 Stopwatch，标为历史失败，不注册至默认路径。",
+    "source_path": "build/codex-resume-20261208/seals-ui-time-one-growth.lua",
+    "sha256": "0f5894c1062c2ca494e820b8c45e46202e9a6fdc3632f23eb54431e7921e3349",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/OfflineBootstrap-debug.lua",
+    "role": "含初始化时序指标的旧 OfflineBootstrap 独立版本",
+    "reusable": false,
+    "issue": "历史旧模块的调试构建，和当前实现及另一个纹章版本不同。要求本地合成档，不能作为发布运行默认模块。",
+    "source_path": "build/OfflineBootstrap-debug.lua",
+    "sha256": "333e8ffc454bd3606acad2a8a14d5e9760e94e6e5c4a8bca1814fddf8557bd27",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/OfflineMail-debug.lua",
+    "role": "含步骤跟踪的 OfflineMail 历史调试版本",
+    "reusable": false,
+    "issue": "独立自编旧逻辑，另存历史源而不覆盖公开模块，现场邮箱数据不随源。",
+    "source_path": "build/OfflineMail-debug.lua",
+    "sha256": "bdf09ca1a4ac24148f6774de338d380db55a69acaebde54bb50584754caa54bb",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/OfflineProfile-debug.lua",
+    "role": "含恢复及写入诊断的 OfflineProfile 历史调试版本",
+    "reusable": false,
+    "issue": "自有版本快照，保留用于比较故障，旧档/主备数据不随源。",
+    "source_path": "build/OfflineProfile-debug.lua",
+    "sha256": "616763860ae7e989a7d22fa1dab3717cb2ed61583276ca244dd89d7b1a8939aa",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/OfflinePurchase-ui-debug.lua",
+    "role": "跟踪原购买 UI 到本地模块的历史版本",
+    "reusable": false,
+    "issue": "独立自有调试实现，使用合成交易输入，不能作为当前模块覆盖。",
+    "source_path": "build/OfflinePurchase-ui-debug.lua",
+    "sha256": "53d19a765d29a8199687d49335c970232aae8f7a91a22d4c35e0aaa77833ecbd",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/arena_practice_cached.py",
+    "role": "竞技宿主测试的快速缓存选择器",
+    "reusable": false,
+    "issue": "pytest 临时缓存选择器，依赖旧已生成目录及固定的数量和哈希。默认公开复现走完整生成。",
+    "source_path": "build/arena_practice_cached.py",
+    "sha256": "852e25a14b625abde52f835cac849fb1ed7306d3c270493272ad698c19f45017",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/device-dispatch-production-loader.lua",
+    "role": "设备历史生产 o 载入器",
+    "reusable": false,
+    "issue": "保留这个历史版本身份；另两个文件是原字节相同旧备份。由现代复现入口导出当前生产，历史载入器只作参考。",
+    "source_path": "build/device-dispatch-production-loader.lua",
+    "sha256": "397a61f672869c8c307025923db6aad68f48f9e52d26f310d4be8a62460ed086",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/device-growth-deployed.lua",
+    "role": "设备确实部署过的旧成长模块",
+    "reusable": false,
+    "issue": "自有 OfflineGrowth 的历史运行快照，与当前公开模块不是同一版本；不用作正式加载。",
+    "source_path": "build/device-growth-deployed.lua",
+    "sha256": "5439ca38719208778fab1eb7c0c4f2a34f8a3460ec05c70b8141bf4db4ff8669",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/device-loader-before-ui-probe.lua",
+    "role": "设备 UI 观察之前的外置载入器备份",
+    "reusable": false,
+    "issue": "保留旧加载路径、启动钩子和谱系；文件名 before 不代表可以覆盖当前设备 o。",
+    "source_path": "build/device-loader-before-ui-probe.lua",
+    "sha256": "ea23012d26dcb380dca4053024946ec5b798d231e30dd1cfb2b742d091a1dc4c",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/music-fix-review-probe.py",
+    "role": "音乐偏好修复后独立评审用例",
+    "reusable": true,
+    "issue": "保留 Windows Lua 工具位置和旧宿主测试树约定。复用时准备当地 Lua 5.4、对应宿主夹具和隔离工作目录，保留修复后断言。",
+    "source_path": "build/music-fix-review-probe.py",
+    "sha256": "d362e6e9d069ce770f8280c43051031f84f877cbac32dc6c6a747c6559529726",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/music-review-probe.py",
+    "role": "音乐偏好修复前独立评审与原协议回放",
+    "reusable": true,
+    "issue": "保留旧 Git 基线、Windows Lua 工具位置和旧宿主测试树约定。复用时提供同版基线模块、已准备的原模块及隔离合成档。",
+    "source_path": "build/music-review-probe.py",
+    "sha256": "ccecabd4995b6c1519b70925580ae3e42455aea92daccc6e0fc645d4ffb632ec",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-acceptance-o.lua",
+    "role": "早期离线验收 o，以本地战斗和物品台账核对为主",
+    "reusable": false,
+    "issue": "旧引导依赖原 APK 的 persistentDataPath 和指定模块。需要授权合成槽，不能替代公开复合设备入口。",
+    "source_path": "build/offline-acceptance-o.lua",
+    "sha256": "1d26bc453ac4a54f6ad338d9b979f79d0f5d186b3879509f582b5a49a011e892",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/offline-battle-replay-probe.lua",
+    "role": "战斗幂等回放和研究报告",
+    "reusable": false,
+    "issue": "实际在原生 Lua 里读取并调用旧本地回执链。仅供隔离合成研究槽使用，需重建旧场景/预期。",
+    "source_path": "build/offline-battle-replay-probe.lua",
+    "sha256": "3b2f9e87dbaab9e4a9c33a7fb65d0430e96bf63bcc6b7b0f2adb0b644b842084",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-benefits-replay-entry.lua",
+    "role": "权益任务回执重放和原客户端 UI 研究",
+    "reusable": false,
+    "issue": "旧本地权益状态、固定请求序号和载入时序约束。先由合成夹具建立状态；不把模拟写请求当成官方业务。",
+    "source_path": "build/offline-benefits-replay-entry.lua",
+    "sha256": "8565cbd81b4f4164a88c76734c738d57ed19778fede5fb87a93742a49b25a72c",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-dispatch-complete-entry.lua",
+    "role": "派遣完成阶段的原 Lua 研究入口",
+    "reusable": false,
+    "issue": "固定 dispatch-research 槽与 o.dispatch-production.lua；会作用于本地研究状态。用隔离 synthetic 样本替代旧现场。",
+    "source_path": "build/offline-dispatch-complete-entry.lua",
+    "sha256": "786b68993b6ed0016dc6b744cded091b84628fd348370b1d3163727d60f84f7d",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-dispatch-fixture-entry.lua",
+    "role": "合成派遣队伍和重复行为测试的种子入口",
+    "reusable": false,
+    "issue": "卡 UID 使用与另一份派遣夹具一致的合成 int64 前缀。保留旧研究槽、配表条件、实例分配及覆写行为；使用独立合成派遣实验。",
+    "source_path": "build/offline-dispatch-fixture-entry.lua",
+    "sha256": "b5369a0c6e77b725465b1d76e4ecbac8528cdfc0e1bef5a0adeef15540611621",
+    "status": "historical_reference",
+    "public_adaptation": "卡牌实例前缀换为合成 int64。"
+  },
+  {
+    "path": "research/build-root-history/offline-dispatch-open-entry.lua",
+    "role": "派遣自有夹具加原窗口打开检查",
+    "reusable": false,
+    "issue": "卡 UID 使用与另一份派遣夹具一致的合成 int64 前缀。保留旧研究槽、配表条件、实例分配及覆写行为；使用独立合成派遣实验。",
+    "source_path": "build/offline-dispatch-open-entry.lua",
+    "sha256": "68d5b9368a9b7f674f25c1578bf140419dea95448ace05cc5ca3368146c7f9b3",
+    "status": "historical_reference",
+    "public_adaptation": "卡牌实例前缀换为合成 int64。"
+  },
+  {
+    "path": "research/build-root-history/offline-dispatch-replay-entry.lua",
+    "role": "派遣请求及回执多次重放的原 Lua 入口",
+    "reusable": false,
+    "issue": "旧研究槽、事务会话和 NPC 样本状态绑定；不能对正式归档直接运行。",
+    "source_path": "build/offline-dispatch-replay-entry.lua",
+    "sha256": "c0852a066306033507c05aabe98518dc10013efb15be6e0db5dd5086427250b8",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-expedition-callback-probe.lua",
+    "role": "原探索计时回调交接与顶层窗口探针",
+    "reusable": false,
+    "issue": "调用原生调度，依赖研究载入器，按隔离合成探索场景复现。",
+    "source_path": "build/offline-expedition-callback-probe.lua",
+    "sha256": "2a9b5745c9f5684bf1dfa877951e36faac521c8e380fe31b4f31f77d0965f829",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-expedition-choice-probe.lua",
+    "role": "读取选择状态、探索缺证和原 UI 提示",
+    "reusable": false,
+    "issue": "固定旧窗口阶段；保留只读 UI 断言和运行条件。",
+    "source_path": "build/offline-expedition-choice-probe.lua",
+    "sha256": "3506320eca3f66045defcdee017f460d958f552325e8bd2271d0959bcaa7face",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-expedition-entry.lua",
+    "role": "原探索首轮研究入口",
+    "reusable": false,
+    "issue": "固定 o.release.lua/探针路径；回放版本另将返回对象暴露给回放 probe，两者不可按名字合并。",
+    "source_path": "build/offline-expedition-entry.lua",
+    "sha256": "b507e8c1a31a0660c2f5a64ac392904a538f2c7757db5ec840b54b030cc6a89c",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/offline-expedition-probe.lua",
+    "role": "原探索窗口、数据和状态推进观察",
+    "reusable": false,
+    "issue": "原 APK 模块和前置状态由本地合成槽提供；保持隐藏前序研究动作的边界。",
+    "source_path": "build/offline-expedition-probe.lua",
+    "sha256": "8adf1000bd26271aea4216dc646d64051917a4db3f725b0e61b9f48ac089868e",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-expedition-replay-entry.lua",
+    "role": "原探索回放入口，保留生产 bootstrap 返回对象",
+    "reusable": false,
+    "issue": "依赖旧 o.release.lua、研究 Lua 名和全局句柄；与非回放版行为不同。",
+    "source_path": "build/offline-expedition-replay-entry.lua",
+    "sha256": "296118bbf82225871738900ed9cd13bf41b590394d12745a5ad62e605a241965",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/offline-expedition-replay-probe.lua",
+    "role": "原探索回执重放与本地体力变更检查",
+    "reusable": false,
+    "issue": "旧探索事务场景、起始状态和报告路径需替换为明确合成输入。",
+    "source_path": "build/offline-expedition-replay-probe.lua",
+    "sha256": "149b7e1f623be6df691f9355a99dfd0daaac9fafe388b89d3b4f1c62ba917191",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-free-gift-debug.lua",
+    "role": "自有本地免费礼物购买/重复回执宿主调试",
+    "reusable": false,
+    "issue": "用公开演示 UIN、金币和经验材料初值及手写的合成货币夹具替换旧角色和背包项。九处余额断言按新初值和原业务奖励增量核验，保留购买、礼包、月卡、冷启、拒绝及重放流程。",
+    "source_path": "build/offline-free-gift-debug.lua",
+    "sha256": "0352d3276175a42b96eb68bd96f6aeb88c882591f7a4e369cc60dd62d9a47933",
+    "status": "historical_debug_reference",
+    "public_adaptation": "原角色和背包夹具替换为合成输入，余额校验按增量表达。"
+  },
+  {
+    "path": "research/build-root-history/offline-free-gift-replay-entry.lua",
+    "role": "原免费礼物重复领取及业务状态观察",
+    "reusable": false,
+    "issue": "需要本地模拟公开合成身份，复用现有 OfflinePurchase/OfflineProfile 的消费者。旧写操作不进正式入口。",
+    "source_path": "build/offline-free-gift-replay-entry.lua",
+    "sha256": "f9eb7fd1a4932d225e6b10795860a735976621455c786bc78cf8ece85f194ab8",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-gacha-probe-entry.lua",
+    "role": "抽卡本地运行态和旧报错前置的探针入口",
+    "reusable": false,
+    "issue": "要求旧研究槽与固定 o.gacha-production.lua。仅保留独立原机制观测，不随历史状态。",
+    "source_path": "build/offline-gacha-probe-entry.lua",
+    "sha256": "189732159b60dbb93ff600c981488aaae552ec9877b866187136a9baf29d57db",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-init-trace-entry.lua",
+    "role": "外置 Lua 模块发现、开机与引导初始化追踪",
+    "reusable": false,
+    "issue": "只在旧 APK 研究目录加诊断日志，加载文件和记录路径需要绑定隔离实验环境。",
+    "source_path": "build/offline-init-trace-entry.lua",
+    "sha256": "90376b676c4b164c523d17ede7e1bf5b9369291fee404510f7156624547267a9",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/offline-json-isolation-entry.lua",
+    "role": "分离测量原 JSON 解析、读取与档案恢复阶段",
+    "reusable": false,
+    "issue": "使用旧资源和研究档路径；发布不带输入文件，用合成档验证解析/读取行为。",
+    "source_path": "build/offline-json-isolation-entry.lua",
+    "sha256": "ab5f85eb815a31ca9ed5419e1a5425e3da932be32f3a4178a4e6c83f3e65c058",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-mail-cache-entry.lua",
+    "role": "读取本地邮件缓存时的历史位点入口",
+    "reusable": false,
+    "issue": "原代码加载旧 o.release.lua 和 mail-cache probe，公开为研究载入器参考。",
+    "source_path": "build/offline-mail-cache-entry.lua",
+    "sha256": "3d30ef916f99a25bf3bf4d6cb28d8071bd2f044ca647922327ab28cb2394c406",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/offline-mail-cache-probe.lua",
+    "role": "本地邮件缓存、加载和协议消费者状态观测",
+    "reusable": false,
+    "issue": "与 device-mail-current-probe.lua 为一个字节内容；读取隔离合成邮箱状态，保留原入口引用。",
+    "source_path": "build/offline-mail-cache-probe.lua",
+    "sha256": "eb9d0e37e4dd5e1819438878166b033a960464915eb31946c70efdbe6aa75a4c",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-mail-live-entry.lua",
+    "role": "本地邮件活动阶段原 Lua 入口",
+    "reusable": false,
+    "issue": "旧发布文件与探针硬前提，和缓存 probe 的调度方式不同。",
+    "source_path": "build/offline-mail-live-entry.lua",
+    "sha256": "85a3082a01e40c3337b825f6c78f879f30c18c0a19af8fcee07292911e14aba3",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/offline-mail-live-probe.lua",
+    "role": "读取当前本地邮件状态、唯一领取回执和 revision",
+    "reusable": false,
+    "issue": "只对隔离合成档运行，不携实际邮件内容或档案。",
+    "source_path": "build/offline-mail-live-probe.lua",
+    "sha256": "7fc96752a238803ecaf4c2b68cfe529216af6760917c53f40af3193f5e1de406",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-mail-wire-entry.lua",
+    "role": "邮箱本地 codec 路径的诊断加载入口",
+    "reusable": false,
+    "issue": "原/本地 codec 对接和缓存探针依赖，源码没有录制的消息。采用公开合成响应重建。",
+    "source_path": "build/offline-mail-wire-entry.lua",
+    "sha256": "b3dbe6f0df8d109ddcfb7642d7a26e114ab01750c40e37b88cd29d745ed02730",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/offline-profile-trace-entry.lua",
+    "role": "测存档主路径加载、解码与备用路径",
+    "reusable": false,
+    "issue": "设计用于研究槽隔离主档与恢复时序，旧文件不随源。",
+    "source_path": "build/offline-profile-trace-entry.lua",
+    "sha256": "f0084c566ea532df77c1c058c12e0b485d7b6aa4e2b419af5e5cfe8821fb3df1",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-purchase-replay-entry.lua",
+    "role": "原购买回执重放与本地交易状态诊断",
+    "reusable": false,
+    "issue": "固定本地购买历史状态和事务阶段，公开仅合成夹具封闭领域使用。",
+    "source_path": "build/offline-purchase-replay-entry.lua",
+    "sha256": "b63adf903cbe840c499e9e91a31104eb23c658c217b344276f1823dbba17a521",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/offline-replay-entry.lua",
+    "role": "战斗回放入口，加载原版本外置 o 和本地 probe",
+    "reusable": false,
+    "issue": "同字节另存 replay-actual-o.lua。原 APK 研究槽内的相对路径，须人工配套。",
+    "source_path": "build/offline-replay-entry.lua",
+    "sha256": "24c1bcdb531e3db82aff9b75bb5cab734c410d9290f4428e3c9ce63fdb24782d",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/offline-ui-probe-entry.lua",
+    "role": "原 UI 检查的轻量研究启动器",
+    "reusable": false,
+    "issue": "相对 o.release.lua/探针脚本，窗口运行状态使用合成研究环境。",
+    "source_path": "build/offline-ui-probe-entry.lua",
+    "sha256": "8e30c72ec583eefc4eb093b0c16938016fa10360d7101d0dfcd953602fc1f40e",
+    "status": "historical_revision"
+  },
+  {
+    "path": "research/build-root-history/offline-ui-probe.lua",
+    "role": "原 UI 布阵窗口、拖放回调和触控观察",
+    "reusable": false,
+    "issue": "脚本有历史手势/窗口探针。配对清理临时包装，只在原 APK 已初始化合成槽中使用；不当可重复设备脚本。",
+    "source_path": "build/offline-ui-probe.lua",
+    "sha256": "40ff71a2b5af9ff572c810eaadc03c4e2662e4d7af039562ac709a7e0e74a240",
+    "status": "historical_reference"
+  },
+  {
+    "path": "research/build-root-history/seals-review-old-bootstrap.lua",
+    "role": "纹章审查使用的旧 OfflineBootstrap 调试快照",
+    "reusable": false,
+    "issue": "与 OfflineBootstrap-debug.lua 和现行版本不同。依赖当时原 APK/mocked 档，不参与默认安装。",
+    "source_path": "build/seals-review-old-bootstrap.lua",
+    "sha256": "43a80db3d7bd2eac29e4c578593f2fef4716546a38859bad75e9448e8cb26719",
+    "status": "historical_revision"
   }
 ]

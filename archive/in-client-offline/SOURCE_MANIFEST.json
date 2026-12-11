@@ -13,13 +13,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 5617,
-      "sha256": "3a573a7f8b795597fef488319b8074dd8267612ac7e1404b080b5649cf419dae"
+      "bytes": 5677,
+      "sha256": "aca5cff950586ab158fdb5b537ef3a972c2b889bfc61e74c6e74b22fc714be87"
     },
     {
       "path": "VERIFICATION.md",
-      "bytes": 938,
-      "sha256": "f1a93e27defe01c894e246b0a0db4b1a1e7bbe1123831d652f39f013f3cb31cd"
+      "bytes": 6061,
+      "sha256": "3cfc4cda73f5e4f79429d1ea4d4c051e786b1168afd03a71d7508e8244332529"
     },
     {
       "path": "candidates/arena-native-lifecycle-overlay/patches/lua/OfflineArena.lua",
@@ -55,6 +55,16 @@
       "path": "candidates/arena-native-lifecycle.patch",
       "bytes": 52994,
       "sha256": "979cb0206dee0af5cac2222dc69fd8e8578c0ba6985842f36a3cdd1620c00bde"
+    },
+    {
+      "path": "evidence/cleanroom-host.xml",
+      "bytes": 64933,
+      "sha256": "bcce0c48a77a4896f3910fac9f69b2785899d75da8b53e02cad380639228f265"
+    },
+    {
+      "path": "evidence/cleanroom-verification.json",
+      "bytes": 3750,
+      "sha256": "e28b291e2e0c674785c206d05b2ce54cb287a9020674b282c117d0d861157f1c"
     },
     {
       "path": "evidence/initial-publication-check.md",
@@ -93,8 +103,8 @@
     },
     {
       "path": "reproduction/REVIEWS.md",
-      "bytes": 1377,
-      "sha256": "1486f5cd8cc184df80899081fabb96d8372106244faf2893737c6ac56b11679f"
+      "bytes": 2509,
+      "sha256": "8836b5e597d63889ed614fbbcd3978bf1e2496b764c939fae492951d1b6970e9"
     },
     {
       "path": "reproduction/build-requirements.lock",
@@ -173,13 +183,233 @@
     },
     {
       "path": "research/INDEX.json",
-      "bytes": 45090,
-      "sha256": "e9e908ec1785f64b7c874d3b25ae105194045119a87d7cc8cb57e4b99ab3e355"
+      "bytes": 145314,
+      "sha256": "19b07bcf323fbe04ae3c7b22cd72741fd7a946142a8d3548b282d5a73d74ca64"
     },
     {
       "path": "research/README.md",
-      "bytes": 892,
-      "sha256": "53ee26d0757134d8ac8b49ecfeae2b6485e5a6ec708f2602228eebd6a81d863c"
+      "bytes": 1759,
+      "sha256": "bc8a8817c9ae7b3c90b15a4724d273b5a2c0901c9bccfb95000b49681d90bb88"
+    },
+    {
+      "path": "research/SELECTION.json",
+      "bytes": 159367,
+      "sha256": "530f65486933aab903700832c23a1f2715ab473af643ab1fd015950bc7ebb1ac"
+    },
+    {
+      "path": "research/build-root-history/OfflineBootstrap-debug.lua",
+      "bytes": 23008,
+      "sha256": "333e8ffc454bd3606acad2a8a14d5e9760e94e6e5c4a8bca1814fddf8557bd27"
+    },
+    {
+      "path": "research/build-root-history/OfflineMail-debug.lua",
+      "bytes": 10572,
+      "sha256": "bdf09ca1a4ac24148f6774de338d380db55a69acaebde54bb50584754caa54bb"
+    },
+    {
+      "path": "research/build-root-history/OfflineProfile-debug.lua",
+      "bytes": 8681,
+      "sha256": "616763860ae7e989a7d22fa1dab3717cb2ed61583276ca244dd89d7b1a8939aa"
+    },
+    {
+      "path": "research/build-root-history/OfflinePurchase-ui-debug.lua",
+      "bytes": 10233,
+      "sha256": "53d19a765d29a8199687d49335c970232aae8f7a91a22d4c35e0aaa77833ecbd"
+    },
+    {
+      "path": "research/build-root-history/arena_practice_cached.py",
+      "bytes": 1000,
+      "sha256": "852e25a14b625abde52f835cac849fb1ed7306d3c270493272ad698c19f45017"
+    },
+    {
+      "path": "research/build-root-history/device-dispatch-production-loader.lua",
+      "bytes": 1946,
+      "sha256": "397a61f672869c8c307025923db6aad68f48f9e52d26f310d4be8a62460ed086"
+    },
+    {
+      "path": "research/build-root-history/device-growth-deployed.lua",
+      "bytes": 11638,
+      "sha256": "5439ca38719208778fab1eb7c0c4f2a34f8a3460ec05c70b8141bf4db4ff8669"
+    },
+    {
+      "path": "research/build-root-history/device-loader-before-ui-probe.lua",
+      "bytes": 1744,
+      "sha256": "ea23012d26dcb380dca4053024946ec5b798d231e30dd1cfb2b742d091a1dc4c"
+    },
+    {
+      "path": "research/build-root-history/music-fix-review-probe.py",
+      "bytes": 3938,
+      "sha256": "d362e6e9d069ce770f8280c43051031f84f877cbac32dc6c6a747c6559529726"
+    },
+    {
+      "path": "research/build-root-history/music-review-probe.py",
+      "bytes": 3224,
+      "sha256": "ccecabd4995b6c1519b70925580ae3e42455aea92daccc6e0fc645d4ffb632ec"
+    },
+    {
+      "path": "research/build-root-history/offline-acceptance-o.lua",
+      "bytes": 4455,
+      "sha256": "1d26bc453ac4a54f6ad338d9b979f79d0f5d186b3879509f582b5a49a011e892"
+    },
+    {
+      "path": "research/build-root-history/offline-battle-replay-probe.lua",
+      "bytes": 2115,
+      "sha256": "3b2f9e87dbaab9e4a9c33a7fb65d0430e96bf63bcc6b7b0f2adb0b644b842084"
+    },
+    {
+      "path": "research/build-root-history/offline-benefits-replay-entry.lua",
+      "bytes": 5160,
+      "sha256": "8565cbd81b4f4164a88c76734c738d57ed19778fede5fb87a93742a49b25a72c"
+    },
+    {
+      "path": "research/build-root-history/offline-dispatch-complete-entry.lua",
+      "bytes": 2415,
+      "sha256": "786b68993b6ed0016dc6b744cded091b84628fd348370b1d3163727d60f84f7d"
+    },
+    {
+      "path": "research/build-root-history/offline-dispatch-fixture-entry.lua",
+      "bytes": 3987,
+      "sha256": "b5369a0c6e77b725465b1d76e4ecbac8528cdfc0e1bef5a0adeef15540611621"
+    },
+    {
+      "path": "research/build-root-history/offline-dispatch-open-entry.lua",
+      "bytes": 5066,
+      "sha256": "68d5b9368a9b7f674f25c1578bf140419dea95448ace05cc5ca3368146c7f9b3"
+    },
+    {
+      "path": "research/build-root-history/offline-dispatch-replay-entry.lua",
+      "bytes": 3981,
+      "sha256": "c0852a066306033507c05aabe98518dc10013efb15be6e0db5dd5086427250b8"
+    },
+    {
+      "path": "research/build-root-history/offline-expedition-callback-probe.lua",
+      "bytes": 875,
+      "sha256": "2a9b5745c9f5684bf1dfa877951e36faac521c8e380fe31b4f31f77d0965f829"
+    },
+    {
+      "path": "research/build-root-history/offline-expedition-choice-probe.lua",
+      "bytes": 2692,
+      "sha256": "3506320eca3f66045defcdee017f460d958f552325e8bd2271d0959bcaa7face"
+    },
+    {
+      "path": "research/build-root-history/offline-expedition-entry.lua",
+      "bytes": 338,
+      "sha256": "b507e8c1a31a0660c2f5a64ac392904a538f2c7757db5ec840b54b030cc6a89c"
+    },
+    {
+      "path": "research/build-root-history/offline-expedition-probe.lua",
+      "bytes": 2737,
+      "sha256": "8adf1000bd26271aea4216dc646d64051917a4db3f725b0e61b9f48ac089868e"
+    },
+    {
+      "path": "research/build-root-history/offline-expedition-replay-entry.lua",
+      "bytes": 332,
+      "sha256": "296118bbf82225871738900ed9cd13bf41b590394d12745a5ad62e605a241965"
+    },
+    {
+      "path": "research/build-root-history/offline-expedition-replay-probe.lua",
+      "bytes": 3051,
+      "sha256": "149b7e1f623be6df691f9355a99dfd0daaac9fafe388b89d3b4f1c62ba917191"
+    },
+    {
+      "path": "research/build-root-history/offline-free-gift-debug.lua",
+      "bytes": 16894,
+      "sha256": "0352d3276175a42b96eb68bd96f6aeb88c882591f7a4e369cc60dd62d9a47933"
+    },
+    {
+      "path": "research/build-root-history/offline-free-gift-replay-entry.lua",
+      "bytes": 4072,
+      "sha256": "f9eb7fd1a4932d225e6b10795860a735976621455c786bc78cf8ece85f194ab8"
+    },
+    {
+      "path": "research/build-root-history/offline-gacha-probe-entry.lua",
+      "bytes": 2142,
+      "sha256": "189732159b60dbb93ff600c981488aaae552ec9877b866187136a9baf29d57db"
+    },
+    {
+      "path": "research/build-root-history/offline-init-trace-entry.lua",
+      "bytes": 2419,
+      "sha256": "90376b676c4b164c523d17ede7e1bf5b9369291fee404510f7156624547267a9"
+    },
+    {
+      "path": "research/build-root-history/offline-json-isolation-entry.lua",
+      "bytes": 1863,
+      "sha256": "ab5f85eb815a31ca9ed5419e1a5425e3da932be32f3a4178a4e6c83f3e65c058"
+    },
+    {
+      "path": "research/build-root-history/offline-mail-cache-entry.lua",
+      "bytes": 499,
+      "sha256": "3d30ef916f99a25bf3bf4d6cb28d8071bd2f044ca647922327ab28cb2394c406"
+    },
+    {
+      "path": "research/build-root-history/offline-mail-cache-probe.lua",
+      "bytes": 1539,
+      "sha256": "eb9d0e37e4dd5e1819438878166b033a960464915eb31946c70efdbe6aa75a4c"
+    },
+    {
+      "path": "research/build-root-history/offline-mail-live-entry.lua",
+      "bytes": 1786,
+      "sha256": "85a3082a01e40c3337b825f6c78f879f30c18c0a19af8fcee07292911e14aba3"
+    },
+    {
+      "path": "research/build-root-history/offline-mail-live-probe.lua",
+      "bytes": 1471,
+      "sha256": "7fc96752a238803ecaf4c2b68cfe529216af6760917c53f40af3193f5e1de406"
+    },
+    {
+      "path": "research/build-root-history/offline-mail-wire-entry.lua",
+      "bytes": 1469,
+      "sha256": "b3dbe6f0df8d109ddcfb7642d7a26e114ab01750c40e37b88cd29d745ed02730"
+    },
+    {
+      "path": "research/build-root-history/offline-profile-trace-entry.lua",
+      "bytes": 2028,
+      "sha256": "f0084c566ea532df77c1c058c12e0b485d7b6aa4e2b419af5e5cfe8821fb3df1"
+    },
+    {
+      "path": "research/build-root-history/offline-purchase-replay-entry.lua",
+      "bytes": 3814,
+      "sha256": "b63adf903cbe840c499e9e91a31104eb23c658c217b344276f1823dbba17a521"
+    },
+    {
+      "path": "research/build-root-history/offline-replay-entry.lua",
+      "bytes": 167,
+      "sha256": "24c1bcdb531e3db82aff9b75bb5cab734c410d9290f4428e3c9ce63fdb24782d"
+    },
+    {
+      "path": "research/build-root-history/offline-ui-probe-entry.lua",
+      "bytes": 156,
+      "sha256": "8e30c72ec583eefc4eb093b0c16938016fa10360d7101d0dfcd953602fc1f40e"
+    },
+    {
+      "path": "research/build-root-history/offline-ui-probe.lua",
+      "bytes": 4228,
+      "sha256": "40ff71a2b5af9ff572c810eaadc03c4e2662e4d7af039562ac709a7e0e74a240"
+    },
+    {
+      "path": "research/build-root-history/seals-review-old-bootstrap.lua",
+      "bytes": 27542,
+      "sha256": "43a80db3d7bd2eac29e4c578593f2fef4716546a38859bad75e9448e8cb26719"
+    },
+    {
+      "path": "research/codex-arena-isolation-research/extract_native_closure.py",
+      "bytes": 4386,
+      "sha256": "13c4a014cf640a8abd1f0eb656587b9fd4614a87fa33560310fedf1bcd355cb1"
+    },
+    {
+      "path": "research/codex-arena-isolation-research/native-abi-probe.lua",
+      "bytes": 2192,
+      "sha256": "0db5bb0257f7f50f694e117f4c4649be69504333831ec43577a88c702239460a"
+    },
+    {
+      "path": "research/codex-arena-isolation-research/prepare.py",
+      "bytes": 2680,
+      "sha256": "03c27520ae31e5a3fd2525d903d49a3ef12e98e3a8fe39ef1c1c4a58a1200980"
+    },
+    {
+      "path": "research/codex-arena-isolation-research/probe.lua",
+      "bytes": 11880,
+      "sha256": "3bd0f9f32698a5babbe9f042af1ec511ecc22660ec496449fe2f956c0d652812"
     },
     {
       "path": "research/codex-arena-native-codec-compare/compare.py",
@@ -190,6 +420,51 @@
       "path": "research/codex-arena-native-codec-compare/produce_host.lua",
       "bytes": 2717,
       "sha256": "01d67512883f7ba4b0d667e88309e574f5306697d51104d6e3372ffe22f2aee2"
+    },
+    {
+      "path": "research/codex-arena-practice-review/boundaries.lua",
+      "bytes": 6448,
+      "sha256": "e597ea70f6a3f42efa52be831bdcd0c1d495a090839b3211ea51250c7b103b78"
+    },
+    {
+      "path": "research/codex-local-dns-edns-fix/DnsResponderRedRunner.java",
+      "bytes": 164,
+      "sha256": "38e6a8aa9377faa8fa475260ad85e91dfb14dd7aff3803e0a0d805676850cf8f"
+    },
+    {
+      "path": "research/codex-local-dns-review/EdnsDoProbe.java",
+      "bytes": 1073,
+      "sha256": "7f5a1b5a703496c476aa5a461da37dd9e9b05d25cee215d1d832ca9f768dd578"
+    },
+    {
+      "path": "research/codex-mini3-contracts-research/prepare.py",
+      "bytes": 1372,
+      "sha256": "e4be123169728139759ac912a7627ab3f1c66d3d4dfb57093a4fe9c55211c27e"
+    },
+    {
+      "path": "research/codex-mini3-contracts-research/probe.lua",
+      "bytes": 12112,
+      "sha256": "d73f7450fec1d9317ae26b3b93f59af7badfcd9800a83880038703258b5560d0"
+    },
+    {
+      "path": "research/codex-profile-io-performance/measure.lua",
+      "bytes": 9499,
+      "sha256": "f8a24a009f60b890ede316a404fc788745157711802f08fb84831a6fcfcb44fa"
+    },
+    {
+      "path": "research/codex-profile-save-cost-benchmark/measure.lua",
+      "bytes": 10296,
+      "sha256": "5c1ab2d88414c2dbe3a519d238d7a7e8203d2d14716d193d862df0b9fb236c57"
+    },
+    {
+      "path": "research/codex-profile-save-cost-locale-benchmark/measure.lua.patch",
+      "bytes": 476,
+      "sha256": "d3d7c4bccc1f1c8b83695b6db114abd37c3714e7b99a36d3cc2625853ea1a02e"
+    },
+    {
+      "path": "research/codex-resume-20261208/actor-acceptance.failed-private-interface.lua",
+      "bytes": 3875,
+      "sha256": "3c2ef448cbcf318a83624ce841d61040a519967bfffa33ca421558581bef9e13"
     },
     {
       "path": "research/codex-resume-20261208/actor-acceptance.lua",
@@ -207,6 +482,11 @@
       "sha256": "e9098e7fb669480bddb11636fb6896d6e605ed62083242b03611b7c81e201cb8"
     },
     {
+      "path": "research/codex-resume-20261208/arena-native-abi-call.lua",
+      "bytes": 968,
+      "sha256": "39cc2fef36869bb86e0442950e79ff922907ae1121c1371d955d9c37232d8a68"
+    },
+    {
       "path": "research/codex-resume-20261208/arena-native-guard-cases.lua",
       "bytes": 6959,
       "sha256": "216e7c4c3f2c5074ce25e7aad800ce52239d8cfc3401791758fbc31d95f0737e"
@@ -220,6 +500,11 @@
       "path": "research/codex-resume-20261208/arena-native-raw-abi-call.lua",
       "bytes": 980,
       "sha256": "c71eca1c81c932a40aadf0aab9d32f6a65faf76c96fc7839b0c8ec88a09b7516"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-native-return-home.lua",
+      "bytes": 704,
+      "sha256": "ee923ba277f5f98c2a8cc3520c71f189a67cb179fb2bdebc44367ada00d10254"
     },
     {
       "path": "research/codex-resume-20261208/arena-native-solver-run.lua",
@@ -252,9 +537,29 @@
       "sha256": "10f219349b0be4e94f034192615b934f64eac613a7d54bad10dff3fce308836c"
     },
     {
+      "path": "research/codex-resume-20261208/arena-practice-native-observer.lua",
+      "bytes": 6121,
+      "sha256": "41a4f64fc32197fe317eaeb55312701c5f8e2cee43d10425add7cb74fcc072ad"
+    },
+    {
       "path": "research/codex-resume-20261208/arena-practice-native-scope-check.lua",
       "bytes": 1400,
       "sha256": "4e2f261318375775d235d1b30f5d5348d89de9bb23256a84c2fb0b55659302ac"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-practice-predeploy-baseline.lua",
+      "bytes": 584,
+      "sha256": "4f452a899c033f70b5280c3267ff6bb90d07a3806836aca731a3a2eeb377ec09"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-practice-previous-o.lua",
+      "bytes": 1405,
+      "sha256": "0e88cc875c7b6ce8a9254b1881c55f1cb7a4160e181273b96b6a9d709f80408d"
+    },
+    {
+      "path": "research/codex-resume-20261208/bag-acceptance-6986cf6.lua",
+      "bytes": 4373,
+      "sha256": "a782b27cb22c9615b60399fdb456277e80d703178291a45ed7eefa5eae23d0f2"
     },
     {
       "path": "research/codex-resume-20261208/bag-acceptance-b68ed3a.lua",
@@ -267,14 +572,49 @@
       "sha256": "b1aa538a4fe986b0d8762d5b0d7eaa9f51a0f5f72c2b3936f8fd4ea4bbdf54be"
     },
     {
+      "path": "research/codex-resume-20261208/bag-final-cold-acceptance.lua",
+      "bytes": 2489,
+      "sha256": "15ed826b770953017b4b1f28239311389e7567df80f373ab900d7c002e704432"
+    },
+    {
       "path": "research/codex-resume-20261208/bag-first-cold-acceptance.lua",
       "bytes": 2109,
       "sha256": "70b2114211b3bb1154a7e6b7c92b3bd06363c5d892cd3e1f421b2dcc14dd2fbd"
     },
     {
+      "path": "research/codex-resume-20261208/bag-fix-diagnostic-encoder.lua",
+      "bytes": 515,
+      "sha256": "4b765fafcb3ceaea721787e04c79d1d08e8bb8b34665143143febab01a9c7fef"
+    },
+    {
+      "path": "research/codex-resume-20261208/bag-open-explore-exchange.lua",
+      "bytes": 238,
+      "sha256": "a6fdbbadfe48aa0d9b89596eed54cc95a408a8a4d50bcb2632fcd8a4d8256fc4"
+    },
+    {
+      "path": "research/codex-resume-20261208/bag-open-premium-exchange.lua",
+      "bytes": 224,
+      "sha256": "458bc91d3f9d1220a899a2e729c4ce5d0e47ee82d50b7b8d749e9a28027eb9a4"
+    },
+    {
       "path": "research/codex-resume-20261208/bag-read-visible-warnings.lua",
       "bytes": 762,
       "sha256": "2add688933f3e22267a07d76f977c42c69dc0b40416085e83da12711573796b2"
+    },
+    {
+      "path": "research/codex-resume-20261208/bag-ui-read.lua",
+      "bytes": 891,
+      "sha256": "cfd4c95fbdf8aae92cd59140975be7884e940a2784a5d0940fe0f5d740f1890c"
+    },
+    {
+      "path": "research/codex-resume-20261208/bag-upgrade-cold-acceptance.lua",
+      "bytes": 2484,
+      "sha256": "67fea8eb0264f3fde5485732fa7b5e7155eefc8567a1f4d18a926ced4c7de8c8"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-control-cold-acceptance.lua",
+      "bytes": 2335,
+      "sha256": "536a96d67f8359420b8e3f329c26d3ed82c4cf9086cb0fcfbf8262c0c6842c7f"
     },
     {
       "path": "research/codex-resume-20261208/battle-evidence-acceptance.lua",
@@ -287,9 +627,39 @@
       "sha256": "451cbd0882f313b66f74f3b651ea46ab787903fec43215ab47b3aab3ac54d35a"
     },
     {
+      "path": "research/codex-resume-20261208/battle-evidence-arm-main-control.lua",
+      "bytes": 2731,
+      "sha256": "2394bace086d9c7f2ce18a98d36445539d07d241351f521716a63aea4d486ee8"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-evidence-open-main-control.lua",
+      "bytes": 500,
+      "sha256": "0e751465a83f2cc103b24f5e0bed7b48c308abcc7420e96c77aa4cea113c61ca"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-evidence-open-resource.lua",
+      "bytes": 346,
+      "sha256": "33724f527c35b113e247b3ba9d83e92d2da70a3f1fa351a0210da37f8f282e70"
+    },
+    {
       "path": "research/codex-resume-20261208/battle-evidence-probe-formation.lua",
       "bytes": 467,
       "sha256": "2b7a83c1ba396649a546e1bbc4786ca1ac165bd1476daf02b8a5ffd03756cf2d"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-evidence-probe-main-result.lua",
+      "bytes": 1055,
+      "sha256": "2ed6c735830271433df062ce82046b978baf153ff5064bec3024dfda8c9b75c3"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-evidence-probe-return.lua",
+      "bytes": 589,
+      "sha256": "b051fb726ca4a151eb4b55d7c450efb5166ff88c0cc353beae369f7052653206"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-evidence-probe-runtime-ui.lua",
+      "bytes": 983,
+      "sha256": "a1c286968458be7d5d54933c9c40c7ca077674e952beeb57096dbcade6f3e9ae"
     },
     {
       "path": "research/codex-resume-20261208/battle-evidence-probe-ui-manager.lua",
@@ -300,6 +670,21 @@
       "path": "research/codex-resume-20261208/card-cold-verify.lua",
       "bytes": 3230,
       "sha256": "dc149a014b7171187677f5a406010d24b5ebc3021e34ee6541974647d80fb79c"
+    },
+    {
+      "path": "research/codex-resume-20261208/card-collection-634-acceptance.lua",
+      "bytes": 1405,
+      "sha256": "9d0cbca7e467feb50e1fff3b1a1d87bd557ad53c426b8541f24ef83f88b07dea"
+    },
+    {
+      "path": "research/codex-resume-20261208/card-finish-native.lua",
+      "bytes": 1298,
+      "sha256": "3e2c3a2a519239ea369cb9af14fa1ae99cf4f2e7523fb88cc3ac1bbbbf6ad6ae"
+    },
+    {
+      "path": "research/codex-resume-20261208/card-native-observer.lua",
+      "bytes": 3593,
+      "sha256": "73687be544364ff3b042c220c54a448768722a51464f763cf114b393362b687d"
     },
     {
       "path": "research/codex-resume-20261208/card-short-reason-native.lua",
@@ -342,9 +727,24 @@
       "sha256": "2b48a0a384b1dc6a0e4b3596eb4f848fd7b97419adcedf6c909a6f23b7aca5de"
     },
     {
+      "path": "research/codex-resume-20261208/expedition-native-finish.lua",
+      "bytes": 925,
+      "sha256": "31d9939a685ecce01a290717814bc56b194c58d0b39622d59d7d7cb3aebbcefd"
+    },
+    {
+      "path": "research/codex-resume-20261208/expedition-native-observer.lua",
+      "bytes": 2216,
+      "sha256": "5d408e11c2705c0e1db57fc2bbcd481f47ee4556cb5c05a45220e44908e2ae94"
+    },
+    {
       "path": "research/codex-resume-20261208/expedition-native-rejections.lua",
       "bytes": 2035,
       "sha256": "598eb0724e5a16039cd4f308c6bc40e7030e5d5a50980feba7c9964184609ee6"
+    },
+    {
+      "path": "research/codex-resume-20261208/expedition-native-return-state.lua",
+      "bytes": 322,
+      "sha256": "fcd8547582918a2437b2f5511d388e3daaee3b3c72d0ffdf75f2080dedb1b8cc"
     },
     {
       "path": "research/codex-resume-20261208/frost-acceptance.lua",
@@ -362,9 +762,34 @@
       "sha256": "394f52b2a2b77ceb045dd8a0dd4f988475e1fd50b9aaf59f9fe812ba2f4f58ce"
     },
     {
+      "path": "research/codex-resume-20261208/gacha-evidence-finish-observer.lua",
+      "bytes": 1172,
+      "sha256": "1a9923b01969a9b4507a1a2f44655eae630568e26766fe87885f3c9e8b7e4f4b"
+    },
+    {
       "path": "research/codex-resume-20261208/gacha-evidence-fixture-currency.lua",
       "bytes": 1056,
       "sha256": "ec7456551450987e6c386e0393d0e8430ef9103a390a057de08d43cf8d0e44a5"
+    },
+    {
+      "path": "research/codex-resume-20261208/gacha-evidence-legacy-native-codec.lua",
+      "bytes": 2300,
+      "sha256": "85ebb1e6cdd6555072f5e72ce3be1de4b80b8f919127c2599790e4a0f7cef013"
+    },
+    {
+      "path": "research/codex-resume-20261208/gacha-evidence-open-window.lua",
+      "bytes": 1362,
+      "sha256": "2e3b843a7a04abb9cc3dfc7e91fbe8a88ec5434c69cbe0355c1c0f3d6a7f9a6d"
+    },
+    {
+      "path": "research/codex-resume-20261208/gacha-evidence-probe-controls.lua",
+      "bytes": 1092,
+      "sha256": "6e51006658b6b45aed2841d1c6095863e6ab08761bdd0f531c168c0b98cfa201"
+    },
+    {
+      "path": "research/codex-resume-20261208/gacha-evidence-probe-touch.lua",
+      "bytes": 985,
+      "sha256": "245e55f7aaa2935137f400c2f8a1178d96b3721372e8fa2ad0c74cb8b1e46f0a"
     },
     {
       "path": "research/codex-resume-20261208/gacha-evidence-reason-geometry.lua",
@@ -392,6 +817,36 @@
       "sha256": "3118e045c68c712abfe16ba831fc83dbe1edbdc91a2bc0bee6f5e557c0803321"
     },
     {
+      "path": "research/codex-resume-20261208/inspect-allowed-names.lua",
+      "bytes": 280,
+      "sha256": "242e5fc064a3d6bb1d93ab03698d456ff1fdff67e7f0242dc53f5955f293596d"
+    },
+    {
+      "path": "research/codex-resume-20261208/inspect-month-home.lua",
+      "bytes": 662,
+      "sha256": "9cdbfb266deb52cb605144a311993f656f64855d9842c5b40e2241396f4aeed0"
+    },
+    {
+      "path": "research/codex-resume-20261208/inspect-player-controls.lua",
+      "bytes": 862,
+      "sha256": "3104747d51db3481f0087089d7968aec22d1978ba87c03cf5a733c4114210667"
+    },
+    {
+      "path": "research/codex-resume-20261208/inspect-rename.lua",
+      "bytes": 503,
+      "sha256": "f97cc8027a824aa4fa43ca9b986c426db4fb0c35aa7d3e7c4f365ae688e75157"
+    },
+    {
+      "path": "research/codex-resume-20261208/inspect-seals.lua",
+      "bytes": 740,
+      "sha256": "b02ed1ca627706793bc7bd8a304e3d56d6854b12e4202381cebcffb1b43eb874"
+    },
+    {
+      "path": "research/codex-resume-20261208/loader.lua",
+      "bytes": 2089,
+      "sha256": "b46ccc0747bd06dd65a355b474b4a6d6b1f4feb21edb7d980dbafaf38ebb1e2b"
+    },
+    {
       "path": "research/codex-resume-20261208/local-dns-native-home-probe.lua",
       "bytes": 508,
       "sha256": "c61987e83ed4dfb103303f020a2404d873d9c63100087926d903d63fe8d0a352"
@@ -407,9 +862,24 @@
       "sha256": "cf50456541e3cc6d2b018b5c7dabfc5e82d926f1bbd59363387e8cef6b0d22d5"
     },
     {
+      "path": "research/codex-resume-20261208/market-finish-native.lua",
+      "bytes": 2491,
+      "sha256": "1aeb02bf2cc0b444f1e688ad5eafbc71fdbb9bab3c53dbd3018aa46e7d576ad1"
+    },
+    {
+      "path": "research/codex-resume-20261208/market-native-cold-verify.lua",
+      "bytes": 3540,
+      "sha256": "6a2d0f2a190dc9a6d8d192adbb627b69e1d2da065fd8baea65c2c1fccd239980"
+    },
+    {
       "path": "research/codex-resume-20261208/market-native-controls.lua",
       "bytes": 2185,
       "sha256": "54007dfd7f18687b0ac2e609d2d165f025575835bdc0409ce26561641604adad"
+    },
+    {
+      "path": "research/codex-resume-20261208/market-native-observer.lua",
+      "bytes": 3560,
+      "sha256": "4a3b6e13a9db22649e3825855c988d9e8df72fba43d01b983c01964b87d92c15"
     },
     {
       "path": "research/codex-resume-20261208/mini1-calibration-cleanup.lua",
@@ -417,14 +887,84 @@
       "sha256": "461e20420af3bae191ce162368e84c40d2f533b6a93c5a2fa8c30b26b612962c"
     },
     {
+      "path": "research/codex-resume-20261208/mini1-calibration-finish.lua",
+      "bytes": 756,
+      "sha256": "98ba3f7ffe4fbf605e7494e4db7bef41fba6fe8ae880d1f3b7f516edd8682e95"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-calibration-observer.lua",
+      "bytes": 1711,
+      "sha256": "f2b4654cf7d6d2e31844e3d4d070bffacc03d69e39096beaf58dc235ba4f947a"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-calibration-result-inspect.lua",
+      "bytes": 786,
+      "sha256": "1366fddba37af9bda1a7d20fecf734374b87935d36ec54ccc0fd88f075a56686"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-calibration-return-home.lua",
+      "bytes": 798,
+      "sha256": "b10e4b9286c80114370f72ad64ece2d39f182b347ab7c8cc784947903a6d2da0"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-calibration-state.lua",
+      "bytes": 1017,
+      "sha256": "8761e8d7fb79f9a2044b9c075656798d55b1857a107d47ef765384a563d6991d"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-cold-original-main.lua",
+      "bytes": 942,
+      "sha256": "75e98cad720eeb3e08388eca2154eaad393405c8e3c28386b248c97d3412175a"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-current-top.lua",
+      "bytes": 395,
+      "sha256": "40ce0a20e4e573735b5fd973d30e73a9a5cd2914d313d6700487434801cd8865"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-daily-claimed-state.lua",
+      "bytes": 507,
+      "sha256": "1e3761ec76da1669f421b6bc1ba63d0e5da7829979335f860840d223c14b17ea"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-exit-finish.lua",
+      "bytes": 833,
+      "sha256": "d4204b90cc5d46f66de3c7b0cfb4ce411aa633b18a901667361bcddf2a795b18"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-exit-readiness.lua",
+      "bytes": 884,
+      "sha256": "69cd41eaf048bdd4fcb60e89927cfe9dc8bc7205f6e9cb7c0d041748e909c5f3"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-exit-warning-arm.lua",
+      "bytes": 1284,
+      "sha256": "d6eedb3f88c4c2ae9f375806b1002b16143d4fd85c6626b0eb7fa724631592ab"
+    },
+    {
       "path": "research/codex-resume-20261208/mini1-finish-native-acceptance.lua",
       "bytes": 2501,
       "sha256": "88a1d4dbb3776a123cb9520fd0d641756e46d0f31bd115430fae3ce34db1c543"
     },
     {
+      "path": "research/codex-resume-20261208/mini1-first-natural-accepted.lua",
+      "bytes": 832,
+      "sha256": "246a635f7c9128c8f5ec07fa23cff5a15aa8a5def75097222f067206138ae1a1"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-main-after-claims.lua",
+      "bytes": 315,
+      "sha256": "940ffba72d376bd0bf614f7a66c602cd47bc8ab95540f07d6689d459343abb59"
+    },
+    {
       "path": "research/codex-resume-20261208/mini1-native-close-order-calibration.lua",
       "bytes": 1498,
       "sha256": "740de020d3541012b4b4e5ce8b6d7361a13e032483fee05d5768b859067d868f"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-native-cold-verify.lua",
+      "bytes": 3448,
+      "sha256": "3771e6a1a345852970f3b9c385356d97c7106468d5c08d9590aed49fe1e62104"
     },
     {
       "path": "research/codex-resume-20261208/mini1-native-countdown-order-watch.lua",
@@ -442,9 +982,29 @@
       "sha256": "835c47592cd2a0dd2fb212fe815e52c12c1a65eb91bc217f30bd9aa41194321b"
     },
     {
+      "path": "research/codex-resume-20261208/mini1-native-observer.lua",
+      "bytes": 3832,
+      "sha256": "192c0f2eea20f83db0938659a1b0622ac4f777be2bfa3818f7de6b9b58e11118"
+    },
+    {
       "path": "research/codex-resume-20261208/mini1-native-records-check.lua",
       "bytes": 826,
       "sha256": "11ff83507dcdb7ba7c370f03063434d2b878dc408065a241bfbed3358266cfbc"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-paused-check.lua",
+      "bytes": 493,
+      "sha256": "3521ece34e0a034249c8e70df0a0707cbb8a5af21da5f3267fe62b7f34208057"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-task-claimed-state.lua",
+      "bytes": 584,
+      "sha256": "0ae95ef73a4065abed4a40e59bae7154c26784f6154c94cd1e177c81dae67ab4"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-task-controls.lua",
+      "bytes": 1105,
+      "sha256": "79cd5826f283187bf093611ed93b8f8e383bd937740b33b71766a342a1a2031c"
     },
     {
       "path": "research/codex-resume-20261208/mini1-window-lifecycle-audit.lua",
@@ -452,9 +1012,59 @@
       "sha256": "fd6518b52a553fc3b88feeb47adb4887bd77429af7466ef3cdfc553409567691"
     },
     {
+      "path": "research/codex-resume-20261208/mini2-abandon-invalid-diagnostic.lua",
+      "bytes": 822,
+      "sha256": "d4e32dcea977849824ddbad244b38938f474f19f0ae9a72b0e58bea7e259b4a6"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-after-first-natural.lua",
+      "bytes": 1150,
+      "sha256": "f3e5d725d31fabcd9f69f7bee3fbd99c30c3e4cb9d7c2f2a7704a6a098168f82"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-after-two-natural.lua",
+      "bytes": 781,
+      "sha256": "46308a9449535aab3f6ceed157707b045d54ef18ccee57a724184b0258f3e9e3"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-background-arm.lua",
+      "bytes": 599,
+      "sha256": "d4d84fd6141c539e0b59697251c573c16a59553bc7c49965fe077cbfc74e14d9"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-background-check.lua",
+      "bytes": 673,
+      "sha256": "0aceeba55f387723690bff3c4c84ad00884a484e095cda36d165a8ebe52af716"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-c01-native-observer.lua",
+      "bytes": 3743,
+      "sha256": "af1da7710156d2a268be3f3c338e6c8c3b8370dff80eef97eaac5446dd5d710a"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-capture-geometry-metadata.lua",
+      "bytes": 585,
+      "sha256": "bae518a8d1e5f53b63349f1c77e76d16c81a62a28d70adbe154f235d6c02afc1"
+    },
+    {
       "path": "research/codex-resume-20261208/mini2-capture-wall-escape.lua",
       "bytes": 4505,
       "sha256": "6a952779f69906f92b2d87395bba53c94a506711d9fe84d391b36141e95db96a"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-cold-main-ui.lua",
+      "bytes": 825,
+      "sha256": "789c97e97c3d8a98e9b4db38db6d2709f631295bd3f9ef7d76042913f2483a46"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-current-window.lua",
+      "bytes": 480,
+      "sha256": "99cc2c96495ec2d29facbba4c2907c3f8c35f816624acb3c15a27caa7e1149ae"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-daily-claimed-state.lua",
+      "bytes": 1098,
+      "sha256": "125db976e4c8bd90f72ccfceac02b25ccf78c3b6edab79a0c188fb71fe6f1b62"
     },
     {
       "path": "research/codex-resume-20261208/mini2-finish-native-acceptance.lua",
@@ -462,9 +1072,29 @@
       "sha256": "e5072b906b7971fc7bdfba784ab0448f3bd9564ab17d9c262b5ecdc1e6f1cd8a"
     },
     {
+      "path": "research/codex-resume-20261208/mini2-finish-no-escape-capture.lua",
+      "bytes": 850,
+      "sha256": "3c03ea427a84f15bfe9e3a3cee07d356134a239ea91093d4025fae05ca2bb474"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-finish-physics-diagnostics.lua",
+      "bytes": 747,
+      "sha256": "2488de16bed5ae098e68a6871eeaf73c09616f015fe96900f68091bfbf61af96"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-first-task-claimed.lua",
+      "bytes": 531,
+      "sha256": "32eecb22a7a684adb8f26a753904a7e0ac3aa8322247769d99b8149ce37605ec"
+    },
+    {
       "path": "research/codex-resume-20261208/mini2-guard-audit-status.lua",
       "bytes": 1427,
       "sha256": "385267e07a28865314ba79982d2b5e29b1b5985a1bf8847691f29c209131ca2e"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-guard-inspect-bodies.lua",
+      "bytes": 751,
+      "sha256": "a8d31307661f232143a48efcba695908a56203e02829fbe933e7be2241a4f994"
     },
     {
       "path": "research/codex-resume-20261208/mini2-guard-native-audit.lua",
@@ -472,9 +1102,89 @@
       "sha256": "7ad96d7bf1b56e94bf6b326634d000f558afefea94c8753f603a5a1c5d271c91"
     },
     {
+      "path": "research/codex-resume-20261208/mini2-guard-pause-check.lua",
+      "bytes": 829,
+      "sha256": "161e1e55d63d9f20b892878d285cff64829ed31988617b0d15a9455006d80c5e"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-inspect-live-guard.lua",
+      "bytes": 692,
+      "sha256": "3b4c833d03ef8779f78efb2f8b949ae5c2d62a0d2c6ecbe8cde1ce570dff9815"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-native-cold-verify.lua",
+      "bytes": 3391,
+      "sha256": "5063bc62dd49563001fdafc022d9f29f5350e71f4a5fe51b46abad977a45e455"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-native-first-failure.lua",
+      "bytes": 3000,
+      "sha256": "a98361dc13ceb7c86f824188d98635eae8d5a8cf19589524b4553a152d95b43b"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-native-physical-state.lua",
+      "bytes": 662,
+      "sha256": "b40d49fb749884e1f1ce6baa0c93c3c536785351c428649184b6d622d1af1135"
+    },
+    {
       "path": "research/codex-resume-20261208/mini2-native-physics-diagnostics.lua",
       "bytes": 1754,
       "sha256": "3efc827a9367ec79f743231a438b5a9c7579e2a19084fcd7784bd4f07e67d893"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-native-records-check.lua",
+      "bytes": 888,
+      "sha256": "d622689d7a2bb948d93a5ef3ff656a4b606978edb6f8f7ee812840d27e3880d8"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-physics-host/prepare-wall-event.py",
+      "bytes": 4617,
+      "sha256": "e98add864c388c817813e214628c92687d891e486bbc4fffe472ed9a1756c162"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-physics-host/regular-corner-control.lua",
+      "bytes": 2703,
+      "sha256": "0dce32f5a7c4c602409ee23485814a92a759932a573fea13bc88c895d5942829"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-physics-host/replay-failure.lua",
+      "bytes": 7844,
+      "sha256": "a1a2aafb3f61151f5f6638426b225c1d0015b479731e66329d14920f9498cc63"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-physics-host/replay-wall-event.lua",
+      "bytes": 6161,
+      "sha256": "5667b58b283d732b7a80849ef3cfe40956c3caf2aa883370ceca21068db0d630"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-physics-host/run.lua",
+      "bytes": 7027,
+      "sha256": "1fde3adb0314fddb7a1cfc859ddc9daf89c073ada95aaa1dcd8287e561fdb024"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-relay-first-failure.lua",
+      "bytes": 371,
+      "sha256": "1c9990ee6339fd95670a9ad3ed8fc889c636f6d7214b5705aaca7c96871a7de3"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-second-task-claimed.lua",
+      "bytes": 657,
+      "sha256": "fc22ac4fdce48ecbd117105387a9c7da886d9f03ca3bc7c94f42c1b47beb5466"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-task-controls.lua",
+      "bytes": 1104,
+      "sha256": "7c91ebb597b939873b66e245b66cc8057705c292f2b856b556c7d24e0d5a6368"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-third-start-arm.lua",
+      "bytes": 489,
+      "sha256": "8e58e375af723677c878282a547d38c592f4248b805b76a5cba3e7061adcc79e"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-third-start-check.lua",
+      "bytes": 1438,
+      "sha256": "991b184db4d13e624f5901eb3853d90952d07dfa84f579a04055bf8abf93bd62"
     },
     {
       "path": "research/codex-resume-20261208/mini2-third-start-observer.lua",
@@ -482,14 +1192,54 @@
       "sha256": "326d249abf8006d4f1cd10ad5014075a76602271f35aa0ffb513860bb9cde1d9"
     },
     {
+      "path": "research/codex-resume-20261208/music-arm-deferred.lua",
+      "bytes": 1225,
+      "sha256": "64024cba1990c466502406c8cf7d8b32dbcabe8491555270983e28f84f027274"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-arm-zero-write.lua",
+      "bytes": 407,
+      "sha256": "310ec9dc2ff4d1bc63e79b7d0967dccca2b2b9fa54ea21f7e89ed83b9f1e04e7"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-check-last-playlist.lua",
+      "bytes": 529,
+      "sha256": "89d4a324ac6e802ffec12c7ba6542522bdfada669d03750f17afdb31b05e331e"
+    },
+    {
       "path": "research/codex-resume-20261208/music-cold-diff.lua",
       "bytes": 1244,
       "sha256": "495a7969cb6989d0567ffb6b0a779b78206b76422f32cf12c8874ad1ae7b6bfd"
     },
     {
+      "path": "research/codex-resume-20261208/music-cold-open-original.lua",
+      "bytes": 275,
+      "sha256": "882d80ae2b1824ea00c91f1b587079e1667dff7f1884d8fb0143da48ff9e6030"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-cold-verify.lua",
+      "bytes": 2860,
+      "sha256": "d9d11bf3e32b626278030b1f923546ec88ffed5b543c3478449c77d175bcce69"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-empty-favorites.lua",
+      "bytes": 962,
+      "sha256": "f8d8710792b8ebd5510f34841722e62f48a3d1694204056921f62779465abf88"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-finish-native.lua",
+      "bytes": 1421,
+      "sha256": "a19ca87206894c2f5d7cedca956e11022bb9213c62ce1eab3e917ba8e3ec8a6b"
+    },
+    {
       "path": "research/codex-resume-20261208/music-native-controls.lua",
       "bytes": 813,
       "sha256": "f3b703e5276f02216cb61b881368248640b752bf9a6efcef8f523e52dfeb61a9"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-native-observer.lua",
+      "bytes": 3037,
+      "sha256": "862f76175d466869e5731a2c006bd39ed6d9108b3a32eb90b84c963234f1e0fe"
     },
     {
       "path": "research/codex-resume-20261208/music-native-playback-state.lua",
@@ -507,9 +1257,39 @@
       "sha256": "388e0f83604e8bc2d7df55c3242aa288410cf4a46bf8f879e507fdd5568bc6d5"
     },
     {
+      "path": "research/codex-resume-20261208/open-badge-ui.lua",
+      "bytes": 460,
+      "sha256": "013e142036f19761963da8e550feea72aff66ce672c970558ad0817d3d6aac48"
+    },
+    {
+      "path": "research/codex-resume-20261208/open-mainline-chapter-reward.lua",
+      "bytes": 817,
+      "sha256": "78dd718291f4fd1bdfccb9e724178acb08f1668bf611de46244685fa3313c6be"
+    },
+    {
+      "path": "research/codex-resume-20261208/open-random-box-original-ui.lua",
+      "bytes": 287,
+      "sha256": "5617ce881cef6f7aac27420c6876aa4a8b3f9c0258aca99d038a334eae635039"
+    },
+    {
       "path": "research/codex-resume-20261208/play-mini1-native-ui.py",
       "bytes": 758,
       "sha256": "3c144865d7fbfdbeb51549316aee7679ddce6cd331a51c0c0f0b63621840de81"
+    },
+    {
+      "path": "research/codex-resume-20261208/read-badge-final-state.lua",
+      "bytes": 718,
+      "sha256": "b6fb56f452ade60b7665206cedbc76a793f7aa3345f47c0d0784a460138e895b"
+    },
+    {
+      "path": "research/codex-resume-20261208/read-mainline-reward-after.lua",
+      "bytes": 1008,
+      "sha256": "d335626ccc95a5892faafe762b5b5d817c15c4de9e0be65518a02dacf1b02722"
+    },
+    {
+      "path": "research/codex-resume-20261208/read-owned-card-conversion.lua",
+      "bytes": 1041,
+      "sha256": "65f9538409e85f3aaa5c1da46a5868f1d5cdf8233d3365890b4208360f7d8228"
     },
     {
       "path": "research/codex-resume-20261208/read-warning-geometry.lua",
@@ -517,9 +1297,84 @@
       "sha256": "818a36cbf132bf177c5d10d504a39e8e5e51fa6ebc370c1ca916d9f6ccc365c3"
     },
     {
+      "path": "research/codex-resume-20261208/resource-study-close-month.lua",
+      "bytes": 726,
+      "sha256": "e198d6b5d8a6443cf02ae9be4c1747320b246a47d5999d9d6dec1e718ba15bb4"
+    },
+    {
+      "path": "research/codex-resume-20261208/resource-study-month-state.lua",
+      "bytes": 641,
+      "sha256": "776b3217e7c1f44c4258950730e640eaa58097af697d8b8f1c60304e38522986"
+    },
+    {
       "path": "research/codex-resume-20261208/seal-ui-timing-sim.lua",
       "bytes": 8839,
       "sha256": "e8b44f801506b55f47678904b27ace6b3145cbcbfe0f542db7a9c1845a7ad017"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-acceptance.lua",
+      "bytes": 3116,
+      "sha256": "79e1d91c919e4cb80782a9bc0ee8c4189f8959807a3dace4f235d2c6f7037114"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-bar-probe.lua",
+      "bytes": 638,
+      "sha256": "79de78cdd658c93891db93345c1d5946538ec2832727cfe150b40393efc6da94"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-cold-acceptance.lua",
+      "bytes": 3053,
+      "sha256": "5007439386686de12c21a1f6c131505dd25903d26dcf7e9bddf45c45f9912375"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-controls.lua",
+      "bytes": 614,
+      "sha256": "2c77f735e327936ddb8707556e55fba578f9ed7a2a3d8d67f0b623853dbfe1e0"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-enable-old-unlocks.lua",
+      "bytes": 317,
+      "sha256": "c69f81bf300f78a8baa0dcfd8df0a3cc437ca4b185b478fd347d6afe12327cba"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-frame-probe.lua",
+      "bytes": 477,
+      "sha256": "1c0dfd04344a4b16ceaea92722b865da0aca77caddd5e65cfb892dc40103767a"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-hit-details.lua",
+      "bytes": 683,
+      "sha256": "f10e61c8f25c4f3ae396dd96843b09e56a9c7c340a4212a509417b276f25efa4"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-hit-probe.lua",
+      "bytes": 547,
+      "sha256": "c5fd42bb440953fc26da114741e9b2d0bc29bb5c166539a978431ec2b099afc1"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-level-ui-probe.lua",
+      "bytes": 576,
+      "sha256": "a821f88ce64f61bb550c1135b324ff5a05e17c2227afd1790b3cb7aa15fed3d3"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-perf-acceptance.lua",
+      "bytes": 2061,
+      "sha256": "c6c27b505d9672c2b8ef3767da40bf1567f1ca9f84562ae38ad6ea27baa6fcf4"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-record-future.lua",
+      "bytes": 1659,
+      "sha256": "b2e54bf515d6c0a7aaafc2f3117125bb186a3550158954a3352f72e65f96ee80"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-restore-production-send.lua",
+      "bytes": 663,
+      "sha256": "e8e310f6943ed91b1b737e7b8976b77d55c14cae07ab5cdc7477965e57da4ea5"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-tween-state-probe.lua",
+      "bytes": 1849,
+      "sha256": "7351356fdee35b0fc7b78172d904fa885afacec423066d69f8643fabca6ea90d"
     },
     {
       "path": "research/codex-resume-20261208/seals-ui-acceptance.lua",
@@ -527,9 +1382,44 @@
       "sha256": "f759892e89c3378266924b1acb9e9ebbe9d6264ee9ca509b0c325b5c19c20971"
     },
     {
+      "path": "research/codex-resume-20261208/seals-ui-arm-rejection-guard.lua",
+      "bytes": 408,
+      "sha256": "8afd0fa25ea2577c800932a8f0b5b32677c125d6e8912d1e29c0fc98b49e08f9"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-check-rejection-guard.lua",
+      "bytes": 464,
+      "sha256": "32471fb22a45dafe4172b9bbac1e12f190e2bf322d39aeb8867877983dc77e7b"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-cold-acceptance.lua",
+      "bytes": 2450,
+      "sha256": "c5eefee97480f163a3b41b21cdf56130b96189a0fde1ba0b7234753313751452"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-month-geometry.lua",
+      "bytes": 555,
+      "sha256": "ce2907f72930f285244e4a9dc268cd26f8e919984608c561121e991d686058ad"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-relay-cold-report.lua",
+      "bytes": 407,
+      "sha256": "c6d97ba35c35f9193d50353de83697a69a469f630d56f3972068e82477a98564"
+    },
+    {
       "path": "research/codex-resume-20261208/seals-ui-remove-timing.lua",
       "bytes": 448,
       "sha256": "e004cb52f05de66e6996b3878a7017a230af30cb7c8b1fa13064cfd2a8bc5c84"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-reopen.lua",
+      "bytes": 589,
+      "sha256": "c79827071321ea1864e5e5db46e4c7909ad77b3e8c4bda6152f268f3566e1a7c"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-setup-job2-material.lua",
+      "bytes": 950,
+      "sha256": "e57f03b4d982ff26ea9e30a6df1643388364a028c1550fd615da52fff787d2a1"
     },
     {
       "path": "research/codex-resume-20261208/seals-ui-state-probe.lua",
@@ -540,6 +1430,11 @@
       "path": "research/codex-resume-20261208/seals-ui-time-one-growth-unity.lua",
       "bytes": 825,
       "sha256": "1abc1a2eee25f75caf324fef48831e344424c38aed092471d123fd20afbbbdde"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-time-one-growth.lua",
+      "bytes": 909,
+      "sha256": "0f5894c1062c2ca494e820b8c45e46202e9a6fdc3632f23eb54431e7921e3349"
     },
     {
       "path": "research/codex-resume-20261208/send-device-probe.py",
@@ -600,6 +1495,66 @@
       "path": "research/codex-world-boss-runtime-research/wire.py",
       "bytes": 8723,
       "sha256": "9c687a3672b7ef8fd2ec343996cb618d8ed873691f84cead85a2c4c8b260b44d"
+    },
+    {
+      "path": "research/historical-snapshots/codex-profile-save-cost-benchmark/OfflineProfile-unsafe-write-trust.lua",
+      "bytes": 9428,
+      "sha256": "2da040b1f2245ef7cbb14224adebaf1bea0308bd3decfb1ac2e5a0a1695f8a7e"
+    },
+    {
+      "path": "research/historical-snapshots/codex-profile-save-cost-benchmark/before/OfflineProfile.lua",
+      "bytes": 8137,
+      "sha256": "b91e4c69153e6128053c4dfd2ff229002f769bbc10881f239c160884b4e8a27d"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineArchive.lua",
+      "bytes": 8292,
+      "sha256": "a59e0ecd535bcf27aefbd16e4134d7e5569dca859794c9394ba8dacee4bba83e"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineBadges.lua",
+      "bytes": 23360,
+      "sha256": "6914da35893dfdf3c3b7258e003d38d25af583f7f63e5e10b02008a2c97b0841"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineBattle.lua",
+      "bytes": 30793,
+      "sha256": "ca254e79f61f214fcc287cc09ef30d4c55cbc5cd2d173a3be18ecf748d258a17"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineBootstrap.lua",
+      "bytes": 24944,
+      "sha256": "d9e9b9c5136c4e6ce4a5a5dc1a2a25372b885012e07cb0ad7f7129b8116824e2"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineEnergy.lua",
+      "bytes": 16067,
+      "sha256": "5c0ab4d70e9c20b38005924bba3c24c853b0d603347f8dab8dae4d31f96f7018"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineExpedition.lua",
+      "bytes": 20775,
+      "sha256": "72808955b693e55b27a2f51fe1cd26d706c67a1ae804dc574b5fa5ee668f7b4b"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineExploration.lua",
+      "bytes": 11914,
+      "sha256": "ad07a8b55311f4dbd1679556f0cbc15c8dc81cdef5581477a0d515fc9bf3f58d"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineGacha.lua",
+      "bytes": 37622,
+      "sha256": "c6280e6b7e46eeaf2d573fd22b2f2d2b94adf3d718173f28888c8f6454e912d6"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/device-lua/OfflineProfile.lua",
+      "bytes": 8036,
+      "sha256": "477239023ba9333ddae5cb659e8018b1a39af0f3ef6188b95bac4805af14c44d"
+    },
+    {
+      "path": "research/historical-snapshots/codex-resume-20261208/formal-before.lua",
+      "bytes": 1969,
+      "sha256": "6fa1bc8668c5013c924839c8e3e9ce0050d47c507333b0a019effd4af14580b1"
     },
     {
       "path": "source/.gitignore",

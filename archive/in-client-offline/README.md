@@ -30,7 +30,7 @@
 - `source/tests`、`source/companion`、`source/tools`、`source/native`：现有测试、伴侣 Java、资源/发布/归档工具和早期原生实验源码。
 - `reproduction`：固定资源索引、完整接口 schema/descriptor、opcode 表、可移植入口、自有宿主辅助代码、带许可的固定 unluac。
 - `source/docs`、`source/outputs`：实施计划、原规则缺口、各系统研究、独立复审、原 UI/事务/重启范围。
-- [research](research/)：84 份自有研究与验收源码，含具体旧现场前提说明；不替代新的标准复现入口。
+- [research](research/)：完整分类后的自有研究、验收探针和历史变体，逐项记录来源、别名、生成物排除和旧现场前提；不替代新的标准复现入口。
 - [HISTORY.md](HISTORY.md)、[SNAPSHOT.json](SNAPSHOT.json)：旧提交索引和逐文件来源、原始与公开版本散列。旧 Git 对象未直接上传，避免历史私钥进入公开历史。
 
 ## 资源与示例数据

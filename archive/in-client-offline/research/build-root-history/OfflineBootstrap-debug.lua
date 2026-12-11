@@ -1,0 +1,749 @@
+local net = require("Net")
+local loginWindow = require("LoginWindow")
+local pb = require("pb")
+local Proto = require("Proto")
+local offlineTime = require("OfflineTime")
+
+local function bootTrace(stage)
+  local file = io.open(CS.UnityEngine.Application.persistentDataPath .. "/offline_boot_trace.txt", "a")
+  if file then
+    file:write(stage .. "\n")
+    file:close()
+  end
+end
+
+bootTrace("bootstrap")
+
+local offline = {
+  installed = false,
+  unimplemented = {},
+  profile = {
+    actor = {
+      openId = "offline-local",
+      uin = 10001,
+      exp = 0,
+      level = 1,
+      power = 0,
+      name = "单机玩家",
+      faceId = 0,
+      createStamp = os.time(),
+      loginDays = 1,
+      platform = 1,
+      channel = "offline",
+      deviceId = "offline-device",
+      curPlatform = 1,
+      changeNameCount = 0,
+      actorHead = {},
+      showFashionIds = {},
+      showFashionIndex = 0,
+      birthday = 0,
+      activeHandBookGrowId = 0,
+      attrItemIds = {}
+    },
+    items = {
+      {itemUid = 1, uin = 10001, itemId = 21000004, count = 100, expireStamp = 0}
+    },
+    nextItemUid = 100000,
+    cardList = {},
+    badges = {},
+    teams = {},
+    sceneInfos = {
+      {
+        sceneType = 1,
+        currentChapter = 50000101,
+        unlocked = true,
+        inOpenTime = true,
+        totalPassed = 1,
+        currentStage = 50110102,
+        currentStageOpen = true,
+        rewardedChapter = 0
+      }
+    },
+    nextBattleSeqId = 1,
+    processed_battles = {},
+    battleResults = {}
+  }
+}
+
+local function now()
+  return os.time()
+end
+
+local handlers = {}
+bootTrace("archive:begin")
+local archive = require("OfflineArchive").new(CS.UnityEngine.Application.persistentDataPath .. "/StarfallOffline/archive")
+bootTrace("archive:" .. tostring(archive.available))
+offline.archive = archive
+local selectedSlot = archive.available and "archive" or "default"
+local slotFile = io.open(CS.UnityEngine.Application.persistentDataPath .. "/StarfallOffline/profile-slot.txt", "rb")
+if slotFile then
+  local slot = slotFile:read("a"):match("^([%w_%-]+)%s*$")
+  slotFile:close()
+  if not slot then
+    error("存档槽位名称无效")
+  end
+  selectedSlot = slot
+end
+archive.active = archive.available and selectedSlot == "archive"
+bootTrace("slot:" .. selectedSlot)
+local profileStore = require("OfflineProfile").new_store(selectedSlot)
+offline.store = profileStore
+local existingProfile = profileStore.load()
+bootTrace("profile:" .. tostring(existingProfile ~= nil))
+local profile = existingProfile or offline.profile
+local changed = false
+if archive.available then
+  if selectedSlot == "archive" then
+    _, changed = archive:seed_profile(profile)
+  else
+    changed = archive:seed_research_profile(profile)
+  end
+end
+if not existingProfile or changed then
+  bootTrace("save:begin")
+  profileStore.save(profile)
+  bootTrace("save:end")
+end
+bootTrace("battle:begin")
+local battle = require("OfflineBattle").new(profileStore)
+offline.battle = battle
+offline.profile = battle.initialize_profile()
+bootTrace("battle:end")
+local expedition = require("OfflineExpedition").new(profileStore, battle)
+battle.expedition = expedition
+offline.expedition = expedition
+expedition.initialize_profile()
+local transactionProfile = profileStore.load()
+if type(transactionProfile.transactionSession) ~= "number"
+    or transactionProfile.transactionSession < 0
+    or transactionProfile.transactionSession % 1 ~= 0 then
+  transactionProfile.transactionSession = 0
+end
+transactionProfile.transactionSession = transactionProfile.transactionSession + 1
+profileStore.save(transactionProfile)
+local transactionSession = transactionProfile.transactionSession
+offline.transactionSession = transactionSession
+local team = require("OfflineTeam").new(profileStore, transactionSession)
+offline.team = team
+local growth = require("OfflineGrowth").new(profileStore, transactionSession)
+offline.growth = growth
+local badges = require("OfflineBadges").new(profileStore, transactionSession)
+offline.badges = badges
+local gacha = require("OfflineGacha").new(profileStore, transactionSession)
+offline.gacha = gacha
+local energy = require("OfflineEnergy").new(profileStore, transactionSession)
+offline.energy = energy
+energy.sync_time()
+local shop = require("OfflineShop").new(profileStore, transactionSession)
+offline.shop = shop
+offline.time = offlineTime
+local tasks = require("OfflineTasks").new(profileStore, transactionSession)
+offline.tasks = tasks
+local supplies = require("OfflineSupplies").new(profileStore, transactionSession)
+offline.supplies = supplies
+local guild = require("OfflineGuild").new(profileStore)
+offline.guild = guild
+local exploration = require("OfflineExploration").new(profileStore, archive.active)
+offline.exploration = exploration
+exploration.initialize_profile()
+local mail = require("OfflineMail").new(profileStore)
+offline.mail = mail
+bootTrace("mail:begin")
+mail.initialize_profile()
+bootTrace("mail:end")
+supplies.sync_time()
+tasks.sync_time()
+tasks.record_event(500, nil, 1)
+local progress = require("OfflineProgress").new(profileStore, tasks)
+offline.progress = progress
+offline.itemsCacheRevision = profileStore.revision()
+
+local function syncItemsCache()
+  local revision = profileStore.revision()
+  if revision == offline.itemsCacheRevision then
+    return
+  end
+  local profile = profileStore.load()
+  ActorData.SaveItemData({items = profile.items or {}, syncKey = 0})
+  UIMgr:SendBroadcastMessage(WindowMsgEnum.Common.E_MSG_ITEM_CHANGE)
+  offline.itemsCacheRevision = revision
+end
+
+handlers.EnterGameReq = function(_msg)
+  local actor = profileStore.load().actor
+  return {
+    actorExist = true,
+    actor = actor,
+    sysStamp = now(),
+    svrVersion = "2.0.0",
+    settings = "",
+    openSvrTime = actor.createStamp
+  }
+end
+
+handlers.GetActorInfoReq = function(_msg)
+  return {actor = profileStore.load().actor}
+end
+
+local function clone(value, seen)
+  if type(value) ~= "table" then
+    return value
+  end
+  seen = seen or {}
+  if seen[value] then
+    return seen[value]
+  end
+  local result = {}
+  seen[value] = result
+  for key, item in pairs(value) do
+    result[clone(key, seen)] = clone(item, seen)
+  end
+  return result
+end
+
+local function archivedOrLocal(profile, responseName, field, dirty, fallback)
+  if not profile[dirty] then
+    local response = archive:response(responseName)
+    if response then
+      return response
+    end
+  end
+  if profile[field] ~= nil then
+    return clone(profile[field])
+  end
+  return clone(fallback)
+end
+
+handlers.GetItemsReq = function(_msg)
+  local profile = profileStore.load()
+  local response = archivedOrLocal(profile, "GetItemsRsp", "items", "itemsDirty", {})
+  if response._offlineRawBody then
+    return response
+  end
+  return {items = response, syncKey = 0}
+end
+
+handlers.GetAllCardsReq = function(_msg)
+  local profile = profileStore.load()
+  local response = archivedOrLocal(profile, "GetAllCardsRsp", "cards", "cardsDirty")
+  if response then
+    return response
+  end
+  return {cardList = profile.cardList or {}, syncKey = profile.cardSyncKey or 0}
+end
+
+handlers.GetAllBadgesReq = function(_msg)
+  local profile = profileStore.load()
+  local response = archivedOrLocal(profile, "GetAllBadgesRsp", "badges", "badgesDirty", {})
+  if response._offlineRawBody then
+    return response
+  end
+  return {badges = response, syncKey = profile.badgeSyncKey or 0}
+end
+
+handlers.GetCardAllTeamReq = function(_msg)
+  local profile = profileStore.load()
+  local response = archivedOrLocal(profile, "GetCardAllTeamRsp", "teams", "teamsDirty", {})
+  if response._offlineRawBody then
+    return response
+  end
+  return {teams = response}
+end
+
+handlers.GetStoryListReq = function(_msg)
+  local profile = profileStore.load()
+  return archivedOrLocal(profile, "GetStoryListRsp", "storyData", "storyDirty", {
+    storyList = {}, staredSoundLst = {}, soundPlaylist = {}
+  })
+end
+
+local function hasSceneType(types, wanted)
+  for _, sceneType in ipairs(types or {}) do
+    if sceneType == wanted then
+      return true
+    end
+  end
+  return false
+end
+
+handlers.GetSceneInfoReq = function(msg)
+  if type(msg.sceneTypes) ~= "table" or #msg.sceneTypes == 0 then
+    error("场景请求缺少类型")
+  end
+  local profile = profileStore.load()
+  if not profile.sceneDirty then
+    local response
+    if #msg.sceneTypes == 1 and msg.sceneTypes[1] == 1 then
+      response = archive:response("GetSceneInfoRsp")
+    elseif #msg.sceneTypes == 2 and hasSceneType(msg.sceneTypes, 1) and hasSceneType(msg.sceneTypes, 2) then
+      response = archive:response("GetSceneInfoHomeRsp")
+    end
+    if response then
+      return response
+    end
+  end
+  local sceneInfos = {}
+  for _, sceneType in ipairs(msg.sceneTypes) do
+    local found = false
+    for _, info in ipairs(profile.sceneInfos or {}) do
+      if info.sceneType == sceneType then
+        table.insert(sceneInfos, info)
+        found = true
+        break
+      end
+    end
+    if not found then
+      error("本地存档缺少场景类型：" .. tostring(sceneType))
+    end
+  end
+  return {sceneInfos = sceneInfos}
+end
+
+local chapterResponses = {
+  [50000101] = "GetChapterStageRsp",
+  [50000102] = "GetChapterStage50000102Rsp",
+  [50000103] = "GetChapterStage50000103Rsp",
+  [50000202] = "GetChapterStage50000202Rsp",
+}
+
+handlers.GetChapterStageReq = function(msg)
+  if type(msg.chapterIds) ~= "table" or #msg.chapterIds == 0 then
+    error("章节请求缺少 ID")
+  end
+  local profile = profileStore.load()
+  if #msg.chapterIds == 1 and not profile.chapterDirty then
+    local responseName = chapterResponses[msg.chapterIds[1]]
+    local response = responseName and archive:response(responseName)
+    if response then
+      return response
+    end
+  end
+  local sceneChapters = {}
+  for _, chapterId in ipairs(msg.chapterIds) do
+    local chapter = (profile.chapters or {})[chapterId] or (profile.chapters or {})[tostring(chapterId)]
+    if chapter then
+      table.insert(sceneChapters, clone(chapter))
+    else
+      local found = false
+      for _, info in ipairs(profile.sceneInfos or {}) do
+        if info.curChapterInfo and info.curChapterInfo.chapterId == chapterId then
+          table.insert(sceneChapters, clone(info.curChapterInfo))
+          found = true
+          break
+        end
+      end
+      if not found then
+        error("本地存档缺少章节：" .. tostring(chapterId))
+      end
+    end
+  end
+  return {sceneChapters = sceneChapters}
+end
+
+handlers.GetLimitChallengeInfoReq = function(_msg)
+  return {activityId = 0, passStages = {}, tasks = {}, startStamp = 0, endStamp = 0}
+end
+
+local function snapshotHandler(responseName, field, dirty, fallback)
+  return function(_msg)
+    return archivedOrLocal(profileStore.load(), responseName, field, dirty, fallback)
+  end
+end
+
+local function listSnapshotHandler(responseName, field, dirty, wireField)
+  return function(_msg)
+    local response = archivedOrLocal(profileStore.load(), responseName, field, dirty, {})
+    if response._offlineRawBody then
+      return response
+    end
+    return {[wireField or field] = response}
+  end
+end
+
+handlers.GetGuideProgressReq = listSnapshotHandler(
+  "GetGuideProgressRsp", "finishedGuides", "guideDirty"
+)
+
+handlers.HeartBeatReq = function(_msg)
+  local timestamp = now()
+  return {
+    maxResId = 0,
+    sysStamp = timestamp,
+    resVersion = 415,
+    debug = false,
+    loginDays = profileStore.load().actor.loginDays or 1,
+    nextRreshDaySec = offlineTime.next_daily_reset(timestamp)
+  }
+end
+
+handlers.GetCardClickedStoryEventsReq = listSnapshotHandler(
+  "GetCardClickedStoryEventsRsp", "infos", "storyEventsDirty"
+)
+
+handlers.GetAllFinishedPlotsReq = listSnapshotHandler(
+  "GetAllFinishedPlotsRsp", "plotIdLst", "plotsDirty"
+)
+
+handlers.GetCommonTaskInfoReq = snapshotHandler("GetCommonTaskInfoRsp", "commonTask", "commonTaskDirty", {
+  taskList = {}, dailyRewards = {}, totalRewards = {}, refreshStamp = 0
+})
+
+handlers.GetSupplyInfoReq = snapshotHandler("GetSupplyInfoRsp", "supply", "supplyDirty", {rewarded = {}})
+
+handlers.GetActivityAllReq = snapshotHandler("GetActivityAllRsp", "activityAll", "activityDirty", {
+  signInAct = {}, stageAct = {}, searchAct = {}, turnAct = {}, roundAct = {}, dropAct = {}
+})
+
+handlers.GetStoryMonsterListReq = snapshotHandler("GetStoryMonsterListRsp", "storyMonster", "storyMonsterDirty", {
+  storyMonsterIds = {}, clickedStoryEventId = {}
+})
+
+handlers.GetSealWearInfoReq = listSnapshotHandler("GetSealWearInfoRsp", "wearInfos", "sealWearDirty")
+
+handlers.CheckFeatureOpenReq = function(msg)
+  local featureIds = msg.featureIds or {}
+  return {
+    featureIds = featureIds,
+    openFeatureIds = archive.active and clone(featureIds) or {}
+  }
+end
+
+handlers.BatchSyncResReq = function(_msg)
+  return {}
+end
+
+handlers.OfflineReq = function(_msg)
+  return {}
+end
+
+handlers.ReportOperateRecordReq = function(_msg)
+  return {}
+end
+
+handlers.GetOperateRecordReq = function(_msg)
+  return {records = {}}
+end
+
+handlers.GetCarnivalInfoReq = function(_msg)
+  return {stageList = {}, rewardTragets = {}, closedStamp = 0, refreshStamp = 0}
+end
+
+handlers.GetPlantInfoReq = function(_msg)
+  return {}
+end
+
+handlers.GetGachaInfoReq = snapshotHandler("GetGachaInfoRsp", "gachaInfo", "gachaDirty", {
+  openList = {}, poolList = {}, dailyGachaCount = {}, totalGachaCount = {}, dailyFreeCount = {}
+})
+
+handlers.GetGachaRecordsReq = function(_msg)
+  return {records = {}}
+end
+
+handlers.GetBattlePassInfoReq = function(_msg)
+  return {info = {}}
+end
+
+handlers.GetAllCardFashionReq = listSnapshotHandler(
+  "GetAllCardFashionRsp", "ownFashions", "fashionDirty"
+)
+
+handlers.GetAllShowFashionReq = listSnapshotHandler(
+  "GetAllShowFashionRsp", "fashionIds", "showFashionDirty"
+)
+
+handlers.GetGiftInfoReq = function(_msg)
+  return {gifts = {}, canRewards = {}}
+end
+
+handlers.GetAgreementInfoReq = function(_msg)
+  return {curDay = 0, datas = {}}
+end
+
+handlers.PurchaseGetReq = function(_msg)
+  return {limitRecord = {}, monthCardDay = {}, monthCardReward = {}, isBought = false}
+end
+
+handlers.GetPurchaseProductsReq = function(_msg)
+  return {list = {}, shopLabels = {}}
+end
+
+handlers.GetAllRecommendImgReq = function(_msg)
+  return {infos = {}}
+end
+
+handlers.GetTaskRefreshStampReq = function(_msg)
+  return {refreshStamp = {}}
+end
+
+handlers.GetFriendsReq = function(_msg)
+  return {}
+end
+
+handlers.GetEnergyRecoverInfoReq = function(_msg)
+  return {info = {}}
+end
+
+handlers.GetSelfDetailInfoReq = function(_msg)
+  local profile = profileStore.load()
+  local detail
+  if not profile.sceneDirty and not profile.selfDetailDirty then
+    detail = archive:response("GetSelfDetailInfoRsp")
+  end
+  detail = detail or clone(profile.selfDetail or {
+    currentStage = 50110102,
+    winCount = 0,
+    killMobCount = 0,
+    hideResource = false,
+    totalCardCount = #(profile.cardList or {}),
+    displayCards = {},
+    inGuild = false,
+    guildName = "",
+    city = ""
+  })
+  if detail._offlineRawBody then
+    return detail
+  end
+  for _, scene in ipairs(profile.sceneInfos or {}) do
+    if scene.sceneType == 1 and scene.currentStage then
+      detail.currentStage = scene.currentStage
+      break
+    end
+  end
+  detail.totalCardCount = #(profile.cardList or {})
+  return detail
+end
+
+handlers.ArenaGetAllReq = snapshotHandler("ArenaGetAllRsp", "arenaInfo", "arenaDirty", {
+  rewardList = {}, seasonStat = 0, historyHighRank = 0
+})
+
+handlers.GetActorSignInReq = snapshotHandler("GetActorSignInRsp", "actorSignIn", "actorSignInDirty", {
+  signStat = 0, isTodaySignIn = false, allDay = 0
+})
+handlers.GetFeatureScheduleReq = snapshotHandler("GetFeatureScheduleRsp", "featureSchedule", "featureScheduleDirty", {})
+handlers.GetManorInfoSimpleReq = snapshotHandler("GetManorInfoSimpleRsp", "manorSimple", "manorSimpleDirty", {})
+handlers.GetWorldBossAllInfoReq = snapshotHandler("GetWorldBossAllInfoRsp", "worldBoss", "worldBossDirty", {})
+handlers.GetShopInfoReq = listSnapshotHandler("GetShopInfoRsp", "shopList", "shopDirty")
+
+for name, handler in pairs(battle.handlers) do
+  if name ~= "GetSceneInfoReq" then
+    handlers[name] = handler
+  end
+end
+for name, handler in pairs(team.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(growth.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(energy.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(shop.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(tasks.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(badges.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(gacha.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(supplies.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(guild.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(expedition.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(exploration.handlers) do
+  handlers[name] = handler
+end
+for name, handler in pairs(mail.handlers) do
+  handlers[name] = handler
+end
+local getGachaInfo = handlers.GetGachaInfoReq
+handlers.GetGachaInfoReq = function(msg)
+  local response = getGachaInfo(msg)
+  if not offline.gachaNoticeShown and FloatTipsUtil and FloatTipsUtil.ShowWarnTips then
+    FloatTipsUtil.ShowWarnTips("离线本地模拟抽卡，非服务器结果")
+    offline.gachaNoticeShown = true
+  end
+  return response
+end
+
+local function trace(stage, name)
+  local file = io.open(CS.UnityEngine.Application.persistentDataPath .. "/offline_trace.txt", "a")
+  if file then
+    file:write(stage .. " " .. tostring(name) .. "\n")
+    file:close()
+  end
+end
+
+local function queueResponse(sendMsgName, msg, head)
+  local requestId = Proto.MsgIdByName[sendMsgName]
+  local responseId = requestId + 100000
+  local responseName = Proto.MsgNameByID[responseId]
+  trace("queue", responseName or "nil")
+  local handler = handlers[sendMsgName]
+  local retCode = 0
+  local response
+  if handler then
+    local ok, result = pcall(function()
+      energy.sync_time()
+      return handler(msg, head)
+    end)
+    trace("handler", sendMsgName .. ":" .. tostring(ok))
+    if ok then
+      response = result
+      local progressOk, progressError = pcall(progress.record, sendMsgName, msg, response, head)
+      if not progressOk then
+        offline.progressErrors = offline.progressErrors or {}
+        table.insert(offline.progressErrors, {request = sendMsgName, error = tostring(progressError)})
+        trace("progressError", progressError)
+      end
+      syncItemsCache()
+    else
+      retCode = -1
+      response = {}
+      offline.handlerErrors = offline.handlerErrors or {}
+      table.insert(offline.handlerErrors, {request = sendMsgName, error = tostring(result)})
+      trace("handlerError", result)
+      print("[Offline] 请求处理失败：" .. tostring(sendMsgName) .. "：" .. tostring(result))
+    end
+  else
+    retCode = -1000
+    response = {}
+    table.insert(offline.unimplemented, sendMsgName)
+    trace("unimplemented", sendMsgName)
+    print("[Offline] 未实现请求：" .. tostring(sendMsgName))
+    LeanTween.delayedCall(0.002, function()
+      if FloatTipsUtil and FloatTipsUtil.ShowWarnTips then
+        FloatTipsUtil.ShowWarnTips("离线功能尚未实现：" .. tostring(sendMsgName))
+      end
+    end)
+  end
+  if not responseName then
+    print("[Offline] 响应消息未登记：" .. tostring(sendMsgName))
+    return
+  end
+  local responseBody = type(response) == "table" and response._offlineRawBody or nil
+  if responseBody == nil then
+    responseBody = pb.encode(responseName, response)
+  end
+  local envelope = pb.encode("Msg", {
+    head = {
+      cmd = responseId,
+      sequence = head.sequence,
+      retCode = retCode
+    },
+    body = responseBody
+  })
+  trace("encoded", responseName)
+  LeanTween.delayedCall(0.001, function()
+    trace("dispatch", responseName)
+    net.LuaMsgDispatcher(responseId, envelope)
+  end)
+  trace("scheduled", responseName)
+end
+
+local function localSend(sendMsgName, msg, rspCallback, errorCallback, msgSequence, isResend)
+  trace("send", sendMsgName)
+  msg = msg or {}
+  local requestBody = pb.encode(sendMsgName, msg)
+  local msgId = Proto.MsgIdByName[sendMsgName]
+  if not msgId then
+    print("[Offline] 未知请求：" .. tostring(sendMsgName))
+    return
+  end
+  local head = {cmd = msgId, resend = isResend}
+  if msgSequence then
+    head.sequence = msgSequence
+  else
+    head.sequence = net.msgSequence
+    net.msgSequence = net.msgSequence + 1
+  end
+  if msgId > 10000 and msgId < 10099 then
+    ld("Guild", function()
+      head.serviceId = GuildMgr.GetServiceId()
+    end)
+  end
+  msgSequence = head.sequence
+  offline.lastRequest = pb.encode("Msg", {head = head, body = requestBody})
+  local waitMsgName = Proto.MsgNameByID[msgId + 100000]
+  if sendMsgName == Proto.MsgName.HeartBeatReq
+      or sendMsgName == Proto.MsgName.ClientAbnormalReportReq
+      or sendMsgName == Proto.MsgName.GetGuildWarInBattleCountReq
+      or sendMsgName == Proto.MsgName.GetGuildWarAllInfoReq and nil == rspCallback then
+  else
+    MsgWaiter(waitMsgName, sendMsgName, function()
+      localSend(sendMsgName, msg, rspCallback, errorCallback, msgSequence, true)
+    end, head.sequence, rspCallback, errorCallback)
+  end
+  queueResponse(sendMsgName, msg, head)
+end
+
+function offline.startLogin()
+  local timestamp = now()
+  LoginData.ClearData()
+  LoginData.SetSeverTime(timestamp)
+  LoginData.SetSeverVersion("2.0.0")
+  LoginData.SetTimeScale(1)
+  LoginData.SetRefreshDaySec(offlineTime.next_daily_reset(timestamp))
+  LoginData.SaveTimezoneOffset(0)
+  LoginData.SaveLoginData({openId = "offline-local", token = "offline-token"})
+  if GuideMgr then
+    GuideMgr.jumpNewHand = true
+  end
+  LoginMgr.InitLoginStatus()
+  LoginMgr.ConnectLoginServer()
+end
+
+local function install()
+  if offline.installed then
+    return
+  end
+  offline.installed = true
+  trace("archive", archive.available)
+  trace("profileSlot", selectedSlot)
+  offline.originalSend = net.Send
+  offline.originalConnectLoginServer = LoginMgr.ConnectLoginServer
+  offline.originalLoginAnimationEnd = loginWindow.OnShowAnimationEnd
+  offline.originalDealEnterGameRsp = LoginService.DealEnterGameRsp
+  if offline.originalDealEnterGameRsp then
+    LoginService.DealEnterGameRsp = function(msg)
+      trace("enterGameRsp", msg.actorExist)
+      return offline.originalDealEnterGameRsp(msg)
+    end
+  end
+  offline.originalEnterHome = ActorMgr.EnterHome
+  if offline.originalEnterHome then
+    ActorMgr.EnterHome = function(...)
+      trace("enterHome", "")
+      return offline.originalEnterHome(...)
+    end
+  end
+  net.Send = localSend
+  LoginMgr.ConnectLoginServer = function()
+    local waiter = require("MsgWaiter")
+    waiter.HideWaitingWindow()
+    LoginMgr.canTouch = true
+    net.OnConnected()
+  end
+  loginWindow.OnShowAnimationEnd = function()
+    LoginMgr.canTouch = true
+    offline.startLogin()
+  end
+  LoginData.SaveLoginData({openId = "offline-local", token = "offline-token"})
+  print("[Offline] 本地登录与回包适配已启用")
+end
+
+bootTrace("install:begin")
+install()
+bootTrace("install:end")
+return offline
