@@ -25,12 +25,13 @@ MODULE_NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 MONSTER_PART = re.compile(r"BaseMonsterPart[0-9]+\.lua")
 
 
-def read_module_index() -> dict[str, str]:
-    source = MODULE_INDEX.read_text(encoding="utf-8")
+def read_module_index(source: bytes | None = None) -> dict[str, str]:
+    source_text = (MODULE_INDEX.read_bytes() if source is None else source).decode("utf-8")
+    source_text = source_text.replace("\r\n", "\n").replace("\r", "\n")
     groups = re.fullmatch(
         r"-- [^\n]+\nreturn \{\n  logic = \[\[\n([^\]]+)\]\],\n"
         r"  config = \[\[\n([^\]]+)\]\],\n  monsterParts = \[\[\n([^\]]+)\]\],\n\}\n",
-        source,
+        source_text,
     )
     if not groups:
         raise ValueError("invalid arena module index layout")
@@ -94,14 +95,17 @@ def verify_existing(destination: Path, contents: dict[str, bytes]) -> None:
         raise ValueError(f"incomplete existing arena asset directory: {destination}")
 
 
-def export_native_assets(snapshot_dir: Path, output_root: Path) -> tuple[Path, dict]:
+def export_native_assets(
+    snapshot_dir: Path, output_root: Path, *, modules: dict[str, str] | None = None
+) -> tuple[Path, dict]:
     snapshot_dir = snapshot_dir.resolve()
     output_root = output_root.resolve()
     destination = output_root / str(SNAPSHOT)
     if destination.resolve().is_relative_to(snapshot_dir):
         raise ValueError("arena output cannot be inside the frozen snapshot")
 
-    modules = read_module_index()
+    if modules is None:
+        modules = read_module_index()
     assets = read_frozen_assets(snapshot_dir, modules)
     rows = []
     for name, raw in sorted(assets.items()):

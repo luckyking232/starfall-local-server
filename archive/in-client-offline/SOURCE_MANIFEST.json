@@ -13,8 +13,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5571,
-      "sha256": "a1b43d83f4fdcf573ea9b5bf9a77ae60955b1c75366178daeaaa764930ee137b"
+      "bytes": 5617,
+      "sha256": "3a573a7f8b795597fef488319b8074dd8267612ac7e1404b080b5649cf419dae"
     },
     {
       "path": "VERIFICATION.md",
@@ -77,14 +77,24 @@
       "sha256": "79749c26b8b37504a03e39e948ad2d40048e1252dc9c3fadb4e603bee1c16cb7"
     },
     {
+      "path": "reproduction/DEVICE.md",
+      "bytes": 4083,
+      "sha256": "b824f5f5a30901b0bc3bfdd942eb7ec6c81437f46ba2296fdbbc86458c198c99"
+    },
+    {
       "path": "reproduction/IMPLEMENTATION.md",
-      "bytes": 12048,
-      "sha256": "d0d7ad30916d1be300ddc3c04ff55c8463db3e9b43a785182fe97cd8cd3f7cd7"
+      "bytes": 15129,
+      "sha256": "414f361e91e3f5e17df8a7fdc9aec5e83e52a7b75a8f19d20d62ee5a417a881f"
     },
     {
       "path": "reproduction/INPUTS.json",
       "bytes": 2322,
       "sha256": "1e9b84ce425f71bc64413cdcb26e60c2ff6861bb66e0bc567649170e54ffe260"
+    },
+    {
+      "path": "reproduction/REVIEWS.md",
+      "bytes": 1377,
+      "sha256": "1486f5cd8cc184df80899081fabb96d8372106244faf2893737c6ac56b11679f"
     },
     {
       "path": "reproduction/build-requirements.lock",
@@ -113,8 +123,8 @@
     },
     {
       "path": "reproduction/reproduce.py",
-      "bytes": 41948,
-      "sha256": "679637a72b2241be96a670762569f442dea86a66126075fc74c81aa32508e34b"
+      "bytes": 58797,
+      "sha256": "5b50610bb9c60cd79b26b2497e341eb21ccd84b7e337d045dd3cd2e250aa136c"
     },
     {
       "path": "reproduction/requirements.lock",
@@ -138,8 +148,8 @@
     },
     {
       "path": "reproduction/test_reproduce.py",
-      "bytes": 8028,
-      "sha256": "bec4346e5bce58a477a003a30ff742ba3a7faba77744443092c025c480a4b8f4"
+      "bytes": 23766,
+      "sha256": "dba7bf07523a859098d59af4feadb2710cb04a666b739fd762afbe5a70479b46"
     },
     {
       "path": "reproduction/third_party/unluac/authors.txt",
@@ -2088,8 +2098,8 @@
     },
     {
       "path": "source/tools/arena_runtime_assets.py",
-      "bytes": 6855,
-      "sha256": "35ec0ac2e532d3ffdca497ebb6c8de6744d763428b1afceb59ce3b5a99a5ae88"
+      "bytes": 7073,
+      "sha256": "4af0caad9b352d83243d4dca51164bca5b51953c8ea51e602c0e2c1d15990309"
     },
     {
       "path": "source/tools/build-companion.sh",

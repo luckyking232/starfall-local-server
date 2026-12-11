@@ -2,6 +2,7 @@
 """Build an isolated work directory for the frozen Android offline project."""
 
 import argparse
+import errno
 import hashlib
 import importlib.metadata
 import json
@@ -34,6 +35,36 @@ VERSION_SHA = '41af07ec079ebec86e8b7a26048889b4cbf6289c851bead3aa2b1280edd8d34b'
 PROTO_LUA_SHA = '5129771e7176659ae7ccb82625674cda3a9cac06d1135562dd44a099f8da75a4'
 STUB_SHA = '1a2d85bac440c0ba4e4dee021480ba24f85866c279bbd352e631773faf9c8f96'
 APK_CERT_SHA = '172c81f4945843ef32cec41091b95a8b1d75d02ba8fb67aec912a97a13fea951'
+DEMO_CONFIG_LOCK_SHA = 'd707e1f11096af82297bc1e5e137a743ef5a3ef8aa496d4202baa95c0198a6cb'
+# ZIP members below assets/PlayerAssets/ in the fixed official APK.
+APK_PLAYER_ASSETS = {
+    '3dbef1b1630fc4e12ba9125f0df4b6a1.bundle': (60717392, '3dbef1b1630fc4e12ba9125f0df4b6a1'),
+    '3fdeb5c6f723a09b32e430d76759e7b4.bundle': (60807890, '3fdeb5c6f723a09b32e430d76759e7b4'),
+    '8db98d3a2cd0c4364d42c244fcea3c91.bundle': (10937763, '8db98d3a2cd0c4364d42c244fcea3c91'),
+    'a4468e7ae1a486b77c40352bb82589af.bundle': (11862413, 'a4468e7ae1a486b77c40352bb82589af'),
+    'arts_0c4ea086c07b44bf0764f6fb56621e11.json': (749801, '0c4ea086c07b44bf0764f6fb56621e11'),
+    'data_c2bf96f96aefeb2755719dc91b2988d7.json': (98408, 'c2bf96f96aefeb2755719dc91b2988d7'),
+    'other_8cd4dbf9692a0bda30cba3337dd5e788.json': (68511, '8cd4dbf9692a0bda30cba3337dd5e788'),
+    'playerassets.assets': (1442004298, '219c71558314e67810090cdd181bf5ed'),
+    'playerassets.json': (792987, '05995251f2515f8a6e5cebd0fdaec1cf'),
+    'versions.json': (363, 'fc15c41784baee2d0127d8ee02825e0e'),
+    'video_9b5a51f99d4d57882009f6ac33f2c11e.json': (2744, '9b5a51f99d4d57882009f6ac33f2c11e'),
+}
+ARENA_INDEX = 'patches/lua/OfflineArenaModules.lua'
+LUA_SOURCE_PATH = re.compile(r'patches/(?:offline\.lua|lua/[A-Za-z_][A-Za-z0-9_]*\.lua)')
+SEED_RESPONSES = frozenset({
+    'EnterGameRsp', 'GetSceneInfoRsp', 'GetSceneInfoHomeRsp', 'GetChapterStageRsp',
+    'GetAllCardsRsp', 'GetItemsRsp', 'GetCardAllTeamRsp',
+})
+SEED_FILES = frozenset({'manifest.json', *(f'{name}.pb' for name in SEED_RESPONSES)})
+PHYSICAL_DIR = f'StarfallOffline/arena-assets/{SNAPSHOT}'
+SEED_DIR = 'StarfallOffline/archive'
+RESERVED_BUILD = {'arena-assets', 'control', 'device-base', 'override', 'demo', 'private-import',
+                  'profile.synthetic.json'}
+RESERVED_BUILD_PREFIXES = ('repro-', 'host-tests-', '.device-stage-')
+SDK_REMOVALS = ('tools/vendor/android-sdk/.extract-tmp',
+                'tools/vendor/android-sdk/build-tools/35.0.0',
+                'tools/vendor/android-sdk/platforms/android-35')
 LOCAL_IGNORE = shutil.ignore_patterns(
     '__pycache__', '.pytest_cache', '.pytest-tmp', '.venv', '.local', '.git*',
     'build', 'dist', 'vendor', 'resources', 'profiles', 'archive', 'archives',
@@ -64,6 +95,18 @@ def require(condition, message):
         raise ReproductionError(message)
 
 
+def linked(path):
+    return path.is_symlink() or path.is_junction()
+
+
+def overlap(path, other):
+    return path.is_relative_to(other) or other.is_relative_to(path)
+
+
+def is_sha256(value):
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) is not None
+
+
 def ignore_local_source(directory, entries):
     ignored = LOCAL_IGNORE(directory, entries)
     for name in set(entries) - ignored:
@@ -75,8 +118,18 @@ def ignore_local_source(directory, entries):
 def verified(path, size=None, md5=None, sha256=None):
     require(path.is_file(), f'missing {path}')
     require(size is None or path.stat().st_size == size, f'unexpected size for {path}')
-    for algorithm, expected in (('md5', md5), ('sha256', sha256)):
-        if expected is not None:
+    hashes = {algorithm: expected for algorithm, expected in (('md5', md5), ('sha256', sha256))
+              if expected is not None}
+    if len(hashes) == 2:
+        results = {algorithm: hashlib.new(algorithm) for algorithm in hashes}
+        with path.open('rb') as stream:
+            while data := stream.read(4 * 1024 * 1024):
+                for result in results.values():
+                    result.update(data)
+        for algorithm, result in results.items():
+            require(result.hexdigest() == hashes[algorithm], f'{algorithm} mismatch for {path}')
+    else:
+        for algorithm, expected in hashes.items():
             require(digest(path, algorithm) == expected, f'{algorithm} mismatch for {path}')
     return path
 
@@ -104,6 +157,48 @@ def read_only_copy(source, destination):
             shutil.copyfileobj(original, stream, length=4 * 1024 * 1024)
 
     atomically_write(destination, copy)
+
+
+def link_or_copy_original(source, destination):
+    try:
+        os.link(source, destination)
+    except OSError as error:
+        if error.errno not in {errno.EXDEV, errno.EPERM, errno.EACCES, errno.ENOTSUP, errno.ENOSYS}:
+            raise
+        # A destination that appeared while staging must remain intact.
+        with source.open('rb') as original, destination.open('xb') as copy:
+            shutil.copyfileobj(original, copy, length=4 * 1024 * 1024)
+
+
+def lua_target(relative):
+    if relative == 'patches/offline.lua':
+        return 'o'
+    return 'StarfallOffline/lua/' + relative.rsplit('/', 1)[-1]
+
+
+def seed_inventory(seed):
+    error = 'seed directory must contain the seven verified frozen synthetic public demo responses'
+    require(seed.is_dir() and not linked(seed), error)
+    require({path.name for path in seed.iterdir()} == SEED_FILES and
+            all(path.is_file() and not linked(path) for path in seed.iterdir()), error)
+    manifest = read_json(seed / 'manifest.json')
+    require(isinstance(manifest, dict), error)
+    lock = verified(SOURCE / 'tools/public_demo_config-lock.json', sha256=DEMO_CONFIG_LOCK_SHA)
+    require(manifest.get('frozen_lua_lock_sha256') == DEMO_CONFIG_LOCK_SHA,
+            'seed manifest does not match the frozen Lua configuration lock')
+    responses = manifest.get('responses')
+    require(manifest.get('source') == 'synthetic_public_demo' and manifest.get('localSimulation') is True
+            and type(manifest.get('schema_version')) is int and manifest['schema_version'] == 1
+            and str(manifest.get('resource_version')) == SNAPSHOT
+            and manifest.get('schema_sha256') == digest(HERE / 'protocol/descriptor.json')
+            and manifest.get('proto_schema_sha256') == digest(HERE / 'protocol/schema.proto')
+            and manifest.get('frozen_lua_modules') == sorted(read_json(lock)['modules'])
+            and isinstance(responses, list) and len(responses) == len(SEED_RESPONSES)
+            and all(isinstance(row, dict) and isinstance(row.get('name'), str)
+                    and type(row.get('bytes')) is int and row['bytes'] > 0 and is_sha256(row.get('sha256'))
+                    for row in responses)
+            and {row['name'] for row in responses} == SEED_RESPONSES, error)
+    return {f'{row["name"]}.pb': (row['bytes'], row['sha256']) for row in responses}
 
 
 def fetch(path, url, sources, *, offline, size=None, md5=None, sha256=None, proxy=False):
@@ -204,10 +299,12 @@ class Work:
 
         require(not self.root.is_relative_to(ARCHIVE) and not ARCHIVE.is_relative_to(self.root),
                 'work directory must be separate from the archived sources')
-        if args.cache:
-            cache = args.cache.resolve()
-            require(not cache.is_relative_to(self.root) and not self.root.is_relative_to(cache),
-                    'work directory must be separate from the input cache')
+        for name in ('cache', 'apk', 'sdk_cache', 'jdk', 'lua', 'luac', 'llvm_bin', 'git_bash'):
+            if supplied := getattr(args, name):
+                self.separate_input(supplied.resolve(), '--' + name.replace('_', '-'))
+
+    def separate_input(self, supplied, name):
+        require(not overlap(supplied, self.root), f'{name} must be separate from the work directory: {supplied}')
 
     def checked(self, relative):
         path = self.root / relative
@@ -266,11 +363,12 @@ class Work:
 
     def copy_sources(self, directory):
         manifest = ARCHIVE / 'SOURCE_MANIFEST.json'
-        if self.args.from_checkout or not manifest.is_file():
+        if self.args.from_checkout:
             shutil.copytree(directory, self.root, dirs_exist_ok=True, ignore=ignore_local_source)
             if (directory / '.gitignore').is_file():
                 read_only_copy(directory / '.gitignore', self.root / '.gitignore')
             return
+        require(manifest.is_file(), f'missing {manifest}; use --from-checkout for a development workspace')
         prefix = directory.relative_to(ARCHIVE).as_posix() + '/'
         rows = [row for row in read_json(manifest)['files'] if row['path'].startswith(prefix)]
         require(rows, f'public source manifest has no files for {prefix}')
@@ -366,11 +464,15 @@ class Work:
 
         def executable(override, *candidates):
             if override:
-                return Path(override).resolve(strict=True)
+                tool = Path(override).resolve(strict=True)
+                self.separate_input(tool, candidates[0] if candidates else 'Git Bash')
+                return tool
             for candidate in candidates:
                 found = shutil.which(str(candidate), path=self.env['PATH'])
                 if found:
-                    return Path(found).resolve(strict=True)
+                    tool = Path(found).resolve(strict=True)
+                    self.separate_input(tool, str(candidate))
+                    return tool
             raise ReproductionError(f'missing executable ({", ".join(map(str, candidates))})')
 
         if args.jdk:
@@ -399,6 +501,7 @@ class Work:
             directory = args.llvm_bin or os.environ.get('STARFALL_LLVM_BIN')
             require(directory is not None, 'provide llvm-mingw 20261020 with --llvm-bin or STARFALL_LLVM_BIN')
             directory = Path(directory).resolve(strict=True)
+            self.separate_input(directory, 'LLVM')
             for filename in ('clang.exe', 'llvm-readobj.exe'):
                 version = self.run(directory / filename, '--version', capture=True)
                 require(b'version 23.1.4' in version, f'{filename} must report LLVM 23.1.4')
@@ -463,9 +566,7 @@ class Work:
             sources = (self.args.sdk_cache / destination.name,) if self.args.sdk_cache else ()
             fetch(destination, row['url'], sources, offline=self.args.offline, size=row['size'],
                   sha256=row['sha256'], proxy=True)
-        self.check_removal_targets('tools/vendor/android-sdk/.extract-tmp',
-                                   'tools/vendor/android-sdk/build-tools/35.0.0',
-                                   'tools/vendor/android-sdk/platforms/android-35')
+        self.check_removal_targets(*SDK_REMOVALS)
         self.run(self.bash, 'tools/fetch-android-sdk.sh')
         self.checked('companion/app/src/main/assets/bridge_tls.p12')
         self.checked('tools/vendor/keystore/bridge.keystore')
@@ -538,18 +639,31 @@ class Work:
             require(archive.read('assets/bridge_tls.p12') == key, 'companion APK contains different TLS bytes')
 
     def release_sources(self):
+        if not self.args.working_source:
+            return self.git_sources(self.args.revision)
+        root = self.checked('patches')
+        files = [root / 'offline.lua', *sorted((root / 'lua').glob('*.lua'))]
+        sources = {}
+        for path in files:
+            relative = path.relative_to(self.root).as_posix()
+            require(LUA_SOURCE_PATH.fullmatch(relative) and self.checked(relative).is_file()
+                    and not linked(path), f'invalid working Lua source: {relative}')
+            sources[relative] = path.read_bytes()
+        return None, sources
+
+    def git_sources(self, requested):
         git_root = ARCHIVE.parents[1]
-        if self.args.working_source:
-            root = self.checked('patches')
-            files = [root / 'offline.lua', *sorted((root / 'lua').glob('*.lua'))]
-            return None, {p.relative_to(self.root).as_posix(): p.read_bytes() for p in files}
 
         def git(*args):
-            return self.run('git', '-C', git_root, *args, capture=True)
+            return subprocess.check_output(['git', '-C', str(git_root), *args], env=self.env,
+                                           stderr=subprocess.STDOUT)
 
-        requested = self.args.revision
-        require(requested is None or re.fullmatch(r'[0-9a-f]{40}', requested), '--revision requires a full Git SHA')
-        revision = git('rev-parse', '--verify', f'{requested or "HEAD"}^{{commit}}').decode().strip()
+        require(requested is None or re.fullmatch(r'[0-9a-f]{40}', requested),
+                '--revision requires a full Git SHA')
+        try:
+            revision = git('rev-parse', '--verify', f'{requested or "HEAD"}^{{commit}}').decode().strip()
+        except subprocess.CalledProcessError as error:
+            raise ReproductionError(f'Git revision unavailable in the archive checkout: {requested or "HEAD"}') from error
         files = {}
         for root in (SOURCE, VARIANTS[self.args.variant]):
             if root is None:
@@ -559,18 +673,49 @@ class Work:
             require(listing.strip(), f'no archive patch source at {revision}:{prefix}patches')
             for path in listing.splitlines():
                 name = path.removeprefix(prefix)
-                if re.fullmatch(r'patches/(?:offline\.lua|lua/[A-Za-z_][A-Za-z0-9_]*\.lua)', name):
+                if LUA_SOURCE_PATH.fullmatch(name):
                     files[name] = git('show', f'{revision}:{path}')
         return revision, files
 
+    def build_destination(self, *, payload):
+        output = self.root / self.args.output
+        build = self.root / 'build'
+        parts = output.relative_to(build).parts if output.is_relative_to(build) else ()
+        require(parts and all(part not in {'.', '..'} and not os.path.isreserved(part) for part in parts)
+                and output.resolve() == output and not linked(build),
+                '--output must be inside the work build directory without linked paths')
+        name = parts[0].lower()
+        reserved = RESERVED_BUILD if payload else RESERVED_BUILD - {'private-import'} | {'device-payload'}
+        require((not payload or len(parts) == 1)
+                and name not in reserved and not name.startswith(RESERVED_BUILD_PREFIXES),
+                '--output must be a new unreserved build destination; device material must be a direct child')
+        for parent in output.parents:
+            if not parent.is_relative_to(build):
+                break
+            require(not linked(parent) and not os.path.lexists(parent / 'manifest.json'),
+                    f'--output is within a linked or already published directory: {parent}')
+        require(not os.path.lexists(output), f'--output already exists: {output}')
+        return output
+
     def stage_device_payload(self):
         from tools.android_resources import stage, verify_staging
-        from tools.arena_runtime_assets import export_native_assets
+        from tools.arena_runtime_assets import export_native_assets, read_module_index
         from tools.original_lua_bundle import ORIGINAL_BUNDLE_MD5
 
+        output = self.build_destination(payload=True)
         require(self.checked('build/repro-prepared.json').is_file(), 'run full prepare before staging')
-        output = self.checked(self.args.output)
-        require(not output.exists(), f'{output} exists; choose a new stage destination using --output')
+        revision, files = self.release_sources()
+        require({'patches/offline.lua', 'patches/lua/OfflineBootstrap.lua', ARENA_INDEX} <= files.keys(),
+                'missing archived offline Lua bootstrap or arena index')
+        module_index = files[ARENA_INDEX]
+        modules = read_module_index(module_index)
+        seed = None
+        if self.args.seed_dir:
+            seed = self.args.seed_dir.resolve(strict=True)
+            require(not any(overlap(seed, path) for path in (output, *(self.checked(p).resolve() for p in SDK_REMOVALS))),
+                    '--seed-dir must be separate from the device output and SDK rebuild directories')
+            for name, (size, sha256) in seed_inventory(seed).items():
+                verified(seed / name, size, sha256=sha256)
         self.windows_tools(bridge=True)
         self.sdk_and_cert()
         apk = self.apk()
@@ -585,8 +730,6 @@ class Work:
         base_manifest = stage(self.snapshot, assets, base)
         checked = verify_staging(base, full=True)
         require(checked['ok'], 'device base stage did not match the frozen manifest')
-        revision, files = self.release_sources()
-
         stub_name = ORIGINAL_BUNDLE_MD5 + '.bundle'
         stub = self.checked(Path('build/override') / stub_name)
         stub.parent.mkdir(exist_ok=True)
@@ -597,23 +740,30 @@ class Work:
                         '--output', candidate)
                 verified(candidate, size=7897630, sha256=STUB_SHA)
                 os.replace(candidate, stub)
-        native, _ = export_native_assets(self.snapshot, self.checked('build/arena-assets'))
+        index_sha = hashlib.sha256(module_index).hexdigest()
+        cache = self.checked(f'build/arena-assets/staged/{index_sha}')
+        native, _ = export_native_assets(self.snapshot, cache, modules=modules)
+        with TemporaryDirectory(prefix='.device-stage-', dir=output.parent) as temporary:
+            draft = Path(temporary) / 'payload'
+            self.assemble_payload(draft, base, base_manifest, stub, native, revision, files, seed)
+            count = self.verify_payload(draft)
+            os.rename(draft, output)
+        print(f'Device payload: {output}, {count} verified files, Git revision {revision or "working copy"}')
 
-        output.parent.mkdir(parents=True, exist_ok=True)
-        draft = Path(mkdtemp(prefix='device-payload-', dir=output.parent))
+    def assemble_payload(self, draft, base, base_manifest, stub, native, revision, files, seed):
         entries = []
 
         def add(relative, path, layer):
             destination = draft / 'files' / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             if layer == 'official-base' and destination.suffix != '.json':
-                os.link(path, destination)
+                link_or_copy_original(path, destination)
             else:
                 read_only_copy(path, destination)
             entries.append({'path': relative, 'bytes': destination.stat().st_size,
                             'sha256': digest(destination), 'layer': layer})
 
-        overlay = 'Bundles/' + stub_name
+        overlay = 'Bundles/' + stub.name
         for row in base_manifest['files']:
             relative = row['path']
             if relative == overlay:
@@ -622,66 +772,188 @@ class Work:
                 add(relative, base / relative, 'official-base')
         require(sum(row['layer'] == 'login-stub' for row in entries) == 1,
                 'staged base does not include the loose official logic bundle')
-        require('patches/offline.lua' in files, 'missing archived offline bootstrap')
         source_paths = {}
         for relative, payload in sorted(files.items()):
             if relative.endswith('/LoginScriptList.lua'):
                 continue
-            target = 'o' if relative == 'patches/offline.lua' else 'StarfallOffline/lua/' + Path(relative).name
+            target = lua_target(relative)
             destination = draft / 'files' / target
             write(destination, payload)
             entries.append({'path': target, 'bytes': len(payload), 'sha256': hashlib.sha256(payload).hexdigest(),
                             'layer': 'offline-lua'})
             source_paths[target] = relative
         for path in sorted(native.iterdir()):
-            add(f'StarfallOffline/arena-assets/{SNAPSHOT}/{path.name}', path, 'original-physical-lua')
-        if self.args.seed_dir:
-            seed = self.args.seed_dir.resolve(strict=True)
-            expected = {'EnterGameRsp', 'GetSceneInfoRsp', 'GetSceneInfoHomeRsp', 'GetChapterStageRsp',
-                        'GetAllCardsRsp', 'GetItemsRsp', 'GetCardAllTeamRsp'}
-            manifest = read_json(seed / 'manifest.json')
-            responses = manifest['responses']
-            require(manifest['source'] == 'synthetic_public_demo' and manifest['localSimulation'] is True
-                    and int(manifest['resource_version']) == int(SNAPSHOT)
-                    and manifest['schema_sha256'] == digest(HERE / 'protocol/descriptor.json')
-                    and len(responses) == len(expected) and {row['name'] for row in responses} == expected,
-                    'seed directory must contain the seven verified frozen synthetic public demo responses')
-            require({path.name for path in seed.iterdir()} == {'manifest.json', *(name + '.pb' for name in expected)},
-                    'unexpected files in synthetic seed directory')
-            for row in responses:
-                name = row['name'] + '.pb'
-                path = verified(seed / name, row['bytes'], sha256=row['sha256'])
-                add('StarfallOffline/archive/' + name, path, 'synthetic-seed')
-            add('StarfallOffline/archive/manifest.json', seed / 'manifest.json', 'synthetic-seed')
+            add(f'{PHYSICAL_DIR}/{path.name}', path, 'original-physical-lua')
+        if seed is not None:
+            for name in sorted(SEED_FILES):
+                add(f'{SEED_DIR}/{name}', seed / name, 'synthetic-seed')
         write(draft / 'manifest.json', encoded_json({
             'snapshot': int(SNAPSHOT), 'variant': self.args.variant, 'git_revision': revision,
+            'lua_source_mode': 'git' if revision else 'working',
             'lua_source_paths': source_paths, 'original_apk_sha256': self.input['apk']['sha256'],
             'original_apk_signer_sha256': APK_CERT_SHA,
             'device_base_file_count': len(base_manifest['files']),
             'device_base_bytes': sum(row['size'] for row in base_manifest['files']),
+            'arena_module_index_sha256': hashlib.sha256(files[ARENA_INDEX]).hexdigest(),
+            'synthetic_seed': seed is not None,
             'files': entries,
         }))
-        self.verify_payload(draft)
-        os.rename(draft, output)
-        print(f'Device payload: {output}, {len(entries)} verified files, Git revision {revision or "working copy"}')
 
     def verify_payload(self, path):
-        seen = set()
-        manifest = read_json(path / 'manifest.json')
-        require(manifest['snapshot'] == int(SNAPSHOT) and manifest['variant'] == self.args.variant,
+        root = path / 'files'
+        manifest_path = path / 'manifest.json'
+        require(path.is_dir() and not linked(path) and root.is_dir() and not linked(root),
+                'device payload is missing a real files directory')
+        require(manifest_path.is_file() and not linked(manifest_path)
+                and {child.name for child in path.iterdir()} == {'files', 'manifest.json'},
+                'device payload directory must contain files and manifest.json')
+        manifest = read_json(manifest_path)
+        require(isinstance(manifest, dict) and manifest.get('snapshot') == int(SNAPSHOT)
+                and manifest.get('variant') == self.args.variant,
                 'device manifest snapshot or variant mismatch')
-        for row in manifest['files']:
-            relative = Path(row['path'])
-            require(not relative.is_absolute() and not relative.drive and '..' not in relative.parts
-                    and relative not in seen, f'unsafe or duplicate device manifest path: {relative}')
-            target = path / 'files' / relative
-            require(target.resolve().is_relative_to(path / 'files') and not target.is_symlink(),
-                    f'linked device path: {relative}')
-            verified(target, row['bytes'], sha256=row['sha256'])
-            seen.add(relative)
-        actual = {item.relative_to(path / 'files') for item in (path / 'files').rglob('*') if item.is_file()}
-        require(actual == seen, 'device files differ from the composite manifest')
-        print(f'Device hashes verified: {len(seen)}')
+        rows = manifest.get('files')
+        require(isinstance(rows, list) and rows, 'device composite manifest is empty')
+        require(manifest.get('original_apk_sha256') == self.input['apk']['sha256']
+                and manifest.get('original_apk_signer_sha256') == APK_CERT_SHA,
+                'device manifest differs from the frozen APK identity')
+        layers = {name: {} for name in ('official-base', 'login-stub', 'offline-lua',
+                                       'original-physical-lua', 'synthetic-seed')}
+        paths = {}
+        for row in rows:
+            require(isinstance(row, dict), 'invalid device file row')
+            relative, layer = row.get('path'), row.get('layer')
+            require(isinstance(relative, str) and
+                    all(re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9_.-]*', part) and not part.endswith('.')
+                        and not os.path.isreserved(part) for part in relative.split('/'))
+                    and relative.lower() not in paths,
+                    f'unsafe or duplicate device manifest path: {relative}')
+            require(isinstance(layer, str) and layer in layers and type(row.get('bytes')) is int
+                    and row['bytes'] > 0 and is_sha256(row.get('sha256')), f'invalid device file row: {relative}')
+            paths[relative.lower()] = relative
+            layers[layer][relative] = row
+
+        expected_dirs = {parent for relative in paths.values() for parent in Path(relative).parents
+                         if parent != Path('.')}
+        actual, dirs = set(), set()
+        for parent, subdirs, filenames in root.walk():
+            for name in (*subdirs, *filenames):
+                target = parent / name
+                require(not linked(target), f'linked device path: {target.relative_to(root)}')
+                if name in subdirs:
+                    dirs.add(target.relative_to(root))
+                else:
+                    require(target.is_file(), f'non-file device path: {target.relative_to(root)}')
+                    actual.add(target.relative_to(root).as_posix())
+        require(actual == set(paths.values()), 'device files differ from the composite manifest')
+
+        original = self.verify_official_base(root, manifest, layers['official-base'], layers['login-stub'])
+        modules = self.verify_lua_sources(root, manifest, layers['offline-lua'])
+        self.verify_physical_modules(root, modules, layers['original-physical-lua'])
+        self.verify_seed_layer(root, manifest.get('synthetic_seed'), layers['synthetic-seed'])
+        require(dirs == expected_dirs, 'device directories differ from the composite manifest')
+        for row in rows:
+            relative = row['path']
+            verified(root / relative, row['bytes'], md5=original.get(relative), sha256=row['sha256'])
+        print(f'Device hashes verified: {len(rows)}')
+        return len(rows)
+
+    def verify_official_base(self, root, manifest, files, stub):
+        from tools.android_resources import load_packed_keys
+        from tools.original_lua_bundle import ORIGINAL_BUNDLE_MD5, ORIGINAL_BUNDLE_SIZE
+
+        stub_path = f'Bundles/{ORIGINAL_BUNDLE_MD5}.bundle'
+        require(set(stub) == {stub_path} and stub[stub_path]['sha256'] == STUB_SHA
+                and stub[stub_path]['bytes'] == ORIGINAL_BUNDLE_SIZE,
+                'device login stub is missing or differs from the fixed overlay')
+        packed_path = 'PlayerAssets/playerassets.json'
+        require(packed_path in files, 'official base packed index is missing')
+        size, md5 = APK_PLAYER_ASSETS['playerassets.json']
+        packed = load_packed_keys(verified(root / packed_path, size, md5=md5))
+        official = {f'PlayerAssets/{name}': pair for name, pair in APK_PLAYER_ASSETS.items()}
+        version = self.frozen['update_info']
+        version_path = 'Bundles/versions.json'
+        official[version_path] = (version['size'], version['hash'])
+        for row in self.frozen['version_data']['data']:
+            official['Bundles/' + self.frozen['catalog_remote_names'][row['name']]] = (row['size'], row['hash'])
+        for row in self.frozen['bundles']:
+            md5 = row['hash']
+            if md5 not in packed:
+                official[f'Bundles/{md5}.bundle'] = (row['size'], md5)
+        require(set(official) == files.keys() | stub.keys()
+                and all(files[name]['bytes'] == size for name, (size, _) in official.items() if name in files)
+                and files[version_path]['sha256'] == VERSION_SHA,
+                'official base paths, bytes or frozen version are incomplete')
+        require(type(manifest.get('device_base_file_count')) is int
+                and manifest['device_base_file_count'] == len(official)
+                and type(manifest.get('device_base_bytes')) is int
+                and manifest['device_base_bytes'] == sum(size for size, _ in official.values()),
+                'official base counts differ from the fixed APK and frozen bundle index')
+        return {name: official[name][1] for name in files}
+
+    def verify_lua_sources(self, root, manifest, entries):
+        from tools.arena_runtime_assets import read_module_index
+
+        require({'o', lua_target(ARENA_INDEX), lua_target('patches/lua/OfflineBootstrap.lua')} <= entries.keys(),
+                'offline Lua bootstrap or arena index is missing')
+        paths = manifest.get('lua_source_paths')
+        require(isinstance(paths, dict) and paths.keys() == entries.keys()
+                and all(isinstance(source, str) and LUA_SOURCE_PATH.fullmatch(source)
+                        and not source.endswith('/LoginScriptList.lua') and target == lua_target(source)
+                        for target, source in paths.items()), 'Lua source paths differ from the offline Lua layer')
+        mode, revision = manifest.get('lua_source_mode'), manifest.get('git_revision')
+        require(mode in ('working', 'git'), 'missing or invalid Lua source mode')
+        require('git_revision' in manifest and
+                (revision is None if mode == 'working' else
+                 isinstance(revision, str) and re.fullmatch(r'[0-9a-f]{40}', revision)), 'invalid Git revision')
+        if mode == 'git':
+            commit, sources = self.git_sources(revision)
+            digests = {lua_target(source): hashlib.sha256(contents).hexdigest()
+                       for source, contents in sources.items() if not source.endswith('/LoginScriptList.lua')}
+            require(revision == commit and digests == {target: row['sha256'] for target, row in entries.items()},
+                    'offline Lua paths or bytes differ from the recorded Git revision')
+        index = root / lua_target(ARENA_INDEX)
+        index_sha = manifest.get('arena_module_index_sha256')
+        require(is_sha256(index_sha) and index_sha == entries[lua_target(ARENA_INDEX)]['sha256'],
+                'physical Lua index SHA-256 differs from the packed offline Lua index')
+        return read_module_index(verified(index, sha256=index_sha).read_bytes())
+
+    def verify_physical_modules(self, root, modules, entries):
+        from tools.arena_runtime_assets import BUNDLES
+
+        provenance_path = f'{PHYSICAL_DIR}/provenance.json'
+        require(set(entries) == {provenance_path, *(f'{PHYSICAL_DIR}/{name}' for name in modules)},
+                'physical Lua paths differ from the packaged arena module index')
+        provenance = read_json(root / provenance_path)
+        require(isinstance(provenance, dict) and provenance.get('snapshot') == int(SNAPSHOT)
+                and provenance.get('source') == 'Official Android AssetBundle TextAsset.m_Script bytes'
+                and provenance.get('moduleCount') == len(modules)
+                and provenance.get('nativeBytesTotal') ==
+                sum(entries[f'{PHYSICAL_DIR}/{name}']['bytes'] for name in modules),
+                'physical Lua provenance does not match the frozen snapshot or module totals')
+        rows = provenance.get('modules')
+        require(isinstance(rows, list) and len(rows) == len(modules)
+                and all(isinstance(row, dict) and isinstance(row.get('name'), str) for row in rows)
+                and {row['name'] for row in rows} == modules.keys(),
+                'physical Lua provenance has missing or duplicate module entries')
+        for row in rows:
+            name = row['name']
+            bundle = modules[name]
+            relative = f'{PHYSICAL_DIR}/{name}'
+            expected = entries[relative]
+            require(row.get('bundle') == bundle and (row.get('bundleMd5'), row.get('bundleBytes')) == BUNDLES[bundle]
+                    and row.get('nativeBytes') == expected['bytes'] and row.get('nativeSha256') == expected['sha256'],
+                    f'physical Lua provenance differs for {name}')
+            with (root / relative).open('rb') as stream:
+                require(stream.read(5) == b'\x1bLua\x00', f'physical Lua is not original Android bytecode: {name}')
+
+    def verify_seed_layer(self, root, present, entries):
+        require(type(present) is bool and
+                set(entries) == ({f'{SEED_DIR}/{name}' for name in SEED_FILES} if present else set()),
+                'device seed layer is absent, unexpected or incomplete')
+        if present:
+            for name, expected in seed_inventory(root / SEED_DIR).items():
+                row = entries[f'{SEED_DIR}/{name}']
+                require((row['bytes'], row['sha256']) == expected, f'device seed does not match its manifest: {name}')
 
     def verify_device_payload(self):
         self.verify_payload(self.checked(self.args.output))
@@ -692,15 +964,14 @@ class Work:
 
         args = self.args
         original = args.archive.resolve(strict=True)
-        output = self.checked(args.output)
-        require(not output.exists(), f'archive destination already exists: {output}')
+        output = self.build_destination(payload=False)
         options = {}
         for name in ('home_archive', 'chapter_archive', 'extended_archive', 'shop_archive'):
             source = getattr(args, name)
             if source is not None:
                 options[name] = source.resolve(strict=True)
         for source in dict.fromkeys((original, *options.values())):
-            require(not output.is_relative_to(source), 'archive output is inside an input directory')
+            require(not overlap(output, source), '--output overlaps a read-only capture input')
 
             def capture_path(name):
                 relative = Path(name)
@@ -731,7 +1002,7 @@ def parser():
                          help='materialize source edits in this checkout, with local inputs excluded')
     command.add_argument('--cache', type=Path, help='read-only old resources root or frozen snapshot directory')
     command.add_argument('--apk', type=Path, help='read-only local official APK, checked by MD5 and SHA256')
-    command.add_argument('--sdk-cache', type=Path, help='directory containing original Google SDK ZIPs')
+    command.add_argument('--sdk-cache', type=Path, help='read-only directory containing original Google SDK ZIPs')
     command.add_argument('--jdk', type=Path, help='JDK 17.0.18 installation directory')
     command.add_argument('--lua', type=Path, help='Lua 5.4.8 executable (or LUA54)')
     command.add_argument('--luac', type=Path, help='luac 5.4.8 executable (or LUAC54)')
@@ -753,13 +1024,13 @@ def parser():
     source.add_argument('--working-source', action='store_true', help='explicitly package this work directory’s patches')
     stage.add_argument('--seed-dir', type=Path, help='optional synthetic public demo directory')
     stage.add_argument('--output', type=Path, default=Path('build/device-payload'),
-                       help='new device payload directory inside this work root')
+                       help='new unreserved directory directly below the work build directory')
     verify = sub.add_parser('verify-device-payload', help='verify the host directory against the composite manifest')
     verify.add_argument('--output', type=Path, default=Path('build/device-payload'),
                         help='device payload directory inside this work root')
     archive = sub.add_parser('import-existing-archive', help='verify and export a user-supplied capture locally')
     archive.add_argument('--archive', required=True, type=Path)
-    archive.add_argument('--output', required=True, type=Path, help='new directory inside this work root')
+    archive.add_argument('--output', required=True, type=Path, help='new directory inside the work build directory')
     for name in ('home', 'chapter', 'extended', 'shop'):
         archive.add_argument(f'--{name}-archive', type=Path)
     return command
@@ -769,9 +1040,17 @@ def main():
     args = parser().parse_args()
     try:
         work = Work(args)
+        if args.action == 'verify-device-payload':
+            sys.path.insert(0, str(SOURCE))
+            work.verify_device_payload()
+            return 0
+        if args.action in ('stage-device-payload', 'import-existing-archive'):
+            work.build_destination(payload=args.action == 'stage-device-payload')
         work.bootstrap()
         if args.action != 'bootstrap':
-            sys.path.insert(0, str(work.root))
+            # Package provenance with the current release tools, even if the work root was
+            # materialized by an earlier release. The selected Lua bytes remain explicit.
+            sys.path.insert(0, str(SOURCE if args.action == 'stage-device-payload' else work.root))
             getattr(work, args.action.replace('-', '_'))()
     except (ReproductionError, OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f'reproduce: {error}', file=sys.stderr)
