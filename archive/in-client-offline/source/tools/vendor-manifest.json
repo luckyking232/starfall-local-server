@@ -1,0 +1,56 @@
+{
+  "apktool": {
+    "version": "3.0.3",
+    "url": "https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar",
+    "sha256": "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423",
+    "path": "tools/vendor/apktool_3.0.3.jar"
+  },
+  "platform_tools": {
+    "version": "37.0.3-16887417",
+    "url": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
+    "sha256": "89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d",
+    "archive": "tools/vendor/platform-tools-windows.zip"
+  },
+  "jre": {
+    "version": "21.0.13.1+2",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip",
+    "sha256": "e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1",
+    "archive": "tools/vendor/jre-21.0.13.1.zip",
+    "java": "tools/vendor/jdk-21.0.13.1+2-jre/bin/java.exe"
+  },
+  "mumu_installer": {
+    "version": "6.0.6",
+    "url": "https://mumu.nie.netease.com/api/dl/win?channel=gw-win",
+    "sha256": "9e5ba9fde27fbce38696935a129f524801fd53aae836695f15c92f61fe7284d8",
+    "path": "tools/vendor/MuMuInstaller-official.exe",
+    "signer": "NetEase (Hangzhou) Network Co., Ltd"
+  },
+  "android_build_tools": {
+    "version": "35.0.0",
+    "path": "E:/FallStar/server-exports/android-sdk/build-tools/35.0.0"
+  },
+  "android_sdk_build_tools_35": {
+    "version": "35.0.0",
+    "url": "https://dl.google.com/android/repository/build-tools_r35_windows.zip",
+    "size": 59878107,
+    "sha1": "af059bb67cf7786f45ee0db85e2d24985df1b4b6",
+    "sha256": "5753c679a1b90bcf6fbc9945a2ce39dfb9e74f1df0831a1e1866ae5b594326f0",
+    "archive": "tools/vendor/android-sdk/archives/build-tools_r35_windows.zip",
+    "path": "tools/vendor/android-sdk/build-tools/35.0.0",
+    "note": "size/sha1 依据 Google repository2-1.xml 官方清单校验（同 sdkmanager），sha256 为下载后本地复核"
+  },
+  "android_sdk_platform_35": {
+    "version": "35-r02",
+    "url": "https://dl.google.com/android/repository/platform-35_r02.zip",
+    "size": 64273788,
+    "sha1": "0bb560a90a7a2cbd0dd8348224d518b638fe7949",
+    "sha256": "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0",
+    "archive": "tools/vendor/android-sdk/archives/platform-35_r02.zip",
+    "path": "tools/vendor/android-sdk/platforms/android-35",
+    "note": "size/sha1 依据 Google repository2-1.xml 官方清单校验（同 sdkmanager），sha256 为下载后本地复核"
+  },
+  "luac": {
+    "version": "5.4.8",
+    "path": "C:/Program Files/lua-5.4.8_Win64_bin/luac54.exe"
+  }
+}

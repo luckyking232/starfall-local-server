@@ -1,0 +1,17 @@
+# 原音乐偏好与播放验收
+
+固定代码848986888a9e0b231a6325636ff8d134282e822c，设备34文件497773B逐SHA确认。独立music-research从零结算小游戏研究副本复制，只更改研究标签；没有授予曲目或列表夹具。正式archive509在部署前与保护副本完全相同。
+
+原MusicWindow首先实际GetStoryListReq55，storyList4、收藏0、播放列表0，revision605不变。原窗口默认回调发送OperateSoundPlayListReq56，70160002星光加入空播放列表，revision606。原心形按钮收藏65/rev607、取消96/rev608、重加117/rev609。四笔真实成功分别在提交后按原session92/sequence直接调用handler，回执完全相等，整档不再写；这不是网络重传实验。
+
+取消收藏实际原生Rsp正文2B，缓存和原收藏标签均为空/列表0项，播放列表保留星光。原最后一曲删除开关给出“音乐播放列表不可为空”，新RPC0、整份profile与revision不变。原展开列表的上移111、下移114均实际到后端，原生Rsp/-1000/0B，原因“播放移动规则待核对”215×31px落在父448×44px内，整档不变，按钮后续仍可收藏。非空插入、移动、非默认首曲及普通BGM授权缺证分支继续暂挂。
+
+原FMOD curMusicSoundId1001，事件isValid，getPlaybackState=PLAYING，getVolume=1.0；原时间轴223236→225187ms跨2s推进。原页星光、收藏与设置播放列表状态和MusicPlaybackData、profile一致。证明当前默认曲真实播放实例在推进，不扩称全部70曲或所有音效验收。
+
+观察器已恢复Net.Send精确OfflineBootstrap及原dispatcher。普通ADB uid2000强停冷启PID45384，session92→93/revision614。正式Profile读取器加载独立只读expected槽，20业务字段相等；四旧成功回执在新进程按原session factory重放，原APK原生protobuf编码/解码与当时原生响应相等，重放前后当前profile完整字节、revision及expected副本不变。原始JSON整份profile仅transactionSession不同。冷启后实际点击主城MusicBtn重新打开原窗口，星光、黄色收藏及已设置播放列表均恢复；原FMOD仍valid/PLAYING/volume1，timeline209711→211591ms跨2s推进，revision614保持。
+
+首次冷启探针误用裸OfflineJson.decode读持久存储，未还原@n数字键，将cardList误判变化；只读差异查明skill2Level数字键与@n字符串键差别，原始JSON卡列表及全部业务字段实际相同。改用已有OfflineProfile读取器后通过，保留原COMMAND_ERROR，没有修改生产代码或档中业务数据。
+
+额外诊断曾误把原Lua全局OpenWindow的调用形状用于C# UIMgr:OpenWindow，返回invalid arguments，后续窗口未加载探针也因此失败；保留错误并改走实际主城MusicBtn后取得上述界面与音频证据，未据此修改生产窗口。
+
+证据：outputs/offline-music-preferences-report.txt；build/codex-resume-20261208/music-native-requests.json、music-after-ui.json、music-cold-diagnostic-current.json；原device-codex-music-*.png。七个实际请求中四次成功写入，两次明确暂挂，一次只读；不代表完整音乐模块或完整游戏完成。

@@ -1,0 +1,6 @@
+# Preserve exported bytes and the SHA-256 provenance manifest across checkouts.
+* -text whitespace=cr-at-eol
+# A unified diff represents an empty context line with one required space.
+*.patch -whitespace
+# The interface schema is a byte-exact frozen oracle, including its whitespace.
+reproduction/protocol/schema.proto -whitespace

@@ -12,3 +12,18 @@ experimental traffic tools and live-service credentials are not imported.
 
 The game and its assets belong to their respective owners. This repository's
 license covers its own software, not the game client or game assets.
+
+Legacy offline engineering source on this branch:
+  archive/in-client-offline/source and reproduction/support contain the
+  preceding user-owned offline project's code and compatibility helpers.
+  Source revisions and public adaptations are recorded in SNAPSHOT.json.
+  Interface definitions and frozen resource indexes describe the observed
+  client version; no executable game modules or personal captures are included.
+
+Bundled build/research tool:
+  unluac, fixed 2025-12-23 Java 8 build
+  https://sourceforge.net/projects/unluac/
+  Copyright (c) 2011-2020 tehtmi
+  With Portions Copyright (c) 2014 Thomas Klaeger
+  License: MIT; license.txt and authors.txt are retained next to the JAR in
+  archive/in-client-offline/reproduction/third_party/unluac/.

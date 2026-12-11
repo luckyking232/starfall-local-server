@@ -1,0 +1,674 @@
+[
+  {
+    "path": "research/codex-resume-20261208/make-reviewed-release.py",
+    "role": "必要发布工具。从固定 Git blob 导出外置 o、Lua 与逐 SHA256 清单",
+    "reusable": true,
+    "issue": "适配仓库根、source 前缀、目标提交与输出目录。旧版断言目录名且要求父目录预先存在，无私档依赖。",
+    "source_path": "build/codex-resume-20261208/make-reviewed-release.py",
+    "sha256": "dd0dd7c4904b77fffdfe6b06424fb15239b6a953fd7d8b449d9fa3d9b275d55b"
+  },
+  {
+    "path": "research/codex-world-boss-runtime-research/prepare.py",
+    "role": "从官方快照提取世界 BOSS 原逻辑，核对宿主 opcode 回转",
+    "reusable": true,
+    "issue": "固定旧工作路径、临时竞技物理/宿主输出、unluac JAR 和 opmap。改为显式输入并用已发布准备器派生原模块。",
+    "source_path": "build/codex-world-boss-runtime-research/prepare.py",
+    "sha256": "87dd196837aeddd99263ab3f31d0148f613ccaf8b901f066bc75914d46478505"
+  },
+  {
+    "path": "research/codex-world-boss-runtime-research/probe.lua",
+    "role": "宿主世界 BOSS 原进场、同步/分批战斗与阶段矩阵，用原模块产生合成用例",
+    "reusable": true,
+    "issue": "接收 repo、mode、strength、phase，但旧构建缓存路径写死。需要冻结输入。产出为合成宿主 JSON/protobuf，发布只纳入源码。",
+    "source_path": "build/codex-world-boss-runtime-research/probe.lua",
+    "sha256": "bccdb75e3b8cc21df9d8ecf48c0b85115569daac62f3fcffaea4104c7f545465"
+  },
+  {
+    "path": "research/codex-world-boss-runtime-research/wire.py",
+    "role": "验证世界 BOSS 结算所需原协议子图，做本地合成输入的动态 Protobuf 往返",
+    "reusable": true,
+    "issue": "依赖 Python protobuf、原 schema 和 probe 生成的本地结果，迁移固定路径；不复制生成的 wire 数据。",
+    "source_path": "build/codex-world-boss-runtime-research/wire.py",
+    "sha256": "9c687a3672b7ef8fd2ec343996cb618d8ed873691f84cead85a2c4c8b260b44d"
+  },
+  {
+    "path": "research/codex-arena-native-codec-compare/produce_host.lua",
+    "role": "导出原 Proto.Schema/描述符，运行竞技宿主固定对局并编码合成响应",
+    "reusable": true,
+    "issue": "入口已有 host/work。还假定 cwd 为旧根，原 Protoc、测试 codec、runner 需从本地准备。源内没有设备抓包，输出为本地生成。",
+    "source_path": "build/codex-arena-native-codec-compare/produce_host.lua",
+    "sha256": "01d67512883f7ba4b0d667e88309e574f5306697d51104d6e3372ffe22f2aee2"
+  },
+  {
+    "path": "research/codex-arena-native-codec-compare/compare.py",
+    "role": "对比竞技宿主与原 APK 样本的消息、字段和值",
+    "reusable": true,
+    "issue": "只保留比较算法。原入口读旧同目录的历史样本，改为显式传入新生成的独立设备合成测试数据或只走宿主对照，不附、不给默认私有抓包。",
+    "source_path": "build/codex-arena-native-codec-compare/compare.py",
+    "sha256": "f9de37c5fbee99c95d1187a6a52305e5eb91a320a2c62d03d852e929c3976e90"
+  },
+  {
+    "path": "research/codex-resume-20261208/send-device-probe.py",
+    "role": "向指定研究槽送入白名单测试通道 Lua，复用路径隔离检查",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。有实际设备写入，原脚本没有可移植安装合同。",
+    "source_path": "build/codex-resume-20261208/send-device-probe.py",
+    "sha256": "e4ba24e741b1bdbe260cd7a2ca294c5645cb6d465ddfbb2db04ac8e92a0a981c"
+  },
+  {
+    "path": "research/codex-resume-20261208/stage-arena-native-solver.py",
+    "role": "按固定审核提交分发竞技求解器、原生 runner 并逐件回读 SHA",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。必须已有特定校准槽；会预建研究输出。可提炼逐件校验，不应沿用历史写权限。",
+    "source_path": "build/codex-resume-20261208/stage-arena-native-solver.py",
+    "sha256": "ebed6f5661abf28f97a260b63fd17f1ccfa23e60f7cdd91d01d073d94d4a6dd2"
+  },
+  {
+    "path": "research/codex-resume-20261208/stage-arena-practice-device.py",
+    "role": "竞技研究槽完整部署、固定源码和物理资产验证、研究及正式槽保护",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。读取既有归档/研究档并比较固定修订或本地参考档字节、临时部署研究载入器。只取固定清单、备份和读回思路；公开入口用合成槽及显式参数。源还含旧固定数据标识和预期修订；不能原样公布为入口。",
+    "source_path": "build/codex-resume-20261208/stage-arena-practice-device.py",
+    "sha256": "53f4a83f1b30393cbdab650fdf45eb1ef08f46d647ae47702bd9d3be308501d5"
+  },
+  {
+    "path": "research/codex-resume-20261208/stage-historical-mini2-device.py",
+    "role": "历史小游戏二研究槽部署与参照档保护",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。读取既有归档/研究档并比较固定修订或本地参考档字节、临时部署研究载入器。只取固定清单、备份和读回思路；公开入口用合成槽及显式参数。曾临时切换 ADB root。",
+    "source_path": "build/codex-resume-20261208/stage-historical-mini2-device.py",
+    "sha256": "847b9a567780de76322ca32dcddce126aa993160f5481aa11c980eb10e9c85b5"
+  },
+  {
+    "path": "research/codex-resume-20261208/stage-market-device.py",
+    "role": "历史市集研究槽、配套脚本和对照档准备",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。读取既有归档/研究档并比较固定修订或本地参考档字节、临时部署研究载入器。只取固定清单、备份和读回思路；公开入口用合成槽及显式参数。曾临时切换 ADB root。",
+    "source_path": "build/codex-resume-20261208/stage-market-device.py",
+    "sha256": "5db6709e2504ca2850fec8429f414e5184d1ed7b2b65f37dda0da994f2e67227"
+  },
+  {
+    "path": "research/codex-resume-20261208/stage-mini1-calibration-device.py",
+    "role": "花田窗口校准研究槽切换与固定发布清单部署",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。读取既有归档/研究档并比较固定修订或本地参考档字节、临时部署研究载入器。只取固定清单、备份和读回思路；公开入口用合成槽及显式参数。曾临时切换 ADB root。",
+    "source_path": "build/codex-resume-20261208/stage-mini1-calibration-device.py",
+    "sha256": "0fbcbeee4ccadcacfcb072b916d9d506eb17e789f18a4cba258f783db2543b63"
+  },
+  {
+    "path": "research/codex-resume-20261208/stage-mini1-device.py",
+    "role": "花田玩法验收部署、合成研究标识、对照档保护",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。读取既有归档/研究档并比较固定修订或本地参考档字节、临时部署研究载入器。只取固定清单、备份和读回思路；公开入口用合成槽及显式参数。曾临时切换 ADB root。",
+    "source_path": "build/codex-resume-20261208/stage-mini1-device.py",
+    "sha256": "b9d48cc3a10980d9edf69dd7b8f8208472d659d281668046f70fdd2c6b2a9c1c"
+  },
+  {
+    "path": "research/codex-resume-20261208/stage-mini2-guard-device.py",
+    "role": "物理短帧保护候选部署与旧存档保护",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。读取既有归档/研究档并比较固定修订或本地参考档字节、临时部署研究载入器。只取固定清单、备份和读回思路；公开入口用合成槽及显式参数。曾临时切换 ADB root。",
+    "source_path": "build/codex-resume-20261208/stage-mini2-guard-device.py",
+    "sha256": "da4b70aa242a19754363e484b82be526610bf8975741adaae7858451baf73af1"
+  },
+  {
+    "path": "research/codex-resume-20261208/stage-music-device.py",
+    "role": "音乐偏好研究槽与目标发布 Lua 部署",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。读取既有归档/研究档并比较固定修订或本地参考档字节、临时部署研究载入器。只取固定清单、备份和读回思路；公开入口用合成槽及显式参数。曾临时切换 ADB root。",
+    "source_path": "build/codex-resume-20261208/stage-music-device.py",
+    "sha256": "98fe64485e6dbfea7de3d17528477e694d3b0962f2694d6d5dba726d5b4e77d1"
+  },
+  {
+    "path": "research/codex-resume-20261208/cold-market-device.py",
+    "role": "市集冷启前后对照档读取与复原证据",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。读取既有归档/研究档并比较固定修订或本地参考档字节、临时部署研究载入器。只取固定清单、备份和读回思路；公开入口用合成槽及显式参数。按旧 PID、旧修订和真实档参考判断，曾临时切换 ADB root。",
+    "source_path": "build/codex-resume-20261208/cold-market-device.py",
+    "sha256": "1c92ab15a6c6dc55ade0c44103b17d43151148af73be38d301b59a715aecec27"
+  },
+  {
+    "path": "research/codex-resume-20261208/play-mini1-native-ui.py",
+    "role": "从原窗口探针产出的控件几何进行花田原 UI 点击",
+    "reusable": false,
+    "issue": "旧 MuMu ADB 路径、串口、安装包、Git 提交或研究槽写死。依赖旧坐标 JSON 和窗口状态。可移植版应现取几何并校验前台窗。",
+    "source_path": "build/codex-resume-20261208/play-mini1-native-ui.py",
+    "sha256": "3c144865d7fbfdbeb51549316aee7679ddce6cd331a51c0c0f0b63621840de81"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-practice-native-harness.template.lua",
+    "role": "显式目标提交和研究槽的竞技原 APK 探针调度模板",
+    "reusable": true,
+    "issue": "使用模板标记和固定槽，需以新发布清单渲染提交与槽，并保留合成标志和恢复动作。省去渲染完成的重复实例。",
+    "source_path": "build/codex-resume-20261208/arena-practice-native-harness.template.lua",
+    "sha256": "2d0a1ae9cf95c7619f85555a587ee14563dc52cf670a399cde5afbc0acf2a921"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-practice-native-lifecycle-trace.lua",
+    "role": "跟踪原大厅、布阵和弹框关闭顺序，并还原原处理器",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。仅记录生命周期及状态，无原请求体。",
+    "source_path": "build/codex-resume-20261208/arena-practice-native-lifecycle-trace.lua",
+    "sha256": "10f219349b0be4e94f034192615b934f64eac613a7d54bad10dff3fce308836c"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-practice-native-scope-check.lua",
+    "role": "观察竞技 scope、注册窗和原 UI 实际状态",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/arena-practice-native-scope-check.lua",
+    "sha256": "4e2f261318375775d235d1b30f5d5348d89de9bb23256a84c2fb0b55659302ac"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-practice-native-formation-pieces.lua",
+    "role": "枚举真实布阵可见组件和坐标以定位手势目标",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/arena-practice-native-formation-pieces.lua",
+    "sha256": "cdd22c68d8fbab512cee3a04357f721f94d0cde32b13da9b1e475d911323499b"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-practice-native-controls.lua",
+    "role": "识别竞技原窗口按钮及可见几何",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/arena-practice-native-controls.lua",
+    "sha256": "dd5387bd504419dca56027c770470995939534c70aaa42ca06df43d856c3722f"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-practice-native-end-lifecycle-research.lua",
+    "role": "在竞技失败路径结束观察、复核零写入并解除挂钩",
+    "reusable": false,
+    "issue": "依赖旧修订号、旧轨迹对象与已排除的原始请求体观察器。只复用清理和零写核验模式。",
+    "source_path": "build/codex-resume-20261208/arena-practice-native-end-lifecycle-research.lua",
+    "sha256": "a4053c782f73770d1c9a0474e31719afe65baf66925045f075af7d45067dd9cd"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-native-raw-abi-call.lua",
+    "role": "原 VM 对官方 raw TextAsset 的私环境 ABI 探测",
+    "reusable": false,
+    "issue": "必须先部署固定 ABI 探针和原物理目录，硬读历史 Mini2 槽存档做字节对照。原模块/参照档由本地准备。",
+    "source_path": "build/codex-resume-20261208/arena-native-raw-abi-call.lua",
+    "sha256": "c71eca1c81c932a40aadf0aab9d32f6a65faf76c96fc7839b0c8ec88a09b7516"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-native-solver-run.lua",
+    "role": "原 VM 运行预置竞技合成对局及检查全局、原 UI、存档不变",
+    "reusable": false,
+    "issue": "依赖旧已审组件和校准槽。会为自生成合成对局写 pb，需使用明确的合成输入与输出路径，不能拿旧本地结果分发。",
+    "source_path": "build/codex-resume-20261208/arena-native-solver-run.lua",
+    "sha256": "91f3f88f76ab07c9a938f5b066463d3f894d2339a09e2032722c064f9f199cf1"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-native-guard-cases.lua",
+    "role": "原 VM 求解的六项边界和修改量用例",
+    "reusable": false,
+    "issue": "内置超过 2^53 的合成整数；依赖既有校准、求解成功探针与固定资产，会把自生成合成结果编码到 pb；不附历史输出。",
+    "source_path": "build/codex-resume-20261208/arena-native-guard-cases.lua",
+    "sha256": "216e7c4c3f2c5074ce25e7aad800ce52239d8cfc3401791758fbc31d95f0737e"
+  },
+  {
+    "path": "research/codex-resume-20261208/arena-native-guard-postcheck.lua",
+    "role": "复核六个竞技边界结束后全局、UI 和档案无变动",
+    "reusable": false,
+    "issue": "要求同一 C# / Lua 进程中的前置竞技合成边界对象。需随改造后的运行器使用。",
+    "source_path": "build/codex-resume-20261208/arena-native-guard-postcheck.lua",
+    "sha256": "dafd09314fb108af6e8e664d242ea22154a180cefb6da567163f9f66b8a0c396"
+  },
+  {
+    "path": "research/codex-resume-20261208/local-dns-native-home-probe.lua",
+    "role": "原版经伴侣冷启后读取原主城与当前档的最小诊断探针",
+    "reusable": true,
+    "issue": "把旧槽和预期窗口变成输入。仅收集最小状态，须同时核对版本桥/网络证据。",
+    "source_path": "build/codex-resume-20261208/local-dns-native-home-probe.lua",
+    "sha256": "c61987e83ed4dfb103303f020a2404d873d9c63100087926d903d63fe8d0a352"
+  },
+  {
+    "path": "research/codex-resume-20261208/actor-ui-readonly.lua",
+    "role": "原成员 UI 的界面与控制状态诊断",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/actor-ui-readonly.lua",
+    "sha256": "e9098e7fb669480bddb11636fb6896d6e605ed62083242b03611b7c81e201cb8"
+  },
+  {
+    "path": "research/codex-resume-20261208/actor-acceptance.lua",
+    "role": "角色维护正式入口的原客户端调用和研究诊断",
+    "reusable": false,
+    "issue": "旧 actor 研究槽、固定加载文件和场景/预期状态。须用合成档和显式动作替换。舍弃 failed-private-interface 版本。",
+    "source_path": "build/codex-resume-20261208/actor-acceptance.lua",
+    "sha256": "72100660c4355099016cec9885e4083f89e2d390d3cfa9bfcabda85f78fdf793"
+  },
+  {
+    "path": "research/codex-resume-20261208/actor-cold-acceptance.lua",
+    "role": "角色设置冷启恢复与业务零写检查",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。避免把旧名称等可识别值作为公开预期。",
+    "source_path": "build/codex-resume-20261208/actor-cold-acceptance.lua",
+    "sha256": "094bc91e82e2c02cecb7763b14d75fd1c51d06fcee9be9c6ba7813c36766c0fa"
+  },
+  {
+    "path": "research/codex-resume-20261208/inspect-actor-settings.lua",
+    "role": "读取原角色设置控件和绑定状态",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。仅使用合成身份。",
+    "source_path": "build/codex-resume-20261208/inspect-actor-settings.lua",
+    "sha256": "3118e045c68c712abfe16ba831fc83dbe1edbdc91a2bc0bee6f5e557c0803321"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-acceptance-b68ed3a.lua",
+    "role": "背包原入口行为与缺证商品操作的研究验收载入器",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。只选后续已区分的旧候选版本，避免同时收集同族旧入口。",
+    "source_path": "build/codex-resume-20261208/bag-acceptance-b68ed3a.lua",
+    "sha256": "e5b950e4bc71f9b5f510e0a288b19b25653ec8cc7b874de8afe6632d8049351a"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-first-cold-acceptance.lua",
+    "role": "背包首次冷启以及对照档零写检查",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。",
+    "source_path": "build/codex-resume-20261208/bag-first-cold-acceptance.lua",
+    "sha256": "70b2114211b3bb1154a7e6b7c92b3bd06363c5d892cd3e1f421b2dcc14dd2fbd"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-read-visible-warnings.lua",
+    "role": "用实际可见文本框尺寸检查背包失败提示",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/bag-read-visible-warnings.lua",
+    "sha256": "2add688933f3e22267a07d76f977c42c69dc0b40416085e83da12711573796b2"
+  },
+  {
+    "path": "research/codex-resume-20261208/bag-exchange-hit-read.lua",
+    "role": "背包兑换窗口可见目标和点击区域检查",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/bag-exchange-hit-read.lua",
+    "sha256": "b1aa538a4fe986b0d8762d5b0d7eaa9f51a0f5f72c2b3936f8fd4ea4bbdf54be"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-acceptance.lua",
+    "role": "原主线和资源关正负对照的槽位研究入口",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。不带原始请求 pb 的观察器或旧正控回包。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-acceptance.lua",
+    "sha256": "d590dc344a5360c190b1e0103cbf5a9469fee6045deb1ac7e44ce940aa45ce73"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-arm-guard.lua",
+    "role": "资源场景原请求被拒时的零写和恢复重复入口核查",
+    "reusable": false,
+    "issue": "绑定特定场景/关卡、原派发及旧研究槽存档字节。廓清待证规则，重写为合成态测试。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-arm-guard.lua",
+    "sha256": "451cbd0882f313b66f74f3b651ea46ab787903fec43215ab47b3aab3ac54d35a"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-probe-formation.lua",
+    "role": "读取原布阵运行态以选择不越权的观测时点",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-probe-formation.lua",
+    "sha256": "2b7a83c1ba396649a546e1bbc4786ca1ac165bd1476daf02b8a5ffd03756cf2d"
+  },
+  {
+    "path": "research/codex-resume-20261208/battle-evidence-probe-ui-manager.lua",
+    "role": "原窗口管理器实际状态诊断",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/battle-evidence-probe-ui-manager.lua",
+    "sha256": "f0fdaaa61094dd7a01a7664c42a3be87123ebe22f41aa0b3b93e616fa181205b"
+  },
+  {
+    "path": "research/codex-resume-20261208/card-cold-verify.lua",
+    "role": "卡牌收集冷启后原窗口读取及业务字段差异检查",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。比较两个特定槽的旧档字节。",
+    "source_path": "build/codex-resume-20261208/card-cold-verify.lua",
+    "sha256": "dc149a014b7171187677f5a406010d24b5ebc3021e34ee6541974647d80fb79c"
+  },
+  {
+    "path": "research/codex-resume-20261208/card-verify-details.lua",
+    "role": "卡牌属性、战力与原详情 UI 对照",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。卡牌 ID 与角色状态改为参数/合成输入。",
+    "source_path": "build/codex-resume-20261208/card-verify-details.lua",
+    "sha256": "7b95893b2f083932c32bb84204ecf2fb461d9de48f60d00f9000fa553430ca0d"
+  },
+  {
+    "path": "research/codex-resume-20261208/card-verify-focus-events.lua",
+    "role": "核对关注唯一性、原 ActorData 列表排序和相关事件",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。使用合成卡池与可配置期望排序。",
+    "source_path": "build/codex-resume-20261208/card-verify-focus-events.lua",
+    "sha256": "e6f0b483a62c0421ca24a274a24ba33f7a49f608001bc52dcbc655d16c645661"
+  },
+  {
+    "path": "research/codex-resume-20261208/card-verify-growth.lua",
+    "role": "核查图鉴成长与真实属性消费者/UI 一致",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。硬编码旧成长路线、卡池及属性结果。",
+    "source_path": "build/codex-resume-20261208/card-verify-growth.lua",
+    "sha256": "cc9699732818db7745fa4b4c9b32197593a9f1080db5f11cd173eac04840fe32"
+  },
+  {
+    "path": "research/codex-resume-20261208/card-verify-rewards.lua",
+    "role": "对照原列表与业务档验证图鉴领奖和回执",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。内置旧余额、数量和固定回执定位，改用合成起始态。",
+    "source_path": "build/codex-resume-20261208/card-verify-rewards.lua",
+    "sha256": "fef1251106ad5e5ead973a6f94218e28a579c67a866cd98aab1cefaa28cc6d40"
+  },
+  {
+    "path": "research/codex-resume-20261208/card-short-reason-native.lua",
+    "role": "校验短拒绝理由在原 UI 中的可见尺寸和业务零写",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。旧槽存档路径改为调用方提供。",
+    "source_path": "build/codex-resume-20261208/card-short-reason-native.lua",
+    "sha256": "bdf7fc378126b411a12420f0cc65d91086fd3d39a8bd70cab991ce11149cbc53"
+  },
+  {
+    "path": "research/codex-resume-20261208/expedition-native-rejections.lua",
+    "role": "探索入口的原 UI 拒绝、按钮恢复和零写边界",
+    "reusable": false,
+    "issue": "绑定旧 research 现场、前序观察器和特定场景；改用只读元数据观察器。",
+    "source_path": "build/codex-resume-20261208/expedition-native-rejections.lua",
+    "sha256": "598eb0724e5a16039cd4f308c6bc40e7030e5d5a50980feba7c9964184609ee6"
+  },
+  {
+    "path": "research/codex-resume-20261208/expedition-native-battle-rejections.lua",
+    "role": "探索战斗准备与挑战拒绝，检查未生成业务写入",
+    "reusable": false,
+    "issue": "依赖旧研究槽、前序观察器和固定旧探索回执。",
+    "source_path": "build/codex-resume-20261208/expedition-native-battle-rejections.lua",
+    "sha256": "2b48a0a384b1dc6a0e4b3596eb4f848fd7b97419adcedf6c909a6f23b7aca5de"
+  },
+  {
+    "path": "research/codex-resume-20261208/expedition-318-native-return.lua",
+    "role": "原探索关撤回与主界面恢复，检查结果与写入",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。要求特定 318 存档进度与原窗口。",
+    "source_path": "build/codex-resume-20261208/expedition-318-native-return.lua",
+    "sha256": "cc667b9f317f7471c2dfb110e4c3a034d9a5d37a2d9398a52d21e89b4e2a2682"
+  },
+  {
+    "path": "research/codex-resume-20261208/frost-acceptance.lua",
+    "role": "霜冻原 UI 的领奖、结算与幂等验收",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。在旧研究档执行写入或已知回执重放；由操作者显式选合成槽并核对预期修订、幂等和回退。",
+    "source_path": "build/codex-resume-20261208/frost-acceptance.lua",
+    "sha256": "99d5341e89622170e1e9bcd9e99060a743d82ad3253eee7e60a5affe49a78897"
+  },
+  {
+    "path": "research/codex-resume-20261208/frost-cold-acceptance.lua",
+    "role": "霜冻冷启恢复和重复请求对照",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。在旧研究档执行写入或已知回执重放；由操作者显式选合成槽并核对预期修订、幂等和回退。",
+    "source_path": "build/codex-resume-20261208/frost-cold-acceptance.lua",
+    "sha256": "52c0927dae802eb66cd896532dcda44b6593209652b139050c65618c30e9a6e2"
+  },
+  {
+    "path": "research/codex-resume-20261208/frost-index-acceptance.lua",
+    "role": "霜冻候选档索引与重启后的历史回执验证",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。在旧研究档执行写入或已知回执重放；由操作者显式选合成槽并核对预期修订、幂等和回退。",
+    "source_path": "build/codex-resume-20261208/frost-index-acceptance.lua",
+    "sha256": "394f52b2a2b77ceb045dd8a0dd4f988475e1fd50b9aaf59f9fe812ba2f4f58ce"
+  },
+  {
+    "path": "research/codex-resume-20261208/gacha-evidence-fixture-currency.lua",
+    "role": "只在合成研究标记下幂等注入本地抽卡测试货币",
+    "reusable": false,
+    "issue": "在旧研究档执行写入或已知回执重放；由操作者显式选合成槽并核对预期修订、幂等和回退。旧研究槽名和道具数固定，不能当正式资源操作。",
+    "source_path": "build/codex-resume-20261208/gacha-evidence-fixture-currency.lua",
+    "sha256": "ec7456551450987e6c386e0393d0e8430ef9103a390a057de08d43cf8d0e44a5"
+  },
+  {
+    "path": "research/codex-resume-20261208/gacha-evidence-reason-geometry.lua",
+    "role": "读真实招募缺证拒绝提示的绘制边界",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/gacha-evidence-reason-geometry.lua",
+    "sha256": "978a9a6269d09277b667e57397362db8db65145db67d2481794726fcf8fdaa70"
+  },
+  {
+    "path": "research/codex-resume-20261208/historical-market-acceptance.lua",
+    "role": "原历史集市用户流程的研究载入器",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。",
+    "source_path": "build/codex-resume-20261208/historical-market-acceptance.lua",
+    "sha256": "e728b64b00deacc8feed31cfbef5200b43cb35ca0289f8de9d8d3502f9012400"
+  },
+  {
+    "path": "research/codex-resume-20261208/market-native-controls.lua",
+    "role": "探测原历史页市集按钮几何和启用状态",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/market-native-controls.lua",
+    "sha256": "54007dfd7f18687b0ac2e609d2d165f025575835bdc0409ce26561641604adad"
+  },
+  {
+    "path": "research/codex-resume-20261208/market-arm-deferred.lua",
+    "role": "测原集市异步回调，观察目标窗关闭后的消费状态",
+    "reusable": false,
+    "issue": "依赖固定旧的后续捕获物和单次研究时序；只保留回调观测与结束恢复思路。",
+    "source_path": "build/codex-resume-20261208/market-arm-deferred.lua",
+    "sha256": "cf50456541e3cc6d2b018b5c7dabfc5e82d926f1bbd59363387e8cef6b0d22d5"
+  },
+  {
+    "path": "research/codex-resume-20261208/historical-mini1-acceptance.lua",
+    "role": "花田原 APK 验收的合成槽研究载入器",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。",
+    "source_path": "build/codex-resume-20261208/historical-mini1-acceptance.lua",
+    "sha256": "2846e9ad0dc20eba9826d1b480cef3170bd52b0b19223d7c4aea8ff5e0668dc5"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-window-lifecycle-audit.lua",
+    "role": "记录原倒计时与提交窗进入和关闭生命周期",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/mini1-window-lifecycle-audit.lua",
+    "sha256": "fd6518b52a553fc3b88feeb47adb4887bd77429af7466ef3cdfc553409567691"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-native-close-order-calibration.lua",
+    "role": "跟踪花田已挂原过渡和结束事件，复核关闭回调顺序",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。先运行 lifecycle audit 并复核新局状态。",
+    "source_path": "build/codex-resume-20261208/mini1-native-close-order-calibration.lua",
+    "sha256": "740de020d3541012b4b4e5ce8b6d7361a13e032483fee05d5768b859067d868f"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-native-countdown-order-watch.lua",
+    "role": "记录原倒计时界面生命周期中的动作与 UI 先后",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/mini1-native-countdown-order-watch.lua",
+    "sha256": "2b74608ebbb8d43e5516d307da32eff257f90bfa453b5dc7595d57a6137f327c"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-calibration-cleanup.lua",
+    "role": "移除花田校准阶段的临时观察、还原原回调",
+    "reusable": false,
+    "issue": "固定依赖前序校准对象与窗口。应和参数化校准工具配套。",
+    "source_path": "build/codex-resume-20261208/mini1-calibration-cleanup.lua",
+    "sha256": "461e20420af3bae191ce162368e84c40d2f533b6a93c5a2fa8c30b26b612962c"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-native-game-controls.lua",
+    "role": "从原花田窗口采集可见控件以驱动实际点击",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/mini1-native-game-controls.lua",
+    "sha256": "ced5b315ac98279af54bafa81322839c9bfafe83f9ee35f7163d2c683a9e984d"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-native-natural-result.lua",
+    "role": "读取花田实际自然结束的本轮结果与界面",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/mini1-native-natural-result.lua",
+    "sha256": "835c47592cd2a0dd2fb212fe815e52c12c1a65eb91bc217f30bd9aa41194321b"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-native-records-check.lua",
+    "role": "校验原花田记录窗口和当前本地业务记录",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。",
+    "source_path": "build/codex-resume-20261208/mini1-native-records-check.lua",
+    "sha256": "11ff83507dcdb7ba7c370f03063434d2b878dc408065a241bfbed3358266cfbc"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini1-finish-native-acceptance.lua",
+    "role": "花田完整阶段后复核回执、清理探针并保持原功能",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。另依赖已排除的原始请求体观察器。",
+    "source_path": "build/codex-resume-20261208/mini1-finish-native-acceptance.lua",
+    "sha256": "88a1d4dbb3776a123cb9520fd0d641756e46d0f31bd115430fae3ce34db1c543"
+  },
+  {
+    "path": "research/codex-resume-20261208/historical-mini2-c01-acceptance.lua",
+    "role": "合成大西瓜短帧保护专用研究载入器",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。保留后续 c01 入口；未再列同族早期通用入口。",
+    "source_path": "build/codex-resume-20261208/historical-mini2-c01-acceptance.lua",
+    "sha256": "510e7bdfca6350cf47eaaa7b1e2504848a1f9279cf8d9e5781ab7035001e8d54"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-guard-native-audit.lua",
+    "role": "观察当前真实 physics world 与短帧保护，检查是否误挂另一实例",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。依赖历史物理观察对象，应改用只记录物理状态的提供器。",
+    "source_path": "build/codex-resume-20261208/mini2-guard-native-audit.lua",
+    "sha256": "7ad96d7bf1b56e94bf6b326634d000f558afefea94c8753f603a5a1c5d271c91"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-native-physics-diagnostics.lua",
+    "role": "读取原物理缩放、边界和屏幕映射并记录参数",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/mini2-native-physics-diagnostics.lua",
+    "sha256": "3efc827a9367ec79f743231a438b5a9c7579e2a19084fcd7784bd4f07e67d893"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-guard-audit-status.lua",
+    "role": "报告短帧过滤与 World 实例运行状态",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。依赖同一进程中的 guard audit。",
+    "source_path": "build/codex-resume-20261208/mini2-guard-audit-status.lua",
+    "sha256": "385267e07a28865314ba79982d2b5e29b1b5985a1bf8847691f29c209131ca2e"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-capture-wall-escape.lua",
+    "role": "复制物理世界、果实与接触几何，诊断穿墙",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。仅面向合成局的物理快照；无网络抓包输入。历史输出另行排除。",
+    "source_path": "build/codex-resume-20261208/mini2-capture-wall-escape.lua",
+    "sha256": "6a952779f69906f92b2d87395bba53c94a506711d9fe84d391b36141e95db96a"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-third-start-observer.lua",
+    "role": "检查第三次启动被拒时界面与档案/物理实例不变",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。另需改造记录元数据的原观察器。",
+    "source_path": "build/codex-resume-20261208/mini2-third-start-observer.lua",
+    "sha256": "326d249abf8006d4f1cd10ad5014075a76602271f35aa0ffb513860bb9cde1d9"
+  },
+  {
+    "path": "research/codex-resume-20261208/mini2-finish-native-acceptance.lua",
+    "role": "短帧候选完成后清理研究钩子、核写入和状态",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。另依赖已排除的原始请求体观察器。",
+    "source_path": "build/codex-resume-20261208/mini2-finish-native-acceptance.lua",
+    "sha256": "e5072b906b7971fc7bdfba784ab0448f3bd9564ab17d9c262b5ecdc1e6f1cd8a"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-preferences-acceptance.lua",
+    "role": "原音乐偏好研究载入器及槽位保护",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。",
+    "source_path": "build/codex-resume-20261208/music-preferences-acceptance.lua",
+    "sha256": "ef4e94908ca4e097801125cd06acd43561333fb3d360ff1ab202ad7908307488"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-native-controls.lua",
+    "role": "报告原音乐页控件可见性和坐标",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/music-native-controls.lua",
+    "sha256": "f3b703e5276f02216cb61b881368248640b752bf9a6efcef8f523e52dfeb61a9"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-native-playback-state.lua",
+    "role": "读取原播放器当前播放及界面状态",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/music-native-playback-state.lua",
+    "sha256": "cc1941c7187c31024a65c39792c468437e9aba0c1a4632a94240ce335b5bd660"
+  },
+  {
+    "path": "research/codex-resume-20261208/music-cold-diff.lua",
+    "role": "对比音乐变更文件与冷启前后档案的字段差异",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。输入是旧档，公开版用操作者提供的合成/私有本地档并禁打印个人值。",
+    "source_path": "build/codex-resume-20261208/music-cold-diff.lua",
+    "sha256": "495a7969cb6989d0567ffb6b0a779b78206b76422f32cf12c8874ad1ae7b6bfd"
+  },
+  {
+    "path": "research/codex-resume-20261208/native-waiter-top-window.lua",
+    "role": "局部诊断原 MsgWaiter 前台窗与挂等待时的状态",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。显式创建再移除测试 waiter；不能在正式档保留挂钩。",
+    "source_path": "build/codex-resume-20261208/native-waiter-top-window.lua",
+    "sha256": "388e0f83604e8bc2d7df55c3242aa288410cf4a46bf8f879e507fdd5568bc6d5"
+  },
+  {
+    "path": "research/codex-resume-20261208/read-warning-geometry.lua",
+    "role": "核对原提示气泡及文字真实可见区域",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/read-warning-geometry.lua",
+    "sha256": "818a36cbf132bf177c5d10d504a39e8e5e51fa6ebc370c1ca916d9f6ccc365c3"
+  },
+  {
+    "path": "research/codex-resume-20261208/seal-ui-timing-sim.lua",
+    "role": "无设备的原纹章 UI 时延模拟，受控原回调和虚拟时钟",
+    "reusable": true,
+    "issue": "接收本地 game-source-134405 原模块，不复制原模块；内含自写 UI/wire 替身。",
+    "source_path": "build/codex-resume-20261208/seal-ui-timing-sim.lua",
+    "sha256": "e8b44f801506b55f47678904b27ace6b3145cbcbfe0f542db7a9c1845a7ad017"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-acceptance.lua",
+    "role": "原纹章界面成长研究载入器",
+    "reusable": false,
+    "issue": "绑定旧研究槽/期次、既有业务状态或预期存档；换合成研究槽和参数化预期。无旧私档样本随源发布。",
+    "source_path": "build/codex-resume-20261208/seals-ui-acceptance.lua",
+    "sha256": "f759892e89c3378266924b1acb9e9ebbe9d6264ee9ca509b0c325b5c19c20971"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-state-probe.lua",
+    "role": "原纹章 UI 的实际状态与消费者内部变量诊断",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。",
+    "source_path": "build/codex-resume-20261208/seals-ui-state-probe.lua",
+    "sha256": "86e71fa33f0470cb484add0609220a644addf8741dda79ead5c4b54f43b4ef22"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-time-one-growth-unity.lua",
+    "role": "单次真实纹章成长请求用 Unity 时钟测耗时",
+    "reusable": true,
+    "issue": "原 APK 研究载入器回调。与原窗口阶段及内部 Lua 函数绑定，先建立合成研究槽，再恢复临时挂钩。包裹实际本地写请求；测试前备份合成档，仅计量，不替操作者触发成长。优先使用此版避免依赖额外 Stopwatch。",
+    "source_path": "build/codex-resume-20261208/seals-ui-time-one-growth-unity.lua",
+    "sha256": "1abc1a2eee25f75caf324fef48831e344424c38aed092471d123fd20afbbbdde"
+  },
+  {
+    "path": "research/codex-resume-20261208/seals-ui-remove-timing.lua",
+    "role": "解除纹章时序和性能测量挂钩",
+    "reusable": false,
+    "issue": "清理脚本引用研究过程中固定全局和包装对象；同版本安装/清理配对，不能在别的会话直接执行。",
+    "source_path": "build/codex-resume-20261208/seals-ui-remove-timing.lua",
+    "sha256": "e004cb52f05de66e6996b3878a7017a230af30cb7c8b1fa13064cfd2a8bc5c84"
+  }
+]

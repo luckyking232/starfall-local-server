@@ -1,0 +1,2255 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 331,
+      "sha256": "e25307bd96ac743a895c2e9277e061807b47db742c41665bd448ea547124df96"
+    },
+    {
+      "path": "HISTORY.md",
+      "bytes": 7167,
+      "sha256": "28fe28600ae35ccdd46c652025b08e0c544eeff7a71a61fe86a19fedaef01ae7"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5571,
+      "sha256": "a1b43d83f4fdcf573ea9b5bf9a77ae60955b1c75366178daeaaa764930ee137b"
+    },
+    {
+      "path": "VERIFICATION.md",
+      "bytes": 938,
+      "sha256": "f1a93e27defe01c894e246b0a0db4b1a1e7bbe1123831d652f39f013f3cb31cd"
+    },
+    {
+      "path": "candidates/arena-native-lifecycle-overlay/patches/lua/OfflineArena.lua",
+      "bytes": 26805,
+      "sha256": "33dfff4898ca25375a09557631a93b5e51e230e9d0b81673db1f61560f16aa60"
+    },
+    {
+      "path": "candidates/arena-native-lifecycle-overlay/patches/lua/OfflineArenaTransport.lua",
+      "bytes": 17836,
+      "sha256": "ef6ffdf0db4a903f32425e2173c51653af14abc1992777f3c153b4274ae185f1"
+    },
+    {
+      "path": "candidates/arena-native-lifecycle-overlay/patches/lua/OfflineArenaUI.lua",
+      "bytes": 24518,
+      "sha256": "09d29218155f7dd2041200ff35fc394e6ff73b07bf112eb8192516ea669f2264"
+    },
+    {
+      "path": "candidates/arena-native-lifecycle-overlay/tests/lua/offline_arena_test.lua",
+      "bytes": 50913,
+      "sha256": "fecd3d476119bbd048351823ce73f85ef54b47456b756e3f876d1191bffa86fa"
+    },
+    {
+      "path": "candidates/arena-native-lifecycle-overlay/tests/test_offline_arena_lua.py",
+      "bytes": 1447,
+      "sha256": "a91dea4aa24bcf81918cc4f2515a03ca375523e400aab686a38cb2df1e5cc754"
+    },
+    {
+      "path": "candidates/arena-native-lifecycle-report.md",
+      "bytes": 6027,
+      "sha256": "0c1bd52f839dfb140ac967dca59a0cbd7acab5f8b3ea4358ef426c6e6e45569c"
+    },
+    {
+      "path": "candidates/arena-native-lifecycle.patch",
+      "bytes": 52994,
+      "sha256": "979cb0206dee0af5cac2222dc69fd8e8578c0ba6985842f36a3cdd1620c00bde"
+    },
+    {
+      "path": "evidence/initial-publication-check.md",
+      "bytes": 2782,
+      "sha256": "11a8015f5d75ef282d02a41ec77cd07c64bd26b0f9915492b452c32971a4d0e1"
+    },
+    {
+      "path": "evidence/takeover-ACCEPTANCE.md",
+      "bytes": 13076,
+      "sha256": "a5a8a7b96f3d4f709191afc2a6c2667d729116b54e15bff1e326002f76e7dc46"
+    },
+    {
+      "path": "evidence/takeover-VERIFICATION.md",
+      "bytes": 4409,
+      "sha256": "8fa3b0c12a5f43771ba9e2f96c553ca630e1b013fb507e4c40117b7730b8d128"
+    },
+    {
+      "path": "reproduction/BatchDecompile.java",
+      "bytes": 1466,
+      "sha256": "79749c26b8b37504a03e39e948ad2d40048e1252dc9c3fadb4e603bee1c16cb7"
+    },
+    {
+      "path": "reproduction/IMPLEMENTATION.md",
+      "bytes": 12048,
+      "sha256": "d0d7ad30916d1be300ddc3c04ff55c8463db3e9b43a785182fe97cd8cd3f7cd7"
+    },
+    {
+      "path": "reproduction/INPUTS.json",
+      "bytes": 2322,
+      "sha256": "1e9b84ce425f71bc64413cdcb26e60c2ff6861bb66e0bc567649170e54ffe260"
+    },
+    {
+      "path": "reproduction/build-requirements.lock",
+      "bytes": 157,
+      "sha256": "ea388d62138f1da798179f6738a3bdbf99d605a2bb186cddbd666e22961cae8c"
+    },
+    {
+      "path": "reproduction/frozen-snapshot.json",
+      "bytes": 4537596,
+      "sha256": "c6d6480faf9d477910d8d69f07168a06d0749d7818d6aa049e72419cda0bc595"
+    },
+    {
+      "path": "reproduction/opmap",
+      "bytes": 1328,
+      "sha256": "f3c700dcf890152a2d4461b5da1912d8d56692a7deb97fb4d9670aee1f58f859"
+    },
+    {
+      "path": "reproduction/protocol/descriptor.json",
+      "bytes": 329624,
+      "sha256": "9f4bfddce967797b8d82cb83b190ab8e89049e33045c4e9c335f52703bc51481"
+    },
+    {
+      "path": "reproduction/protocol/schema.proto",
+      "bytes": 343380,
+      "sha256": "41c8fbf3894ee81affcfa81f223bb0c79fb508f41128d7ca33bbe74f14f56dc4"
+    },
+    {
+      "path": "reproduction/reproduce.py",
+      "bytes": 41948,
+      "sha256": "679637a72b2241be96a670762569f442dea86a66126075fc74c81aa32508e34b"
+    },
+    {
+      "path": "reproduction/requirements.lock",
+      "bytes": 2092,
+      "sha256": "9db0c917c47daac157b572bf1bf5de194da21d192b1651ed38bc333c0e1d85df"
+    },
+    {
+      "path": "reproduction/support/extract_protocol.lua",
+      "bytes": 1753,
+      "sha256": "45b16f8120e10ec2e769ba44b27f0f327c9e062e5819ccd0475918cce53bff01"
+    },
+    {
+      "path": "reproduction/support/headless_compat.lua",
+      "bytes": 1263,
+      "sha256": "ceed4308a23010c222baf423dfdc54cffdabc1327ac7068f42ff2948df3863a8"
+    },
+    {
+      "path": "reproduction/support/solver_control.lua",
+      "bytes": 2882,
+      "sha256": "a13a99288cab8202531bc4f1cfdee71b68ecfb58f92636a437b8743ee05273fb"
+    },
+    {
+      "path": "reproduction/test_reproduce.py",
+      "bytes": 8028,
+      "sha256": "bec4346e5bce58a477a003a30ff742ba3a7faba77744443092c025c480a4b8f4"
+    },
+    {
+      "path": "reproduction/third_party/unluac/authors.txt",
+      "bytes": 153,
+      "sha256": "98982e119afecfae4cd661de4d0661cf79c1f9d3a35c792dfe708a0174cf3811"
+    },
+    {
+      "path": "reproduction/third_party/unluac/license.txt",
+      "bytes": 1109,
+      "sha256": "37c47e72083e88b1c9b85c784298e93eee862c741a5f6f1210365bbe007975cf"
+    },
+    {
+      "path": "reproduction/third_party/unluac/unluac.jar",
+      "bytes": 796256,
+      "sha256": "98be0fa84ac73ca66dce2842a2e4512226f4c611b6500dc96415571fc5538fcc"
+    },
+    {
+      "path": "reproduction/toolchain.json",
+      "bytes": 1918,
+      "sha256": "79a172cdebff63c7f72bd41f63aad14b1775296507d3f645d5fbbea3e67575a4"
+    },
+    {
+      "path": "research/INDEX.json",
+      "bytes": 45090,
+      "sha256": "e9e908ec1785f64b7c874d3b25ae105194045119a87d7cc8cb57e4b99ab3e355"
+    },
+    {
+      "path": "research/README.md",
+      "bytes": 892,
+      "sha256": "53ee26d0757134d8ac8b49ecfeae2b6485e5a6ec708f2602228eebd6a81d863c"
+    },
+    {
+      "path": "research/codex-arena-native-codec-compare/compare.py",
+      "bytes": 9076,
+      "sha256": "f9de37c5fbee99c95d1187a6a52305e5eb91a320a2c62d03d852e929c3976e90"
+    },
+    {
+      "path": "research/codex-arena-native-codec-compare/produce_host.lua",
+      "bytes": 2717,
+      "sha256": "01d67512883f7ba4b0d667e88309e574f5306697d51104d6e3372ffe22f2aee2"
+    },
+    {
+      "path": "research/codex-resume-20261208/actor-acceptance.lua",
+      "bytes": 3924,
+      "sha256": "72100660c4355099016cec9885e4083f89e2d390d3cfa9bfcabda85f78fdf793"
+    },
+    {
+      "path": "research/codex-resume-20261208/actor-cold-acceptance.lua",
+      "bytes": 3060,
+      "sha256": "094bc91e82e2c02cecb7763b14d75fd1c51d06fcee9be9c6ba7813c36766c0fa"
+    },
+    {
+      "path": "research/codex-resume-20261208/actor-ui-readonly.lua",
+      "bytes": 1269,
+      "sha256": "e9098e7fb669480bddb11636fb6896d6e605ed62083242b03611b7c81e201cb8"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-native-guard-cases.lua",
+      "bytes": 6959,
+      "sha256": "216e7c4c3f2c5074ce25e7aad800ce52239d8cfc3401791758fbc31d95f0737e"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-native-guard-postcheck.lua",
+      "bytes": 731,
+      "sha256": "dafd09314fb108af6e8e664d242ea22154a180cefb6da567163f9f66b8a0c396"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-native-raw-abi-call.lua",
+      "bytes": 980,
+      "sha256": "c71eca1c81c932a40aadf0aab9d32f6a65faf76c96fc7839b0c8ec88a09b7516"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-native-solver-run.lua",
+      "bytes": 3703,
+      "sha256": "91f3f88f76ab07c9a938f5b066463d3f894d2339a09e2032722c064f9f199cf1"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-practice-native-controls.lua",
+      "bytes": 3937,
+      "sha256": "dd5387bd504419dca56027c770470995939534c70aaa42ca06df43d856c3722f"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-practice-native-end-lifecycle-research.lua",
+      "bytes": 602,
+      "sha256": "a4053c782f73770d1c9a0474e31719afe65baf66925045f075af7d45067dd9cd"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-practice-native-formation-pieces.lua",
+      "bytes": 2261,
+      "sha256": "cdd22c68d8fbab512cee3a04357f721f94d0cde32b13da9b1e475d911323499b"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-practice-native-harness.template.lua",
+      "bytes": 1541,
+      "sha256": "2d0a1ae9cf95c7619f85555a587ee14563dc52cf670a399cde5afbc0acf2a921"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-practice-native-lifecycle-trace.lua",
+      "bytes": 1645,
+      "sha256": "10f219349b0be4e94f034192615b934f64eac613a7d54bad10dff3fce308836c"
+    },
+    {
+      "path": "research/codex-resume-20261208/arena-practice-native-scope-check.lua",
+      "bytes": 1400,
+      "sha256": "4e2f261318375775d235d1b30f5d5348d89de9bb23256a84c2fb0b55659302ac"
+    },
+    {
+      "path": "research/codex-resume-20261208/bag-acceptance-b68ed3a.lua",
+      "bytes": 4449,
+      "sha256": "e5b950e4bc71f9b5f510e0a288b19b25653ec8cc7b874de8afe6632d8049351a"
+    },
+    {
+      "path": "research/codex-resume-20261208/bag-exchange-hit-read.lua",
+      "bytes": 1869,
+      "sha256": "b1aa538a4fe986b0d8762d5b0d7eaa9f51a0f5f72c2b3936f8fd4ea4bbdf54be"
+    },
+    {
+      "path": "research/codex-resume-20261208/bag-first-cold-acceptance.lua",
+      "bytes": 2109,
+      "sha256": "70b2114211b3bb1154a7e6b7c92b3bd06363c5d892cd3e1f421b2dcc14dd2fbd"
+    },
+    {
+      "path": "research/codex-resume-20261208/bag-read-visible-warnings.lua",
+      "bytes": 762,
+      "sha256": "2add688933f3e22267a07d76f977c42c69dc0b40416085e83da12711573796b2"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-evidence-acceptance.lua",
+      "bytes": 1398,
+      "sha256": "d590dc344a5360c190b1e0103cbf5a9469fee6045deb1ac7e44ce940aa45ce73"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-evidence-arm-guard.lua",
+      "bytes": 1376,
+      "sha256": "451cbd0882f313b66f74f3b651ea46ab787903fec43215ab47b3aab3ac54d35a"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-evidence-probe-formation.lua",
+      "bytes": 467,
+      "sha256": "2b7a83c1ba396649a546e1bbc4786ca1ac165bd1476daf02b8a5ffd03756cf2d"
+    },
+    {
+      "path": "research/codex-resume-20261208/battle-evidence-probe-ui-manager.lua",
+      "bytes": 1727,
+      "sha256": "f0fdaaa61094dd7a01a7664c42a3be87123ebe22f41aa0b3b93e616fa181205b"
+    },
+    {
+      "path": "research/codex-resume-20261208/card-cold-verify.lua",
+      "bytes": 3230,
+      "sha256": "dc149a014b7171187677f5a406010d24b5ebc3021e34ee6541974647d80fb79c"
+    },
+    {
+      "path": "research/codex-resume-20261208/card-short-reason-native.lua",
+      "bytes": 1447,
+      "sha256": "bdf7fc378126b411a12420f0cc65d91086fd3d39a8bd70cab991ce11149cbc53"
+    },
+    {
+      "path": "research/codex-resume-20261208/card-verify-details.lua",
+      "bytes": 1267,
+      "sha256": "7b95893b2f083932c32bb84204ecf2fb461d9de48f60d00f9000fa553430ca0d"
+    },
+    {
+      "path": "research/codex-resume-20261208/card-verify-focus-events.lua",
+      "bytes": 1053,
+      "sha256": "e6f0b483a62c0421ca24a274a24ba33f7a49f608001bc52dcbc655d16c645661"
+    },
+    {
+      "path": "research/codex-resume-20261208/card-verify-growth.lua",
+      "bytes": 1047,
+      "sha256": "cc9699732818db7745fa4b4c9b32197593a9f1080db5f11cd173eac04840fe32"
+    },
+    {
+      "path": "research/codex-resume-20261208/card-verify-rewards.lua",
+      "bytes": 693,
+      "sha256": "fef1251106ad5e5ead973a6f94218e28a579c67a866cd98aab1cefaa28cc6d40"
+    },
+    {
+      "path": "research/codex-resume-20261208/cold-market-device.py",
+      "bytes": 2307,
+      "sha256": "1c92ab15a6c6dc55ade0c44103b17d43151148af73be38d301b59a715aecec27"
+    },
+    {
+      "path": "research/codex-resume-20261208/expedition-318-native-return.lua",
+      "bytes": 2932,
+      "sha256": "cc667b9f317f7471c2dfb110e4c3a034d9a5d37a2d9398a52d21e89b4e2a2682"
+    },
+    {
+      "path": "research/codex-resume-20261208/expedition-native-battle-rejections.lua",
+      "bytes": 1371,
+      "sha256": "2b48a0a384b1dc6a0e4b3596eb4f848fd7b97419adcedf6c909a6f23b7aca5de"
+    },
+    {
+      "path": "research/codex-resume-20261208/expedition-native-rejections.lua",
+      "bytes": 2035,
+      "sha256": "598eb0724e5a16039cd4f308c6bc40e7030e5d5a50980feba7c9964184609ee6"
+    },
+    {
+      "path": "research/codex-resume-20261208/frost-acceptance.lua",
+      "bytes": 3033,
+      "sha256": "99d5341e89622170e1e9bcd9e99060a743d82ad3253eee7e60a5affe49a78897"
+    },
+    {
+      "path": "research/codex-resume-20261208/frost-cold-acceptance.lua",
+      "bytes": 2929,
+      "sha256": "52c0927dae802eb66cd896532dcda44b6593209652b139050c65618c30e9a6e2"
+    },
+    {
+      "path": "research/codex-resume-20261208/frost-index-acceptance.lua",
+      "bytes": 3407,
+      "sha256": "394f52b2a2b77ceb045dd8a0dd4f988475e1fd50b9aaf59f9fe812ba2f4f58ce"
+    },
+    {
+      "path": "research/codex-resume-20261208/gacha-evidence-fixture-currency.lua",
+      "bytes": 1056,
+      "sha256": "ec7456551450987e6c386e0393d0e8430ef9103a390a057de08d43cf8d0e44a5"
+    },
+    {
+      "path": "research/codex-resume-20261208/gacha-evidence-reason-geometry.lua",
+      "bytes": 967,
+      "sha256": "978a9a6269d09277b667e57397362db8db65145db67d2481794726fcf8fdaa70"
+    },
+    {
+      "path": "research/codex-resume-20261208/historical-market-acceptance.lua",
+      "bytes": 1410,
+      "sha256": "e728b64b00deacc8feed31cfbef5200b43cb35ca0289f8de9d8d3502f9012400"
+    },
+    {
+      "path": "research/codex-resume-20261208/historical-mini1-acceptance.lua",
+      "bytes": 1408,
+      "sha256": "2846e9ad0dc20eba9826d1b480cef3170bd52b0b19223d7c4aea8ff5e0668dc5"
+    },
+    {
+      "path": "research/codex-resume-20261208/historical-mini2-c01-acceptance.lua",
+      "bytes": 1408,
+      "sha256": "510e7bdfca6350cf47eaaa7b1e2504848a1f9279cf8d9e5781ab7035001e8d54"
+    },
+    {
+      "path": "research/codex-resume-20261208/inspect-actor-settings.lua",
+      "bytes": 1698,
+      "sha256": "3118e045c68c712abfe16ba831fc83dbe1edbdc91a2bc0bee6f5e557c0803321"
+    },
+    {
+      "path": "research/codex-resume-20261208/local-dns-native-home-probe.lua",
+      "bytes": 508,
+      "sha256": "c61987e83ed4dfb103303f020a2404d873d9c63100087926d903d63fe8d0a352"
+    },
+    {
+      "path": "research/codex-resume-20261208/make-reviewed-release.py",
+      "bytes": 1799,
+      "sha256": "dd0dd7c4904b77fffdfe6b06424fb15239b6a953fd7d8b449d9fa3d9b275d55b"
+    },
+    {
+      "path": "research/codex-resume-20261208/market-arm-deferred.lua",
+      "bytes": 1450,
+      "sha256": "cf50456541e3cc6d2b018b5c7dabfc5e82d926f1bbd59363387e8cef6b0d22d5"
+    },
+    {
+      "path": "research/codex-resume-20261208/market-native-controls.lua",
+      "bytes": 2185,
+      "sha256": "54007dfd7f18687b0ac2e609d2d165f025575835bdc0409ce26561641604adad"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-calibration-cleanup.lua",
+      "bytes": 1988,
+      "sha256": "461e20420af3bae191ce162368e84c40d2f533b6a93c5a2fa8c30b26b612962c"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-finish-native-acceptance.lua",
+      "bytes": 2501,
+      "sha256": "88a1d4dbb3776a123cb9520fd0d641756e46d0f31bd115430fae3ce34db1c543"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-native-close-order-calibration.lua",
+      "bytes": 1498,
+      "sha256": "740de020d3541012b4b4e5ce8b6d7361a13e032483fee05d5768b859067d868f"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-native-countdown-order-watch.lua",
+      "bytes": 973,
+      "sha256": "2b74608ebbb8d43e5516d307da32eff257f90bfa453b5dc7595d57a6137f327c"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-native-game-controls.lua",
+      "bytes": 1317,
+      "sha256": "ced5b315ac98279af54bafa81322839c9bfafe83f9ee35f7163d2c683a9e984d"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-native-natural-result.lua",
+      "bytes": 1687,
+      "sha256": "835c47592cd2a0dd2fb212fe815e52c12c1a65eb91bc217f30bd9aa41194321b"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-native-records-check.lua",
+      "bytes": 826,
+      "sha256": "11ff83507dcdb7ba7c370f03063434d2b878dc408065a241bfbed3358266cfbc"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini1-window-lifecycle-audit.lua",
+      "bytes": 988,
+      "sha256": "fd6518b52a553fc3b88feeb47adb4887bd77429af7466ef3cdfc553409567691"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-capture-wall-escape.lua",
+      "bytes": 4505,
+      "sha256": "6a952779f69906f92b2d87395bba53c94a506711d9fe84d391b36141e95db96a"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-finish-native-acceptance.lua",
+      "bytes": 2466,
+      "sha256": "e5072b906b7971fc7bdfba784ab0448f3bd9564ab17d9c262b5ecdc1e6f1cd8a"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-guard-audit-status.lua",
+      "bytes": 1427,
+      "sha256": "385267e07a28865314ba79982d2b5e29b1b5985a1bf8847691f29c209131ca2e"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-guard-native-audit.lua",
+      "bytes": 3559,
+      "sha256": "7ad96d7bf1b56e94bf6b326634d000f558afefea94c8753f603a5a1c5d271c91"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-native-physics-diagnostics.lua",
+      "bytes": 1754,
+      "sha256": "3efc827a9367ec79f743231a438b5a9c7579e2a19084fcd7784bd4f07e67d893"
+    },
+    {
+      "path": "research/codex-resume-20261208/mini2-third-start-observer.lua",
+      "bytes": 1737,
+      "sha256": "326d249abf8006d4f1cd10ad5014075a76602271f35aa0ffb513860bb9cde1d9"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-cold-diff.lua",
+      "bytes": 1244,
+      "sha256": "495a7969cb6989d0567ffb6b0a779b78206b76422f32cf12c8874ad1ae7b6bfd"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-native-controls.lua",
+      "bytes": 813,
+      "sha256": "f3b703e5276f02216cb61b881368248640b752bf9a6efcef8f523e52dfeb61a9"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-native-playback-state.lua",
+      "bytes": 1661,
+      "sha256": "cc1941c7187c31024a65c39792c468437e9aba0c1a4632a94240ce335b5bd660"
+    },
+    {
+      "path": "research/codex-resume-20261208/music-preferences-acceptance.lua",
+      "bytes": 1399,
+      "sha256": "ef4e94908ca4e097801125cd06acd43561333fb3d360ff1ab202ad7908307488"
+    },
+    {
+      "path": "research/codex-resume-20261208/native-waiter-top-window.lua",
+      "bytes": 1044,
+      "sha256": "388e0f83604e8bc2d7df55c3242aa288410cf4a46bf8f879e507fdd5568bc6d5"
+    },
+    {
+      "path": "research/codex-resume-20261208/play-mini1-native-ui.py",
+      "bytes": 758,
+      "sha256": "3c144865d7fbfdbeb51549316aee7679ddce6cd331a51c0c0f0b63621840de81"
+    },
+    {
+      "path": "research/codex-resume-20261208/read-warning-geometry.lua",
+      "bytes": 895,
+      "sha256": "818a36cbf132bf177c5d10d504a39e8e5e51fa6ebc370c1ca916d9f6ccc365c3"
+    },
+    {
+      "path": "research/codex-resume-20261208/seal-ui-timing-sim.lua",
+      "bytes": 8839,
+      "sha256": "e8b44f801506b55f47678904b27ace6b3145cbcbfe0f542db7a9c1845a7ad017"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-acceptance.lua",
+      "bytes": 1931,
+      "sha256": "f759892e89c3378266924b1acb9e9ebbe9d6264ee9ca509b0c325b5c19c20971"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-remove-timing.lua",
+      "bytes": 448,
+      "sha256": "e004cb52f05de66e6996b3878a7017a230af30cb7c8b1fa13064cfd2a8bc5c84"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-state-probe.lua",
+      "bytes": 2225,
+      "sha256": "86e71fa33f0470cb484add0609220a644addf8741dda79ead5c4b54f43b4ef22"
+    },
+    {
+      "path": "research/codex-resume-20261208/seals-ui-time-one-growth-unity.lua",
+      "bytes": 825,
+      "sha256": "1abc1a2eee25f75caf324fef48831e344424c38aed092471d123fd20afbbbdde"
+    },
+    {
+      "path": "research/codex-resume-20261208/send-device-probe.py",
+      "bytes": 1186,
+      "sha256": "e4ba24e741b1bdbe260cd7a2ca294c5645cb6d465ddfbb2db04ac8e92a0a981c"
+    },
+    {
+      "path": "research/codex-resume-20261208/stage-arena-native-solver.py",
+      "bytes": 1996,
+      "sha256": "ebed6f5661abf28f97a260b63fd17f1ccfa23e60f7cdd91d01d073d94d4a6dd2"
+    },
+    {
+      "path": "research/codex-resume-20261208/stage-arena-practice-device.py",
+      "bytes": 8220,
+      "sha256": "53f4a83f1b30393cbdab650fdf45eb1ef08f46d647ae47702bd9d3be308501d5"
+    },
+    {
+      "path": "research/codex-resume-20261208/stage-historical-mini2-device.py",
+      "bytes": 3937,
+      "sha256": "847b9a567780de76322ca32dcddce126aa993160f5481aa11c980eb10e9c85b5"
+    },
+    {
+      "path": "research/codex-resume-20261208/stage-market-device.py",
+      "bytes": 3974,
+      "sha256": "5db6709e2504ca2850fec8429f414e5184d1ed7b2b65f37dda0da994f2e67227"
+    },
+    {
+      "path": "research/codex-resume-20261208/stage-mini1-calibration-device.py",
+      "bytes": 3904,
+      "sha256": "0fbcbeee4ccadcacfcb072b916d9d506eb17e789f18a4cba258f783db2543b63"
+    },
+    {
+      "path": "research/codex-resume-20261208/stage-mini1-device.py",
+      "bytes": 4546,
+      "sha256": "b9d48cc3a10980d9edf69dd7b8f8208472d659d281668046f70fdd2c6b2a9c1c"
+    },
+    {
+      "path": "research/codex-resume-20261208/stage-mini2-guard-device.py",
+      "bytes": 3471,
+      "sha256": "da4b70aa242a19754363e484b82be526610bf8975741adaae7858451baf73af1"
+    },
+    {
+      "path": "research/codex-resume-20261208/stage-music-device.py",
+      "bytes": 4243,
+      "sha256": "98fe64485e6dbfea7de3d17528477e694d3b0962f2694d6d5dba726d5b4e77d1"
+    },
+    {
+      "path": "research/codex-world-boss-runtime-research/prepare.py",
+      "bytes": 4695,
+      "sha256": "87dd196837aeddd99263ab3f31d0148f613ccaf8b901f066bc75914d46478505"
+    },
+    {
+      "path": "research/codex-world-boss-runtime-research/probe.lua",
+      "bytes": 18366,
+      "sha256": "bccdb75e3b8cc21df9d8ecf48c0b85115569daac62f3fcffaea4104c7f545465"
+    },
+    {
+      "path": "research/codex-world-boss-runtime-research/wire.py",
+      "bytes": 8723,
+      "sha256": "9c687a3672b7ef8fd2ec343996cb618d8ed873691f84cead85a2c4c8b260b44d"
+    },
+    {
+      "path": "source/.gitignore",
+      "bytes": 347,
+      "sha256": "8b7419dcb13dda395039fde53928fe2d8ad9559ff6f52a8427be47b1255138b5"
+    },
+    {
+      "path": "source/.superpowers/sdd/progress.md",
+      "bytes": 21241,
+      "sha256": "36a721bf0c392292c0d48087923043a2fab2f4872b8b979d820c2c3463853fd5"
+    },
+    {
+      "path": "source/CORRECTIONS.md",
+      "bytes": 2803,
+      "sha256": "fb2033b53d9a642cb06fafa5b14287ad818cf0a2f79ea398acc6e584b471b3e5"
+    },
+    {
+      "path": "source/STATE.md",
+      "bytes": 130643,
+      "sha256": "49e1e40e00267bea65e51d536c153a35563d0a16d051069198db53fab21adaec"
+    },
+    {
+      "path": "source/companion/app/src/main/AndroidManifest.xml",
+      "bytes": 1899,
+      "sha256": "f20e8a200b1692b43761e48907debec5dd10f5edfe91d505dbf704742cc94ef2"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/BridgeLog.java",
+      "bytes": 1162,
+      "sha256": "04a386ef5ab832678b7d2eaf6c40ed7182293764e73a871f145d0bbfa212b168"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/BridgeVpnService.java",
+      "bytes": 13300,
+      "sha256": "1ce4560d5a45034e240aeaeb6aecceda31ff06dbddf835b8daa7eafc5a340f72"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/LaunchPlan.java",
+      "bytes": 581,
+      "sha256": "4c2dd3b7830fe669503bb938667ecb921fb74f746151f47857a9d74fbc5b45ca"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/MainActivity.java",
+      "bytes": 8433,
+      "sha256": "beadb964a1a77d12df58ccc77990a4a4347ea24b3af5ebe4d85d0613b8dcb3cb"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/SelfTest.java",
+      "bytes": 10778,
+      "sha256": "ab48bdca9697ec9f689ddb27105e309053befe790136eb336429473d2397bcbd"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/BridgeTlsServer.java",
+      "bytes": 6230,
+      "sha256": "803ae1df88618240cb47de6f1cc4023ac22cf8b4a28bfffefc0e212b79bb8e00"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/DnsResponder.java",
+      "bytes": 7503,
+      "sha256": "86f53bed38670daaac1dc8f46c18ae5fcf0fc6703bd0c493c33a6aa6d9473f5f"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/FlowKey.java",
+      "bytes": 1149,
+      "sha256": "229d5a45462ace3a0016f227fa6eea55e84fb1673ad0cc8b45bfd8a2eb9b6ea6"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/HttpResponder.java",
+      "bytes": 3554,
+      "sha256": "e569958121f544ba184dd9ee01d213a4544eb50dc75bdb9243893f234bad4ba9"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/IPv4Packet.java",
+      "bytes": 4964,
+      "sha256": "6b8dbacc26f39fa7f6ffb7c305d8254bdc75261269a237e6d4a763f7fce9c7a4"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/PacketDispatcher.java",
+      "bytes": 1368,
+      "sha256": "538a92cc89326894fa4a41c5d37bf921f12200afab22d2e452fc1beff76e96df"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/SniExtractor.java",
+      "bytes": 5420,
+      "sha256": "dd8e233b7b60c3c468f82cb77cf90301f3181f27e47424e3ed422ba961f4b4bb"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/TcpEngine.java",
+      "bytes": 20428,
+      "sha256": "42c05c5e1aea34a0de7d69b7a106b29d1bc337756d9cad2687c4a1d4c6c22541"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/TcpSegment.java",
+      "bytes": 4292,
+      "sha256": "d5fe3187fe6d1ee067b529c84269335389037d3db883921d7edbbfc251a35d2c"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/UdpDatagram.java",
+      "bytes": 1805,
+      "sha256": "46a34f6046564d5c7fbf6699a066c644b4f54d25a0c49ef9031c12a250d7a31b"
+    },
+    {
+      "path": "source/companion/app/src/main/java/dev/fallstar/offline/bridge/core/UdpDnsProxy.java",
+      "bytes": 3283,
+      "sha256": "9e9413e3d92534219e3a631386ac3f10f7c7ca3735cf3a7c8565132523e7d783"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/Assert.java",
+      "bytes": 1308,
+      "sha256": "fbdf81757d5f2a8d3672fc4975d587461001aa505f14c06af621614efc097dc8"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/BridgeTlsServerTest.java",
+      "bytes": 4001,
+      "sha256": "9e5c8598f684c55418fc2ea46b95825bcc0f33db021e0796cb903359b3aaa10c"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/DnsResponderTest.java",
+      "bytes": 11020,
+      "sha256": "f24130efe0d69122b8e8b9d32e3dc7e4e46f3c7f270aee9cc6dc3326a34eafb6"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/HttpResponderTest.java",
+      "bytes": 2354,
+      "sha256": "918906be60eec5515c1f5c1c411ea3c98996664f5a0226e1205532ade9bd4279"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/IPv4PacketTest.java",
+      "bytes": 1786,
+      "sha256": "0d903e093e76d2dc43d8f647a668e73dcc5dfdc85d6b926e909add2ab7b6ec57"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/LaunchPlanTest.java",
+      "bytes": 1092,
+      "sha256": "fac2111934a8c66dba85dd0490450ae6993c15a6520d80f87eadf88e1fc8cf76"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/SniExtractorTest.java",
+      "bytes": 3173,
+      "sha256": "8e08ffce39587f88857f146018f9b626c8dc079ce0684128fa17ce24499fa491"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/TcpEngineTest.java",
+      "bytes": 16056,
+      "sha256": "df4e3f3c1f0966d161fe3308502339ef6f6437b59014011ea0c5ac134be9c993"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/TcpSegmentTest.java",
+      "bytes": 2355,
+      "sha256": "37ab477204140819751df9aa70883232c7a4c052f7415cc939d00b5204320e23"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/TestRunner.java",
+      "bytes": 2637,
+      "sha256": "554eab7b1c535d9c62fb3877c97a3b1e2676dbb49fe631fb13d593ce1f025901"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/UdpDatagramTest.java",
+      "bytes": 2308,
+      "sha256": "b9346e4e8af458152dcfcc5a1a5e2f371b01f8e4bc600047a20a2b1de96f451b"
+    },
+    {
+      "path": "source/companion/tests/java/dev/fallstar/offline/bridge/tests/UdpDnsProxyTest.java",
+      "bytes": 9307,
+      "sha256": "d8855c2f2675fae702136a3864531315dc218bc6f81a5b441307b087cf413696"
+    },
+    {
+      "path": "source/companion/tests/run-host-tests.sh",
+      "bytes": 1312,
+      "sha256": "d3192bc911825c8ce66bd90156b520a87e5fb91776d1293b75fb15564543704b"
+    },
+    {
+      "path": "source/docs/original-rule-gap-register.md",
+      "bytes": 12162,
+      "sha256": "f1df898daafe55c2ca5276ff84228cbaa6c561f2e745e4e4a1297ea4f790c553"
+    },
+    {
+      "path": "source/docs/public-demo-seed.md",
+      "bytes": 8575,
+      "sha256": "ebe5c3449fcd5a411a60cd9846734931bb8e3326aa6e46c70ea3d9e730455785"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-04-original-seven-phase-plan.md",
+      "bytes": 14440,
+      "sha256": "c9888d293a27e11bc5dad45d4a9299af8d70c7ebdf9708018a5c9d45a7cb232c"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-07-original-frost-plan.md",
+      "bytes": 5188,
+      "sha256": "f83dc89159834516631ddd70129257c719b8a11d8d11cd6d132c6c50499200fc"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-arena-isolated-runtime-task.md",
+      "bytes": 7879,
+      "sha256": "2d31c8e0e0263323a095f342d668a54478000c699bdd5eac1272b6ba40575b81"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-arena-native-lifecycle-fix-task.md",
+      "bytes": 7156,
+      "sha256": "bc014778bdd1b4e50fa843877dd1f27030683027c2515392ed85c96f0a4ea14a"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-arena-practice-chain-fixes.md",
+      "bytes": 7537,
+      "sha256": "67c23370a9b827bed59134c625a8503f1ee73d4f926f586d6779a8212f8f8763"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-arena-practice-chain-task.md",
+      "bytes": 33335,
+      "sha256": "cb883ac73533dae49ea43f7b5733c4a1739a3f721c413ed6a24384c851a43752"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-badge-evidence-boundary-task.md",
+      "bytes": 3722,
+      "sha256": "16417d8f3545b1931ca1c9ac8089bc2377c6560730755789948077833f966e6a"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-battle-reward-evidence-boundary-task.md",
+      "bytes": 4928,
+      "sha256": "aa2ac279031772926b578bf7167aeeb42d26e12531f823b3214a9d5fc109c45f"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-card-collection-task.md",
+      "bytes": 5419,
+      "sha256": "a42310262a44c2677bd6c3bc6f301fe450fc66d7db2658f88392b7bc2c81a1c9"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-evidenced-bag-task.md",
+      "bytes": 5272,
+      "sha256": "9a7001d8c8ff22278830e123c7be0a8bdddfaaa6514e7f330a58025b9461179c"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-evidenced-seal-task.md",
+      "bytes": 5205,
+      "sha256": "959b7419acf53e6afc95f5517726d35f5b1c4124f6ce19715b1e1bbf9313f619"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-expedition-original-evidence-boundary-task.md",
+      "bytes": 4560,
+      "sha256": "a09b53634ce34871fb22368bb0e833c0552c8d4428ff3847b2d015760a031c6b"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-frost-progress-isolation-task.md",
+      "bytes": 2670,
+      "sha256": "82dba44715f79605e8b740e10f010bcf7dd333fc4225dd3ef4f223981d89f659"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-gacha-original-evidence-boundary-task.md",
+      "bytes": 4346,
+      "sha256": "4d832398c86a5815edb9448701dead381ce30f46aeccbc52d2c4a6c06f502492"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-historical-market-task.md",
+      "bytes": 8470,
+      "sha256": "2a1d5c25ecbd40c7fefd52718264fe9d424c7f9001f2560f9fc47acc82d229d8"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-historical-mini1-task.md",
+      "bytes": 7887,
+      "sha256": "3f666e42c30743d156f0f2aa522e38b839efe5ae256770e613948be1d06e1cd9"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-historical-mini2-task.md",
+      "bytes": 5558,
+      "sha256": "ad265e799dd7153ef5ca225723e1814e52886a3d90e78f78d0cace976c0fff8b"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-local-actor-task.md",
+      "bytes": 4074,
+      "sha256": "a7382efe9973f08c356d856ce492b9feef0e0e15f40e206bfd2e9b5dfb085f56"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-local-dns-cold-start-task.md",
+      "bytes": 10263,
+      "sha256": "0e6f8494a8191faaac8faa8620b000432f937e930ad2a67e5a6f64fc4ef4bea4"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-local-dns-edns-fix-task.md",
+      "bytes": 3896,
+      "sha256": "a00732e8aa9392ba48dfd6bd992d8bd73ac65d9312c38bcc0423eccbea9a842b"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-mainline-chapter-rewards-task.md",
+      "bytes": 4145,
+      "sha256": "63738e7eb871650df40781edf73f05f256b709becdcd2131125f4f3039a3a5de"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-mini2-time-step-task.md",
+      "bytes": 5511,
+      "sha256": "39436657facc30b60256883ef1af26ed30f08c68d987bfc415304642d20ad87c"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-music-preferences-task.md",
+      "bytes": 5245,
+      "sha256": "d4a402898eeb09dd0dc16590c70cb7bdfc22a0bb5f415d7dedea64199b497f52"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-owned-card-choice-reward-task.md",
+      "bytes": 4588,
+      "sha256": "cd5a23ec44a96b96c2b8b03384fa29ea8eb9e54d30dd0e3a27809b38ee4c5ff4"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-profile-recovery-task.md",
+      "bytes": 2704,
+      "sha256": "2430ab9cea12f8b2cf2f9d8f4ffa6d312967c2e7b457e82c200370ce71f6efa6"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-profile-save-cost-task.md",
+      "bytes": 4362,
+      "sha256": "37e443ba113e1f939151357ff4b4c645f5aa39357b6bdb4034d1ef15b4d18daf"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-seal-ui-convergence-task.md",
+      "bytes": 4852,
+      "sha256": "ad265bb9fec73345ce17146ad21504e536ba3bec38e118ca67be80addd07fe8f"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-unavailable-reason-fit-task.md",
+      "bytes": 3046,
+      "sha256": "43339b46aecd73f7cd24458f1e741b977db5b10e0868162f66855dd38d313998"
+    },
+    {
+      "path": "source/docs/superpowers/plans/2026-12-08-world-boss-original-battle-task.md",
+      "bytes": 14844,
+      "sha256": "025b29fc7d40fbc9a505a6fc8f1c53708606219a6fb818ed84d37e00166096aa"
+    },
+    {
+      "path": "source/native/offline_runtime.c",
+      "bytes": 2481,
+      "sha256": "509d9038de4e02a881f1374942a7fc697e0aa752a2aece9d4295a68ff8965ff0"
+    },
+    {
+      "path": "source/outputs/codex-arena-isolation-design.md",
+      "bytes": 17423,
+      "sha256": "7dae691c578ddb62b2cca86acc930ec7cda7fcdae42f01eedd78551987a6e2f9"
+    },
+    {
+      "path": "source/outputs/codex-arena-native-codec-compare.md",
+      "bytes": 4588,
+      "sha256": "b5441e7f3818c27e75590e60bd0b4f354e2e8235bc58401f76450c567c004adb"
+    },
+    {
+      "path": "source/outputs/codex-arena-native-lifecycle-diagnosis.md",
+      "bytes": 3003,
+      "sha256": "0b942f4d19a87371f2a4842dec853c68c3771ae0a367393dd9e9dc450a0eac45"
+    },
+    {
+      "path": "source/outputs/codex-arena-practice-chain-report.md",
+      "bytes": 13939,
+      "sha256": "8c4f63f79ee788831b569ba2dc20abfa96217604b172b03ee73172c718b07b24"
+    },
+    {
+      "path": "source/outputs/codex-arena-practice-chain-review.md",
+      "bytes": 13871,
+      "sha256": "dc9590ac64bbe9810d3d1c8215cb79aee2dbd7903ce11d1acbd2d7c47a300efb"
+    },
+    {
+      "path": "source/outputs/codex-arena-simulation-contracts.md",
+      "bytes": 23616,
+      "sha256": "ef573282b076272f144844f4c94babc20cf1e4d520ab1e391aa708c58b0189ac"
+    },
+    {
+      "path": "source/outputs/codex-arena-solver-native-acceptance.md",
+      "bytes": 4240,
+      "sha256": "69b9db14037f7511dde555d0bef2578db8d2d79b328abc9ff02f858a406ccb63"
+    },
+    {
+      "path": "source/outputs/codex-arena-solver-report.md",
+      "bytes": 11268,
+      "sha256": "5f117de5a93f794a68fe8c2f536007983f58a4ef3fbfac29a5d14e7ad2336599"
+    },
+    {
+      "path": "source/outputs/codex-arena-solver-review.md",
+      "bytes": 9029,
+      "sha256": "2eb51dc6ad8f046e359f50090d471a0e9e69322c5b1930d1bba803d22129288d"
+    },
+    {
+      "path": "source/outputs/codex-arena-task2-draft.md",
+      "bytes": 30329,
+      "sha256": "1627137274cf122584d143c8a304759fd6cf75d1767f601b787b925856627c7f"
+    },
+    {
+      "path": "source/outputs/codex-badge-evidence-boundary-report.md",
+      "bytes": 5337,
+      "sha256": "a95408b79f3ae7c721e4226459da0b99761453d27a5343ae4a107de6dc45a810"
+    },
+    {
+      "path": "source/outputs/codex-bag-evidenced-agent-note.md",
+      "bytes": 2316,
+      "sha256": "62a126468432866334fb8136257ef8734c4ba5956f8f66922f4d9790a888b8f1"
+    },
+    {
+      "path": "source/outputs/codex-bag-evidenced-report.md",
+      "bytes": 5726,
+      "sha256": "df2fb23ac71bc07d8dfd3c9470159b06e653c26a5e08aaf713abf6c756ccc7e6"
+    },
+    {
+      "path": "source/outputs/codex-battle-progress-contracts.md",
+      "bytes": 15624,
+      "sha256": "f458abacb417eed8152d12c6249b91cdb2cb641ab94bca70cd26213a9602b97e"
+    },
+    {
+      "path": "source/outputs/codex-battle-record-contracts.md",
+      "bytes": 8772,
+      "sha256": "bc39463662ea749b288aaa4385aafc378122b254d6567d0affc3a17f4272dd75"
+    },
+    {
+      "path": "source/outputs/codex-battle-reward-evidence-boundary-report.md",
+      "bytes": 9714,
+      "sha256": "d0d56fb0b994a2629593465ad13f9680bf38f253472031ae91e65b195d00b844"
+    },
+    {
+      "path": "source/outputs/codex-card-collection-native-acceptance.md",
+      "bytes": 4755,
+      "sha256": "cc2575524ae73760735efc70d82b6baa059fc00e5f314606dd10e79b2a0f1fec"
+    },
+    {
+      "path": "source/outputs/codex-card-collection-report.md",
+      "bytes": 6376,
+      "sha256": "79ade8be68e46dd091fceb55b4f53144e3c64e3e8d486a36a7ceba8b351a5f78"
+    },
+    {
+      "path": "source/outputs/codex-card-collection-review.md",
+      "bytes": 9920,
+      "sha256": "5766bf6191876d203535cc76bf25b82cf60b892873bfbb604018e720c1e04b13"
+    },
+    {
+      "path": "source/outputs/codex-card-handbook-contracts.md",
+      "bytes": 13314,
+      "sha256": "84d84f8c6ea8549bfda22f59be3216ff71e502c3148b7158aeacfddbb6778707"
+    },
+    {
+      "path": "source/outputs/codex-card-initial-state-evidence.md",
+      "bytes": 7475,
+      "sha256": "19b070cce20a5f48a8d191c6b537979436b19a69392189b166d35212e5f48c43"
+    },
+    {
+      "path": "source/outputs/codex-entity-reward-contracts.md",
+      "bytes": 10625,
+      "sha256": "9d7281c6622a2243357a551cb861adcc2cae2f6b136c4fd8c1ef3eb249b6145e"
+    },
+    {
+      "path": "source/outputs/codex-expedition-original-boundary-report.md",
+      "bytes": 9485,
+      "sha256": "d8a494d1ab564a57f3713d2943e60b64242ff3b9301901c91a11b6fc5c835d1f"
+    },
+    {
+      "path": "source/outputs/codex-expedition-original-boundary-review.md",
+      "bytes": 4027,
+      "sha256": "a7c0f7b00b85bc592ac6eb4946b8ca8c630fedf882d1cb3ebdce21ee32212cce"
+    },
+    {
+      "path": "source/outputs/codex-expedition-window-review.md",
+      "bytes": 3233,
+      "sha256": "3a5cbf31ac36b8ecbfb436a38cb4879bf3c6648b74303f49933415f7311e0a7f"
+    },
+    {
+      "path": "source/outputs/codex-final-install-contracts.md",
+      "bytes": 23086,
+      "sha256": "c37bb55987d5341024d1a5499e158da4736243b438df90f8d6abe22b0a5c3090"
+    },
+    {
+      "path": "source/outputs/codex-formation-ui-closure-analysis.md",
+      "bytes": 8488,
+      "sha256": "2e1e6b165dba486a1b4d466f5a6c2a7c8720fb100b1127ded1150840cc0d93a0"
+    },
+    {
+      "path": "source/outputs/codex-frost-isolation-report.md",
+      "bytes": 1917,
+      "sha256": "61712c3fefb74c396d0118a82a5b35c457d63f8aee8019ec3260815a478fc78e"
+    },
+    {
+      "path": "source/outputs/codex-gacha-original-boundary-analysis.md",
+      "bytes": 20607,
+      "sha256": "0e0fb8b05e8cb80a0406b9bc2db450439994bdf348b94bb0ee9bdc3472c28dd5"
+    },
+    {
+      "path": "source/outputs/codex-gacha-original-evidence-boundary-report.md",
+      "bytes": 11668,
+      "sha256": "451d29ed4b25a0c524853d6fdd125e435d478c328335469308a7fd99f7e2daf6"
+    },
+    {
+      "path": "source/outputs/codex-gacha-original-evidence-boundary-review.md",
+      "bytes": 16317,
+      "sha256": "4d4766e581db36ec01b5efe17fd3ab2139eb723d5c84efafb901e50a15dd5b23"
+    },
+    {
+      "path": "source/outputs/codex-guild-original-contracts.md",
+      "bytes": 24904,
+      "sha256": "e5890539915f8542e9a8dd232f4dbcb2977b123fc795c9e2589bf558e2ac3151"
+    },
+    {
+      "path": "source/outputs/codex-historical-activity-contracts.md",
+      "bytes": 43934,
+      "sha256": "ec23ed4501c39016a436ef830454abc4299cfb70349bdadc83abaa649fec736d"
+    },
+    {
+      "path": "source/outputs/codex-historical-exchange-contracts.md",
+      "bytes": 19316,
+      "sha256": "10cf1d44b7f92dfc8be43b6aa44d34096b2409b71d390a6f0c954877a5c384e5"
+    },
+    {
+      "path": "source/outputs/codex-historical-market-native-acceptance.md",
+      "bytes": 5101,
+      "sha256": "6bb57ddc435abb5d1ed15cff4cea5be86266d27dc66c7dd932275b637fa80dc5"
+    },
+    {
+      "path": "source/outputs/codex-historical-market-report.md",
+      "bytes": 9691,
+      "sha256": "81603a5b6cb65f47323cad53c4bc3056cc139967d535e65f472d5facf2b3785f"
+    },
+    {
+      "path": "source/outputs/codex-historical-market-review.md",
+      "bytes": 8280,
+      "sha256": "b95ff4c7919c75f9a41c9b9c67f7bdaeeb4bc181c52bf3ea90f7799644838eba"
+    },
+    {
+      "path": "source/outputs/codex-historical-mini1-report.md",
+      "bytes": 9610,
+      "sha256": "58b69ab8a16f15bbdb982e7bd6aea9a90d6d5d728eab4a8ddb86ec98c4b055bf"
+    },
+    {
+      "path": "source/outputs/codex-historical-mini1-review.md",
+      "bytes": 8349,
+      "sha256": "9741b241757c3a559b09d16c6aeb82829fdd2910ce59ad1579840b4a80cb2e38"
+    },
+    {
+      "path": "source/outputs/codex-historical-mini2-report.md",
+      "bytes": 11179,
+      "sha256": "0f4560b6d2f1b502d032a5c461d9f5b72fa1fb59735de77ade17edb4d628b05a"
+    },
+    {
+      "path": "source/outputs/codex-historical-mini2-review.md",
+      "bytes": 10796,
+      "sha256": "aff376e21eae15e7da1474700ed65b36a5d8b4c6ad78a82910455adf948f9730"
+    },
+    {
+      "path": "source/outputs/codex-historical-minigame-contracts.md",
+      "bytes": 13109,
+      "sha256": "cdbbcdcf03acc78c4c5eff36560acad094608c2b2f345be73b4669f4d5a864bf"
+    },
+    {
+      "path": "source/outputs/codex-implemented-rule-boundaries.md",
+      "bytes": 9884,
+      "sha256": "8ad54812f242ff655ff0d296b586de9786b2d0f29310ac2f139f8430fb627031"
+    },
+    {
+      "path": "source/outputs/codex-local-actor-report.md",
+      "bytes": 9445,
+      "sha256": "7804e35703a6b8c7ac45f73b80cb51e5c9e91c7697a96d5afdc1df47762e6064"
+    },
+    {
+      "path": "source/outputs/codex-local-dns-report.md",
+      "bytes": 10774,
+      "sha256": "b2f527493b6b88f4b15d0e85410a352da0943012a62220a7c2934c1f4540f15a"
+    },
+    {
+      "path": "source/outputs/codex-local-dns-review.md",
+      "bytes": 7480,
+      "sha256": "78cb98639fbad668bcbeb6da9ba97832f01f89263c2ffd0aead83967c886db22"
+    },
+    {
+      "path": "source/outputs/codex-mainline-chapter-rewards-report.md",
+      "bytes": 8826,
+      "sha256": "c1ddcebf78a14cf7d29c5fcd662fe92af13f03287e6a97c2b2b089253d215423"
+    },
+    {
+      "path": "source/outputs/codex-mini1-native-acceptance.md",
+      "bytes": 6440,
+      "sha256": "e5f6c76870769913538e9e888f2d96f2441e4f501a8a9089b1fa665c9c4e782a"
+    },
+    {
+      "path": "source/outputs/codex-mini1-original-contracts.md",
+      "bytes": 18373,
+      "sha256": "127a32e8683f37e833a300ce6735a124bd2372a2734f70f3fb99bec2f9d72ad0"
+    },
+    {
+      "path": "source/outputs/codex-mini2-native-acceptance.md",
+      "bytes": 4635,
+      "sha256": "04198d38679e28f6a20c7af1b0e49bfa327d047f658aad17f27b268458e0b790"
+    },
+    {
+      "path": "source/outputs/codex-mini2-physics-diagnosis.md",
+      "bytes": 20025,
+      "sha256": "c1da84bf6c52c98eafd0b35ad33206c5e333277a194a7746d30c33d137b8003f"
+    },
+    {
+      "path": "source/outputs/codex-mini2-second-physics-diagnosis.md",
+      "bytes": 10637,
+      "sha256": "2bb02c2b237d4699bb959c4e16e4571fa2ce40c69f9114bbdea5bc60fa96fc87"
+    },
+    {
+      "path": "source/outputs/codex-mini2-time-step-report.md",
+      "bytes": 4637,
+      "sha256": "3ec9fc04adff5919da043cf99e73a147622165ced541d26d8e8d9ffb515a4c4c"
+    },
+    {
+      "path": "source/outputs/codex-mini2-time-step-review.md",
+      "bytes": 4136,
+      "sha256": "2148fde277859e575adccff527928568714bc19456e6ee33a9a83a8dc8fb14b5"
+    },
+    {
+      "path": "source/outputs/codex-mini3-original-contracts.md",
+      "bytes": 29285,
+      "sha256": "447c6d51fa4f9479eae033cf1a0224a6bd0e24b65a84118c4167308b3c73b42e"
+    },
+    {
+      "path": "source/outputs/codex-music-native-acceptance.md",
+      "bytes": 3194,
+      "sha256": "a177e052cc6baea6ac3c1355f7ab590555810ba2483a5171bd9058814465680f"
+    },
+    {
+      "path": "source/outputs/codex-music-operation-evidence.md",
+      "bytes": 5661,
+      "sha256": "458bd8bd2515822fc62bf56d3a79011fd3ab04496964a1ddad6553f322e68c46"
+    },
+    {
+      "path": "source/outputs/codex-music-playback-contracts.md",
+      "bytes": 10747,
+      "sha256": "5a934aa7fefcbbe77c21e413a1021abe3ba8c698af0192ed8d932f137d795821"
+    },
+    {
+      "path": "source/outputs/codex-music-preferences-report.md",
+      "bytes": 7012,
+      "sha256": "5911a71b56f11e2241e06ec570fafe5336fc2af44e9bee10c93fa17e728a913d"
+    },
+    {
+      "path": "source/outputs/codex-music-preferences-review.md",
+      "bytes": 7719,
+      "sha256": "a81c84dba07b6aa179e962f25ca8c234ceb9ef7b13bff0ac42f70d965b987365"
+    },
+    {
+      "path": "source/outputs/codex-owned-card-choice-reward-report.md",
+      "bytes": 7236,
+      "sha256": "50d9a3d9559dd79d0dd55a5f729d6e5b46d0efd6b9ae78234ae14e954943b6d4"
+    },
+    {
+      "path": "source/outputs/codex-profile-io-performance-analysis.md",
+      "bytes": 7826,
+      "sha256": "bf260ed8fb261275012d791652b5ef7bba5f1c90363f7cf429a1811c48cc505e"
+    },
+    {
+      "path": "source/outputs/codex-profile-native-acceptance.md",
+      "bytes": 2384,
+      "sha256": "e424312d81ed8812700c52e3bb28aa05349b5c763ba93710b2902536481c7c5b"
+    },
+    {
+      "path": "source/outputs/codex-profile-recovery-report.md",
+      "bytes": 2761,
+      "sha256": "cd33bdf18f3bae2c4457003378831468f06d20954019b56650674999b9b251f8"
+    },
+    {
+      "path": "source/outputs/codex-profile-save-cost-report.md",
+      "bytes": 7439,
+      "sha256": "52920ba2b0d353e36906f026a3af3b1dcf63165a674807c315f4b6fdcda14478"
+    },
+    {
+      "path": "source/outputs/codex-profile-save-cost-review.md",
+      "bytes": 6648,
+      "sha256": "304ffc1d5e5f7270e2beecfaa79411fb816ad1df9210875b98f358ceeff289ad"
+    },
+    {
+      "path": "source/outputs/codex-rogue-contracts.md",
+      "bytes": 28812,
+      "sha256": "a0df62658392a6da9f9356c31828cb288eb386cc5cbe28f505c1f995af9c0d5e"
+    },
+    {
+      "path": "source/outputs/codex-seal-bag-contracts.md",
+      "bytes": 23748,
+      "sha256": "958e76adfa8cbb0bff585124d7c0369f4d026c481110f7145c849af639df75e9"
+    },
+    {
+      "path": "source/outputs/codex-seal-ui-convergence-report.md",
+      "bytes": 11425,
+      "sha256": "164416162ec0649ffc0b41962bf24c0678a68b408bb8c8b09fccb4a6720ee03a"
+    },
+    {
+      "path": "source/outputs/codex-seal-ui-convergence-review.md",
+      "bytes": 1622,
+      "sha256": "b99747453e274ddcc30d4b253a2070468546972cdc4e3306a06be1130a7d5b55"
+    },
+    {
+      "path": "source/outputs/codex-seal-ui-timing-analysis.md",
+      "bytes": 8639,
+      "sha256": "ddbede44751b563c375b47571238678eab49fb03db0afb2235ad3f6980d5759e"
+    },
+    {
+      "path": "source/outputs/codex-seals-evidenced-report.md",
+      "bytes": 9791,
+      "sha256": "4a09588e3628bf33fa207951b753c865a9660c1a97ef48964175ce80fa9dc581"
+    },
+    {
+      "path": "source/outputs/codex-unavailable-reason-fit-report.md",
+      "bytes": 8757,
+      "sha256": "420b994e98f91419c12a3033217e547fa0fe59b5f456a8c6543a006ea2c7afe7"
+    },
+    {
+      "path": "source/outputs/codex-world-boss-contracts.md",
+      "bytes": 26859,
+      "sha256": "c37c267945b847f980871444d5ae8660f2a2d7964e41dd5e79c363a7f4354486"
+    },
+    {
+      "path": "source/outputs/codex-world-boss-runtime-evidence.md",
+      "bytes": 18622,
+      "sha256": "c034b5701414ae454c6c1d44af67c22cc9b6e6e85a11e10e5abaebdfe2a2ecc2"
+    },
+    {
+      "path": "source/patches/android/smali/starfall/OfflineComponentFactory.smali",
+      "bytes": 6919,
+      "sha256": "5cd72d38946e62cce92c000deb30b84f7d26ce79d9ff818df6efcb8e762a03bb"
+    },
+    {
+      "path": "source/patches/android/smali/starfall/OfflineLifecycleCallbacks.smali",
+      "bytes": 1808,
+      "sha256": "dbebe3bcc717496a13c6608100ba90a632ec8c914fd9dfacb2269d5bde7ef95f"
+    },
+    {
+      "path": "source/patches/android/smali/starfall/OfflineStartActivity.smali",
+      "bytes": 812,
+      "sha256": "71fe7688d1a246751dfc3d8ecdf4727a3be830e95dbda5e063ef16bf388e237a"
+    },
+    {
+      "path": "source/patches/lua/LoginScriptList.lua",
+      "bytes": 117,
+      "sha256": "2388f0814a41246d60cdaddc13b92ae01a5dcce5142d7cb3c02989e0687c578a"
+    },
+    {
+      "path": "source/patches/lua/OfflineActor.lua",
+      "bytes": 13359,
+      "sha256": "b9b4abc9b370d48ee072ced5c8ebbac7047e9f2ab6f22c6e1c861c38cb3476d3"
+    },
+    {
+      "path": "source/patches/lua/OfflineArchive.lua",
+      "bytes": 8486,
+      "sha256": "a2547b1c8e44a1df51e8b204841c5506adc99e91fcf065aa356e46242843b003"
+    },
+    {
+      "path": "source/patches/lua/OfflineArena.lua",
+      "bytes": 26757,
+      "sha256": "956935408cdfd55422c94493c8f2454b29dff1a42abd4c73c7ba2828ab39e7fb"
+    },
+    {
+      "path": "source/patches/lua/OfflineArenaModules.lua",
+      "bytes": 2555,
+      "sha256": "f1f9bbdba1e2f2a22837f218d4d38b2beeacd047bf376e2588c7406e3cf17ff9"
+    },
+    {
+      "path": "source/patches/lua/OfflineArenaSolver.lua",
+      "bytes": 17066,
+      "sha256": "3d349ed9ee18af65973e9bdb52ba375540b152054dac7b0b6bef93f89b5400b8"
+    },
+    {
+      "path": "source/patches/lua/OfflineArenaTransport.lua",
+      "bytes": 17055,
+      "sha256": "ea00d4a95d18bc5d0a2804886edc14670f33fa3e2084d7d8a20860767bd02299"
+    },
+    {
+      "path": "source/patches/lua/OfflineArenaUI.lua",
+      "bytes": 18947,
+      "sha256": "e9fbb0f4b3993a322c3cce4295d86abbdff471a6774e1228fa90b052fc4270df"
+    },
+    {
+      "path": "source/patches/lua/OfflineBadges.lua",
+      "bytes": 22770,
+      "sha256": "280c051106b7cf20a202c2a329bc02f6ed2088cf9bbaf60950232fc356f485a2"
+    },
+    {
+      "path": "source/patches/lua/OfflineBag.lua",
+      "bytes": 14238,
+      "sha256": "9901968ae81b3e3ae514a7093af06b61a0582f617f359140e83c464ba405c7ee"
+    },
+    {
+      "path": "source/patches/lua/OfflineBattle.lua",
+      "bytes": 33065,
+      "sha256": "df933c0ff93ea213d50b3136c2dfeccd1da15fed3d992b94f83d822251fc7af6"
+    },
+    {
+      "path": "source/patches/lua/OfflineBattleFixture.lua",
+      "bytes": 51573,
+      "sha256": "8f418ead0cc8d0c117af7cc60af43059d98ba096ef7cb0a754531806c8927a6a"
+    },
+    {
+      "path": "source/patches/lua/OfflineBenefits.lua",
+      "bytes": 18457,
+      "sha256": "4c841919042f217e77b35c64f7b7d12acbbedcd1010510f62a3e26c1d09b7ed4"
+    },
+    {
+      "path": "source/patches/lua/OfflineBootstrap.lua",
+      "bytes": 40227,
+      "sha256": "7acbf8053e89b3f92573d6c1c272284284ce51f56077b8160f6201c3db1edc87"
+    },
+    {
+      "path": "source/patches/lua/OfflineCardCollection.lua",
+      "bytes": 16422,
+      "sha256": "8cdf2ff9d2620976b2914a2354972b3c9ed375555ed4edbda301a3d73ea6e1c8"
+    },
+    {
+      "path": "source/patches/lua/OfflineChapterRewards.lua",
+      "bytes": 5816,
+      "sha256": "8c1cdc6f7b7062baad593119470d7064a4fdbb6834ec783ba1806fbc2cec6748"
+    },
+    {
+      "path": "source/patches/lua/OfflineDispatch.lua",
+      "bytes": 12463,
+      "sha256": "449cec135f8acd1b2cb679bd78ec8f71bce22eef87d4064f5dbfc49e23abe425"
+    },
+    {
+      "path": "source/patches/lua/OfflineEnergy.lua",
+      "bytes": 17494,
+      "sha256": "818e7aeafa8381fe34004faa7465bb799188050f5ea4f43c3296bae12e8ac769"
+    },
+    {
+      "path": "source/patches/lua/OfflineExpedition.lua",
+      "bytes": 805,
+      "sha256": "e3570e81074954ec2253399c08c3c3b585b7526975384a1bd1e0ac19037c45d0"
+    },
+    {
+      "path": "source/patches/lua/OfflineExploration.lua",
+      "bytes": 10021,
+      "sha256": "fff0e6b0ce512b51a8b4e61e50824f603e3fd02b60686a7dab07adeed36567f1"
+    },
+    {
+      "path": "source/patches/lua/OfflineFrost.lua",
+      "bytes": 16761,
+      "sha256": "3636d05f391b7968fe8d83db12fb871d8670953fea029b8a10a8490fdc5ddeaa"
+    },
+    {
+      "path": "source/patches/lua/OfflineGacha.lua",
+      "bytes": 4924,
+      "sha256": "081f1ece5cda33bcb378b69b3c63a613765e24264627f052238071ef5886a4b9"
+    },
+    {
+      "path": "source/patches/lua/OfflineGrowth.lua",
+      "bytes": 26981,
+      "sha256": "82a445c97f1a33f2622d6eaab4ea3ef682bdb75005682d0d8a540d97f74c7a7d"
+    },
+    {
+      "path": "source/patches/lua/OfflineGuild.lua",
+      "bytes": 9104,
+      "sha256": "314ac8fcd8f69028e744d3536d5c79073051f7e4a9bae7d003dfbf10ae61103d"
+    },
+    {
+      "path": "source/patches/lua/OfflineHistoricalMarket.lua",
+      "bytes": 6543,
+      "sha256": "456e477d2bf6ce98ae5956b49bcd79af0560a0f4a633651e0f8b5f445b351713"
+    },
+    {
+      "path": "source/patches/lua/OfflineHistoricalMarketUI.lua",
+      "bytes": 12577,
+      "sha256": "cdc05261c6376d9120f59cd3b4e1c0669548a5576bf6017f1e8c492ae6a70667"
+    },
+    {
+      "path": "source/patches/lua/OfflineHistoricalMini1.lua",
+      "bytes": 2770,
+      "sha256": "26ab0398b0f4207480b9a3fc14098d9e25037783db7de7aa12d95c8317bf13a2"
+    },
+    {
+      "path": "source/patches/lua/OfflineHistoricalMini1UI.lua",
+      "bytes": 11326,
+      "sha256": "82e2020a9aef6c46a734a6b3671725fab9adffd544e0fbe785237bc82920cb83"
+    },
+    {
+      "path": "source/patches/lua/OfflineHistoricalMini2.lua",
+      "bytes": 1419,
+      "sha256": "dca67d38cd42447e07340758aa398210d1e482449e96731663f407f7f2881825"
+    },
+    {
+      "path": "source/patches/lua/OfflineHistoricalMini2Physics.lua",
+      "bytes": 828,
+      "sha256": "34ca15b765ad8fa4c0fef9adb4fe9aa00600bc4210f074ffa0ed0395b7753f39"
+    },
+    {
+      "path": "source/patches/lua/OfflineHistoricalMini2UI.lua",
+      "bytes": 3322,
+      "sha256": "507cce1a446a7254c30251d8f2fe046f79f1ee2ece85df9be6faf378ecb6295c"
+    },
+    {
+      "path": "source/patches/lua/OfflineHistoricalMiniGame.lua",
+      "bytes": 11555,
+      "sha256": "4450d5223d0a47984276cf7c265446827f3e4947537a301bd77fa63b02803338"
+    },
+    {
+      "path": "source/patches/lua/OfflineHistoricalMiniGameUI.lua",
+      "bytes": 21427,
+      "sha256": "9b72d434b56d721c4eefc56e0d328647c02fe5d4a5cd11912d9d88efd1283108"
+    },
+    {
+      "path": "source/patches/lua/OfflineJson.lua",
+      "bytes": 7940,
+      "sha256": "bd50f12e9af4e1e78cd48fe6c27dbd0710e3458baa57c12ee6a6ffee92af2516"
+    },
+    {
+      "path": "source/patches/lua/OfflineMail.lua",
+      "bytes": 10227,
+      "sha256": "92f40315b738b63d26ed87a8c57a5da636cb75c315462931fa6a79de25bb15f0"
+    },
+    {
+      "path": "source/patches/lua/OfflineMusicPreferences.lua",
+      "bytes": 7716,
+      "sha256": "75c591915c883636efbea7f178785dcb106118b311477d20fa74c17c7e50d2c9"
+    },
+    {
+      "path": "source/patches/lua/OfflineProfile.lua",
+      "bytes": 9227,
+      "sha256": "b9e5324564609615fd4d948361da6a58b4ba58328e8f06880152a7abafb1c97f"
+    },
+    {
+      "path": "source/patches/lua/OfflineProgress.lua",
+      "bytes": 5601,
+      "sha256": "c0c4706977801d094d2e70ac76e0913987e7efde51970803c6ab08626146343e"
+    },
+    {
+      "path": "source/patches/lua/OfflinePurchase.lua",
+      "bytes": 9728,
+      "sha256": "b8fd3dcb6ee42830452719956b785181806b08b77f925e630683c17fa6501bc5"
+    },
+    {
+      "path": "source/patches/lua/OfflineSealUI.lua",
+      "bytes": 10592,
+      "sha256": "e1454c2bf2a0b3d26687240d6b1e72f3adb6a7b5518f729356e04c6c377d1213"
+    },
+    {
+      "path": "source/patches/lua/OfflineSeals.lua",
+      "bytes": 14823,
+      "sha256": "715fb6126906f3511e3d0f6a8473bb2a5806107a288b862e35a0328c106fc107"
+    },
+    {
+      "path": "source/patches/lua/OfflineShop.lua",
+      "bytes": 8922,
+      "sha256": "84904855cc0b116f983605487275bf661801e60ddc6560f3f10b714cd4eee378"
+    },
+    {
+      "path": "source/patches/lua/OfflineSupplies.lua",
+      "bytes": 25294,
+      "sha256": "a49ba5db9210e5f028b2fd4ea159cc7c6478aab7564861e030ac11d0f31af7c1"
+    },
+    {
+      "path": "source/patches/lua/OfflineTasks.lua",
+      "bytes": 29790,
+      "sha256": "1d262bc2b713c9f7f6ab08bd10c2032c1c606f2171a150924a6dc8787ef667e1"
+    },
+    {
+      "path": "source/patches/lua/OfflineTeam.lua",
+      "bytes": 5901,
+      "sha256": "94ea1a71851350b3c7bcf6e2b72bd2937c351e5ba8b401763187cf07bbbf5948"
+    },
+    {
+      "path": "source/patches/lua/OfflineTime.lua",
+      "bytes": 796,
+      "sha256": "21db3e7b048ff2ac77b89b0043bb601e06df9f71206ba4b934774f9efe963815"
+    },
+    {
+      "path": "source/patches/offline.lua",
+      "bytes": 4263,
+      "sha256": "3165bababab7c90dcf2bab4e98d7d5ddb02ce2abe57dc8fa942d3d6182758092"
+    },
+    {
+      "path": "source/requirements.txt",
+      "bytes": 37,
+      "sha256": "319d1c7c6ded124e547a5dd8088f5d9df85b45ac8689a1dfb99062af2a914754"
+    },
+    {
+      "path": "source/tests/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source/tests/fixtures/mini2_first_physics_failure.lua",
+      "bytes": 20907,
+      "sha256": "539680883e2e111108607f72533a3ce158da54ea9989873c2469fc0077f45e50"
+    },
+    {
+      "path": "source/tests/host_tools.py",
+      "bytes": 444,
+      "sha256": "5f897a43c36264be5676749a164a6846f65898b488a5d536008fce33987b0d3c"
+    },
+    {
+      "path": "source/tests/lua/login_stub_test.lua",
+      "bytes": 653,
+      "sha256": "54f95dad695ec8d0587513ccda4ab61fc6a7045a40b575dd4b3795e99c23f9d9"
+    },
+    {
+      "path": "source/tests/lua/mini2_physics_replay.lua",
+      "bytes": 10334,
+      "sha256": "9cc84e82cc635fbba246ae6384376ed6552f67c954a8178830582e22073cba17"
+    },
+    {
+      "path": "source/tests/lua/music_host_pb.lua",
+      "bytes": 4791,
+      "sha256": "91d2f7f31a9c09ed3d3593eb892900307776ed899cb02b92e60124028441c14b"
+    },
+    {
+      "path": "source/tests/lua/offline_actor_test.lua",
+      "bytes": 20588,
+      "sha256": "065b3dd77abf06fbfe4bae08bd8031d15896d3a226807847bf9f71d8baaff7c2"
+    },
+    {
+      "path": "source/tests/lua/offline_archive_test.lua",
+      "bytes": 15779,
+      "sha256": "1d3d23123657c1ca85a08ce0065a6cf2b177b7a9523385b3fd2a00df4627e92b"
+    },
+    {
+      "path": "source/tests/lua/offline_arena_native_runner.lua",
+      "bytes": 6018,
+      "sha256": "ee800bb097b8e140be1e9c15d93eb6931dc53145dcb5919f85a54dff5f100145"
+    },
+    {
+      "path": "source/tests/lua/offline_arena_solver_test.lua",
+      "bytes": 19795,
+      "sha256": "8cae9381c0494cb7cf7bdaf7854762c1745ac1c964e085e2584fdfc480511611"
+    },
+    {
+      "path": "source/tests/lua/offline_arena_test.lua",
+      "bytes": 37114,
+      "sha256": "ffe6dc28679fcc3e15bb6249a5033ef4ddcc7779260587a13d954425ccdb7fad"
+    },
+    {
+      "path": "source/tests/lua/offline_badge_evidence_boundary_test.lua",
+      "bytes": 11366,
+      "sha256": "fa20a22e649cd2b6f3ce11db0517c507dbe16bb3a8aabc57ab1c5012dcc1774f"
+    },
+    {
+      "path": "source/tests/lua/offline_badges_test.lua",
+      "bytes": 51026,
+      "sha256": "2ede1e00fd3bef4da28ae3388a77854d6079c181d9f42ae3c913ed056f04572b"
+    },
+    {
+      "path": "source/tests/lua/offline_bag_test.lua",
+      "bytes": 11113,
+      "sha256": "d7782cf3b653616b4e75ccb4583891ab23d6b2edd4ccc6de3a07beb28482cbb2"
+    },
+    {
+      "path": "source/tests/lua/offline_battle_general_test.lua",
+      "bytes": 33563,
+      "sha256": "4963c4c03436efe6af01d66a8283026b976803df587a27823c25bfc38d467fe7"
+    },
+    {
+      "path": "source/tests/lua/offline_battle_reward_evidence_test.lua",
+      "bytes": 13946,
+      "sha256": "8a7f1086f1a52db3825048178b15ffb870a787c997d525f057b65bfcf0e01e27"
+    },
+    {
+      "path": "source/tests/lua/offline_battle_test.lua",
+      "bytes": 22778,
+      "sha256": "80b3a8652582d74c37b4ae4cbecb3359bdcfc1c6fe17d79ec8741eacdb460b3d"
+    },
+    {
+      "path": "source/tests/lua/offline_bootstrap_test.lua",
+      "bytes": 79452,
+      "sha256": "3c2a1b06cfb73a4cd541f56cfd0f344edab0ef9072688d9b5196ef58c6102f19"
+    },
+    {
+      "path": "source/tests/lua/offline_card_collection_test.lua",
+      "bytes": 35342,
+      "sha256": "3b3e7fb7dc6c59f138f87b8d5bf711c942d8d927d272b5c0d4faa2bd7360d482"
+    },
+    {
+      "path": "source/tests/lua/offline_chapter_rewards_test.lua",
+      "bytes": 13939,
+      "sha256": "e5f4ea9ab37a4e62035d0d857a92e6414c297b13fb568a7abc7942a29f066147"
+    },
+    {
+      "path": "source/tests/lua/offline_dispatch_test.lua",
+      "bytes": 11491,
+      "sha256": "77c7f1be5045a9a510dd5e9066bd678f14ab0fb79c89cd9257d0aa1de34b29b0"
+    },
+    {
+      "path": "source/tests/lua/offline_energy_test.lua",
+      "bytes": 44732,
+      "sha256": "d6d31f72e2c7ec0c27100bcc5c4329994f0f78bd4ef42741608a2f27665937f8"
+    },
+    {
+      "path": "source/tests/lua/offline_expedition_test.lua",
+      "bytes": 19669,
+      "sha256": "49628f6c1c68d2d56c502daf1aac58f802317e764c1195ac12fd174e9775bcd0"
+    },
+    {
+      "path": "source/tests/lua/offline_exploration_test.lua",
+      "bytes": 11412,
+      "sha256": "71820a88b20508881823893e366a575b192f0f6afdf588c5ee8a1873bd8dd3e4"
+    },
+    {
+      "path": "source/tests/lua/offline_frost_test.lua",
+      "bytes": 17750,
+      "sha256": "1e67296ab3eae412b01776bdbf6f8d70fd8503415bbae6d24ad610ea6ef86c84"
+    },
+    {
+      "path": "source/tests/lua/offline_gacha_test.lua",
+      "bytes": 10101,
+      "sha256": "9eb75495fd1b56d311f22cc687d0d6a08be559d6377be2cf6c5c18b368a299fc"
+    },
+    {
+      "path": "source/tests/lua/offline_gacha_wire_test.lua",
+      "bytes": 23390,
+      "sha256": "81692af8304bd5d32ce2e06cf9068d4aaa172809bf66bf50e91f754428a47834"
+    },
+    {
+      "path": "source/tests/lua/offline_growth_test.lua",
+      "bytes": 73128,
+      "sha256": "ecaebd626bfa6f3e95d73e4b8d4fb2bbc770b4d7579cfb3f32026e211d98324a"
+    },
+    {
+      "path": "source/tests/lua/offline_guild_test.lua",
+      "bytes": 26892,
+      "sha256": "7ee875c3ba2d9589b405099de15ffc64a4442bc2287c9849c84b7457dff5ff0f"
+    },
+    {
+      "path": "source/tests/lua/offline_historical_market_test.lua",
+      "bytes": 29068,
+      "sha256": "dcf5d5574b3965cfbdf3014c45079edee73fc43954da62a74fed09be626c1aee"
+    },
+    {
+      "path": "source/tests/lua/offline_historical_mini1_test.lua",
+      "bytes": 26325,
+      "sha256": "9aeb8014ca03ee2d91d5cb30d0630b746464377d9a6c2274045b7a277c4f361f"
+    },
+    {
+      "path": "source/tests/lua/offline_historical_mini2_test.lua",
+      "bytes": 40110,
+      "sha256": "66f3e79462dd14e05f05e2d41f94909b87b906afeeb3ef38faaf62adad4e5faa"
+    },
+    {
+      "path": "source/tests/lua/offline_loader_test.lua",
+      "bytes": 6121,
+      "sha256": "4c9792d0e84848e9288e207cf1f060550987d15873fc5306ee844025e46baf74"
+    },
+    {
+      "path": "source/tests/lua/offline_mail_test.lua",
+      "bytes": 8319,
+      "sha256": "6f4e0dc4214f2fd8e96352db0a2fc1b82d1581d42ecb0565de0005caa2bce051"
+    },
+    {
+      "path": "source/tests/lua/offline_music_preferences_test.lua",
+      "bytes": 30975,
+      "sha256": "c3683afc4409054faf3de522ed41fbee606c0dc1b15b266bd43a27ab5f1e08f0"
+    },
+    {
+      "path": "source/tests/lua/offline_native_prepare_test.lua",
+      "bytes": 4417,
+      "sha256": "16d9eae28bb7d93c1adef793b9f204d568a101d21983be5dfa5471dd72ff2e9d"
+    },
+    {
+      "path": "source/tests/lua/offline_owned_card_choice_test.lua",
+      "bytes": 19301,
+      "sha256": "e45303bd65aa442be9654b54a351c6f8698f9e1a177b84ab637c57e70c9af607"
+    },
+    {
+      "path": "source/tests/lua/offline_profile_json_test.lua",
+      "bytes": 4468,
+      "sha256": "3e04f2519c2b760767cc797a0beaa934afae7bae34324735c824b79838a3d7b8"
+    },
+    {
+      "path": "source/tests/lua/offline_profile_test.lua",
+      "bytes": 25043,
+      "sha256": "49c7edde3e1581fc5c6c7a16f7a8cc514cc573e9c53586fa884aec078e669a2d"
+    },
+    {
+      "path": "source/tests/lua/offline_progress_test.lua",
+      "bytes": 4580,
+      "sha256": "22ff5bc7bb91038c240f404a1b2c7ef6dc9558c3f82fab3a8f7107ffc0214c93"
+    },
+    {
+      "path": "source/tests/lua/offline_purchase_test.lua",
+      "bytes": 16146,
+      "sha256": "43fcb50781d78e60e4c0373d132b80729540e346cb75c794bc2bf964a2ee0ef2"
+    },
+    {
+      "path": "source/tests/lua/offline_seal_ui_test.lua",
+      "bytes": 24064,
+      "sha256": "db42020dad69bfb0ec67419d8a98635e9c7eb70d0d4f6e4fd1e78771c9cea51c"
+    },
+    {
+      "path": "source/tests/lua/offline_seals_test.lua",
+      "bytes": 18503,
+      "sha256": "2923ab19a6be675272912ad34765df05b2d767628a3d98fa48ddc351b4ab142d"
+    },
+    {
+      "path": "source/tests/lua/offline_shop_test.lua",
+      "bytes": 35140,
+      "sha256": "4fe2594df2a23dc5caf7b3ba4cd559d3fc4af713e2910aebf221c696f817272b"
+    },
+    {
+      "path": "source/tests/lua/offline_supplies_test.lua",
+      "bytes": 54520,
+      "sha256": "826a87250728c96c514e4fd4f8d0562354e526407aa50f51a4d1b1f61a858f8a"
+    },
+    {
+      "path": "source/tests/lua/offline_tasks_test.lua",
+      "bytes": 51666,
+      "sha256": "75f1ab3de5ba18073b57932c498774cb3afb25005db95cb03cf61d83fb3d3244"
+    },
+    {
+      "path": "source/tests/lua/offline_team_test.lua",
+      "bytes": 19177,
+      "sha256": "fa1a916107d403ca937f36ee2e69d814e0221c20e7cb1091827998b050fefc9b"
+    },
+    {
+      "path": "source/tests/test_account_archive.py",
+      "bytes": 6114,
+      "sha256": "01936f315dafa5b17526b1dd708c1fd0ac9c88f542c5bb27815d0efb02a38a05"
+    },
+    {
+      "path": "source/tests/test_account_archive_extended.py",
+      "bytes": 3814,
+      "sha256": "56617a0ae36f059d0732bc57432a29233897a9d0f6123ae1a26e0ba1e4b6d502"
+    },
+    {
+      "path": "source/tests/test_android_apk.py",
+      "bytes": 6455,
+      "sha256": "e3c4dd9d027c3469c2a361dcd107a77d4dd1eb4bba2f5c574b5f2808981b90e0"
+    },
+    {
+      "path": "source/tests/test_android_resources.py",
+      "bytes": 31514,
+      "sha256": "fe791f354bad685749f128f5ebfe73d7be551eaea65cb804ec918c30e3f01aa7"
+    },
+    {
+      "path": "source/tests/test_apply_offline_overlay.py",
+      "bytes": 3178,
+      "sha256": "20fb4430743f4efc2f25edf84fcdc5679b60838bbb47e521bee42c3a69b68b7d"
+    },
+    {
+      "path": "source/tests/test_archive_seed.py",
+      "bytes": 5729,
+      "sha256": "f72f93bf6fbcc63f51824aee3415066d2ab16987b77235b71ec4d75a128a2c89"
+    },
+    {
+      "path": "source/tests/test_arena_runtime_assets.py",
+      "bytes": 3907,
+      "sha256": "897a4e82716665429b0dd44274ac1de4be6102ebb92eb3cb53fc1b4355d263a0"
+    },
+    {
+      "path": "source/tests/test_companion_bridge.py",
+      "bytes": 3464,
+      "sha256": "7a312e631a2071459394a5cfba3433b4f9f0b6e7a9437bae781f4cac87c769c6"
+    },
+    {
+      "path": "source/tests/test_companion_launch.py",
+      "bytes": 620,
+      "sha256": "0ed240feab5665b01a8e7d68eb86b268726667ae3058d960a4c48b2c36bc62bd"
+    },
+    {
+      "path": "source/tests/test_extract_lua_bundle.py",
+      "bytes": 2075,
+      "sha256": "06b6dea9ea2fad3e0eb85f6e9ebdd8d471346134f1db643b459cb6e34dfd7923"
+    },
+    {
+      "path": "source/tests/test_lua_bundle.py",
+      "bytes": 6739,
+      "sha256": "212f4df0f2a2eed94a8cd60810c2a59b4b861f5066b827e2696f33c4e060695f"
+    },
+    {
+      "path": "source/tests/test_lz4opt.py",
+      "bytes": 7924,
+      "sha256": "ca02b6fe91d04c597a75363d50c62a624cd14217ff92250e79a60f1011456517"
+    },
+    {
+      "path": "source/tests/test_offline_actor_lua.py",
+      "bytes": 805,
+      "sha256": "8bcc555343ecfcb482107bad1ad0f4ee42ef47342976dc5894ab9e9249d0e439"
+    },
+    {
+      "path": "source/tests/test_offline_apk.py",
+      "bytes": 3362,
+      "sha256": "5a8b7ed59f045d0665698f954e1fcf547d0d2f0359f67237d7a81825a03d6a57"
+    },
+    {
+      "path": "source/tests/test_offline_archive_lua.py",
+      "bytes": 694,
+      "sha256": "20330c86f4aa350d6362f72d32091c49f8e1f71a3cfbd799aa5e927cf6cc23e0"
+    },
+    {
+      "path": "source/tests/test_offline_arena_lua.py",
+      "bytes": 1424,
+      "sha256": "5af0f08f3c88aa12dd09382cc443092c2af9c1ada3831bd8b7a36e3761503944"
+    },
+    {
+      "path": "source/tests/test_offline_arena_solver_lua.py",
+      "bytes": 3763,
+      "sha256": "cee69e1a053e118c074f8cb264469b507ea37bdbe930694a3b2a8c3da46b0d9c"
+    },
+    {
+      "path": "source/tests/test_offline_badges_lua.py",
+      "bytes": 484,
+      "sha256": "584dbc10d19f90f40017b379469e877784a09f9e8a3036781d27448e0565bfdf"
+    },
+    {
+      "path": "source/tests/test_offline_bag_lua.py",
+      "bytes": 759,
+      "sha256": "be789140f778c8410c9e4e5ea15fda201f9f11cacf07c04cd08ec0304ed1db14"
+    },
+    {
+      "path": "source/tests/test_offline_battle_general_lua.py",
+      "bytes": 674,
+      "sha256": "29226adf20239febb0c0bdac51d7a5dbe3ed88e2553e82c9d77232ec392e438b"
+    },
+    {
+      "path": "source/tests/test_offline_battle_lua.py",
+      "bytes": 996,
+      "sha256": "cf982f01afa55d14e46d56252e3bfb769b7bb34ea08f71a7ae85d480ee07398e"
+    },
+    {
+      "path": "source/tests/test_offline_bootstrap_lua.py",
+      "bytes": 5234,
+      "sha256": "451c44936ec3a613f9ab4d45cd5a1a3f589c49512cbbda7db939fc54929ff068"
+    },
+    {
+      "path": "source/tests/test_offline_chapter_rewards_lua.py",
+      "bytes": 740,
+      "sha256": "bb01f98907ee9897f01592352acae1eedf0788b4eabc54ebb7a8b9fb473c0af9"
+    },
+    {
+      "path": "source/tests/test_offline_dispatch_lua.py",
+      "bytes": 794,
+      "sha256": "c723cc0589939b51f802baae1938259d10d210349933c855f0ecf8548e9827c8"
+    },
+    {
+      "path": "source/tests/test_offline_energy_lua.py",
+      "bytes": 484,
+      "sha256": "f8d09931bd9426dc6218e8750858937467c42c781949969e8693eac2656e3c40"
+    },
+    {
+      "path": "source/tests/test_offline_expedition_lua.py",
+      "bytes": 1184,
+      "sha256": "41b9c93a59d51a63ea57cc380f65f546ed17023450580d6b5fac679c374b788f"
+    },
+    {
+      "path": "source/tests/test_offline_exploration_lua.py",
+      "bytes": 942,
+      "sha256": "e5d487037cf848058be1cf32a7f5c56032a7115af1bb4b4435018ff6267343d6"
+    },
+    {
+      "path": "source/tests/test_offline_frost_lua.py",
+      "bytes": 596,
+      "sha256": "0cec232bfa2fe05756b0af9d259df33563a367985aaba369f18e76df915657c3"
+    },
+    {
+      "path": "source/tests/test_offline_gacha_lua.py",
+      "bytes": 813,
+      "sha256": "b2c01f33e1babbf80cebffea93550060bb460d18e6d10d00125d56c4e19e3f49"
+    },
+    {
+      "path": "source/tests/test_offline_growth_lua.py",
+      "bytes": 484,
+      "sha256": "791ce4e9315005a3ba9c134239a8e138378cfb6b73be443ec465ab61074fad85"
+    },
+    {
+      "path": "source/tests/test_offline_guild_lua.py",
+      "bytes": 662,
+      "sha256": "45ae450b33ff146cb2592d00fbfce618325f3d217299ede048e1b432bbca8f6e"
+    },
+    {
+      "path": "source/tests/test_offline_historical_market_lua.py",
+      "bytes": 1178,
+      "sha256": "a5285ca6c2d5174d361f641c162d2ea41c65dee242bc6a8ab840db33136b4934"
+    },
+    {
+      "path": "source/tests/test_offline_historical_mini1_lua.py",
+      "bytes": 1376,
+      "sha256": "bc80940a1eb37c8dc2dd505b333e37bc3033ab2d9a9c10b8675adde2163a8464"
+    },
+    {
+      "path": "source/tests/test_offline_historical_mini2_lua.py",
+      "bytes": 2892,
+      "sha256": "dbe8801539ae1b16b54557eb3571538fde84e7eb92ab197e255a93e4d659c5ef"
+    },
+    {
+      "path": "source/tests/test_offline_loader_lua.py",
+      "bytes": 657,
+      "sha256": "31077c1371b9ee9d4bbbc2d3c3820d05ee5dddd72b48460996cb4cda663f9255"
+    },
+    {
+      "path": "source/tests/test_offline_mail_lua.py",
+      "bytes": 1045,
+      "sha256": "2e4a357171ced8c9a129fbf39f557186a7b41f297aa868922c7506ebc29277b8"
+    },
+    {
+      "path": "source/tests/test_offline_mirror.py",
+      "bytes": 14020,
+      "sha256": "3c105777719b474aa37b88b957b4f5ea1087e3c49c48cf4c717255b3a5509fe6"
+    },
+    {
+      "path": "source/tests/test_offline_music_preferences_lua.py",
+      "bytes": 942,
+      "sha256": "07a42780afe4909bbd6a73030b6d663fae9d7efd70345db0ff1af2bef30989b1"
+    },
+    {
+      "path": "source/tests/test_offline_packager.py",
+      "bytes": 3266,
+      "sha256": "8f2a0e7473cab57c10864096f55b8dd53edafe716621cbd406eec38e98f983d8"
+    },
+    {
+      "path": "source/tests/test_offline_profile_json.py",
+      "bytes": 549,
+      "sha256": "bad0148347cf6ee3cfdceae7b1816d86ee153f82bca53b61b78c1e9629cf8dce"
+    },
+    {
+      "path": "source/tests/test_offline_profile_lua.py",
+      "bytes": 484,
+      "sha256": "c28885ed2bd20e9e1e0d03c92952cd9c3894368c8b075ba5f50ed849132e4c13"
+    },
+    {
+      "path": "source/tests/test_offline_progress_lua.py",
+      "bytes": 488,
+      "sha256": "8f911e5401d43f9fa1ea986f77a6f716773d9f7a61e93991073d9d6c5e7d45ba"
+    },
+    {
+      "path": "source/tests/test_offline_purchase_lua.py",
+      "bytes": 923,
+      "sha256": "ef107c02fae24e405ba5c70332c26edb25764245ff35741b9db271ce6325529f"
+    },
+    {
+      "path": "source/tests/test_offline_runtime.py",
+      "bytes": 2927,
+      "sha256": "95a2401404d47af3139d652825379b349f60b1bce2e5782cd727ccf4b359a7db"
+    },
+    {
+      "path": "source/tests/test_offline_seal_ui_lua.py",
+      "bytes": 908,
+      "sha256": "6d80f178d6b4d88f596a8508d2c56021a4688b1f4eeffc3e3e01148fd5866aa1"
+    },
+    {
+      "path": "source/tests/test_offline_seals_lua.py",
+      "bytes": 729,
+      "sha256": "eab26f13888b16aa9c4ce3a901eaee357bbacbe5789186da63a2fc04396fb9a0"
+    },
+    {
+      "path": "source/tests/test_offline_shop_lua.py",
+      "bytes": 478,
+      "sha256": "18d824c3c695ed3f8a0f0175025fa7624e731069e06802a70abbf1fd9ed4d9f6"
+    },
+    {
+      "path": "source/tests/test_offline_supplies_lua.py",
+      "bytes": 490,
+      "sha256": "0de51e0c747f21d4492f89c4ac0950a12348a2ca9610c3d4a12268f8fd0f622b"
+    },
+    {
+      "path": "source/tests/test_offline_tasks_lua.py",
+      "bytes": 481,
+      "sha256": "3ae22fa9242793fa683841f23c15688de3ec920a51f51b81fbcc06d0bb611d4d"
+    },
+    {
+      "path": "source/tests/test_offline_team_lua.py",
+      "bytes": 478,
+      "sha256": "5095989a335bc84f0fb5c6018a0bf610f96e75001eed2a38aef48e885695ce8e"
+    },
+    {
+      "path": "source/tests/test_original_lua_bundle.py",
+      "bytes": 3758,
+      "sha256": "74e81c85231ef9686a3dd9a232e27f4bc57a683db9cc5cb2b0bd59cec00c4e90"
+    },
+    {
+      "path": "source/tests/test_public_demo_seed.py",
+      "bytes": 15716,
+      "sha256": "8c455f053e9f3ab997ab8b7934fb7dfee2be513737855710cf532558f8fe6bd2"
+    },
+    {
+      "path": "source/tests/test_research_videos.py",
+      "bytes": 14706,
+      "sha256": "70ce85fc8db04811668a4d570f3e168753589f0699ce9439f6e49c920ff6bda0"
+    },
+    {
+      "path": "source/tests/test_resource_mirror.py",
+      "bytes": 7172,
+      "sha256": "ba4cbdeae9af784258de84385a154fa5c682aa0ae7e9ebca7d1c3d5da64c479c"
+    },
+    {
+      "path": "source/tests/test_rpc_coverage.py",
+      "bytes": 24946,
+      "sha256": "e4ea41671702bc820b2ac59499c2204870cc99b54fa1799f6ff7f282b57aa7d1"
+    },
+    {
+      "path": "source/tools/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source/tools/account_archive.py",
+      "bytes": 19640,
+      "sha256": "357c70c939a4692f7415cf53ae256ba088c12bf479c6acf6c1657cd497217da4"
+    },
+    {
+      "path": "source/tools/android_apk.py",
+      "bytes": 8625,
+      "sha256": "5d9a42b5e7cd7d52c89ca58b361b99ad7c61d9b4adf72816324398571c1a2081"
+    },
+    {
+      "path": "source/tools/android_resources.py",
+      "bytes": 30747,
+      "sha256": "8a4c1278d547261fa19264c04927c561d411f6b97fb1477e64970b9b36d7ae7f"
+    },
+    {
+      "path": "source/tools/archive_seed.py",
+      "bytes": 5898,
+      "sha256": "f847f2c8b5881c4e34e7d5b6c87ad81252ec0708ea378e47a3adaa78e5382b87"
+    },
+    {
+      "path": "source/tools/arena_runtime_assets.py",
+      "bytes": 6855,
+      "sha256": "35ec0ac2e532d3ffdca497ebb6c8de6744d763428b1afceb59ce3b5a99a5ae88"
+    },
+    {
+      "path": "source/tools/build-companion.sh",
+      "bytes": 3055,
+      "sha256": "27cb41bdbc2bdffbe3ba81f2f7480504683876f88bfe2cc3629f81841d8b2646"
+    },
+    {
+      "path": "source/tools/extract_lua_bundle.py",
+      "bytes": 2534,
+      "sha256": "daa1051089fb480ebabb0a9f402f8d601ee60e81ba1de7962ae6a191dee3590b"
+    },
+    {
+      "path": "source/tools/fetch-android-sdk.sh",
+      "bytes": 2134,
+      "sha256": "5d345435f093cffcbe07b721fb75169e52a9ac20d1a6e6221c21a36fd577981a"
+    },
+    {
+      "path": "source/tools/lua_bundle.py",
+      "bytes": 10767,
+      "sha256": "f6844685ab0023d0801a9df5784f3e97de31e7060b2b83bbdff1aa592ca71af7"
+    },
+    {
+      "path": "source/tools/lz4opt.py",
+      "bytes": 13188,
+      "sha256": "501b99b633fafc75156831bac8de26b72bb4e4b9880341e39634c2a7c3ca3601"
+    },
+    {
+      "path": "source/tools/make-bridge-cert.sh",
+      "bytes": 1500,
+      "sha256": "577b29e523279759849f8cc8c55eeb0e4590497c4632a43ed53a507dc137d554"
+    },
+    {
+      "path": "source/tools/offline_apk.py",
+      "bytes": 8082,
+      "sha256": "f47a2f51fc40a57b260c3ca59fdfb81611d2439f254ae297e3dc8b2ae0856bee"
+    },
+    {
+      "path": "source/tools/offline_mirror.py",
+      "bytes": 13892,
+      "sha256": "0e01a3cfdc2b9e7011cda40f7543961520c46792bb64499ed11e87ffc35263f1"
+    },
+    {
+      "path": "source/tools/offline_packager.py",
+      "bytes": 5860,
+      "sha256": "eb87b1d263006fdcc96e6eba0059324f064a52c178a1dce438bfb7c7084e1562"
+    },
+    {
+      "path": "source/tools/offline_runtime.py",
+      "bytes": 3166,
+      "sha256": "9ae19e15d47564cb53cb66e4c22609819bba8e799a5a1280494dfc3d1b222b0a"
+    },
+    {
+      "path": "source/tools/original_lua_bundle.py",
+      "bytes": 6692,
+      "sha256": "9ec7734a6007c76f53c986e86027f1ccd6121505c2dfaf99c823655693df946d"
+    },
+    {
+      "path": "source/tools/public_demo_config-lock.json",
+      "bytes": 2216,
+      "sha256": "d707e1f11096af82297bc1e5e137a743ef5a3ef8aa496d4202baa95c0198a6cb"
+    },
+    {
+      "path": "source/tools/public_demo_config.lua",
+      "bytes": 4651,
+      "sha256": "f131fd23b59d5688ba80c9bb367b10c7d12d8661e1255307a33aab649671a6bd"
+    },
+    {
+      "path": "source/tools/public_demo_seed.py",
+      "bytes": 9824,
+      "sha256": "4be2e4dfe71712f3c25b0bd367f9d417045169d1ba338b738390bddc07166113"
+    },
+    {
+      "path": "source/tools/research_videos.py",
+      "bytes": 12878,
+      "sha256": "12a095f5a2563995a192704e313216fd5acea28befa604a3d13d72c3f56f74e5"
+    },
+    {
+      "path": "source/tools/resource_mirror.py",
+      "bytes": 14310,
+      "sha256": "118ebcf8aa093eb48a4e59d848ab0b0b3843c16cc9c719ef5cf4c7f33d2dfd64"
+    },
+    {
+      "path": "source/tools/rpc_coverage.py",
+      "bytes": 20989,
+      "sha256": "c6627991c6250a8d218000740ff4c38fc5bca97b58a18b19e6f3ac7042f33beb"
+    },
+    {
+      "path": "source/tools/vendor-manifest.json",
+      "bytes": 2618,
+      "sha256": "96934958ba7d0459b2e01ec3b4d99e1be6bf79106dde9ec69924baab8f9d1ab1"
+    },
+    {
+      "path": "wip/world-boss-handoff.md",
+      "bytes": 7100,
+      "sha256": "fc452af75efd2d2cb642f73409d936ebd19b72b5bc7906b34dc5a7f04693be81"
+    },
+    {
+      "path": "wip/world-boss-overlay/patches/lua/OfflineArena.lua",
+      "bytes": 21260,
+      "sha256": "b0963fe3365b9b432c8708e54f869ed224c0d81d3144a7b14a671d6eb88cd1ad"
+    },
+    {
+      "path": "wip/world-boss-overlay/patches/lua/OfflineArenaTransport.lua",
+      "bytes": 16145,
+      "sha256": "e2bcebc02dd5f37875228cbaa4602e85c4369280b20ef80adf162d505bc48d2f"
+    },
+    {
+      "path": "wip/world-boss-overlay/patches/lua/OfflineBattleSupport.lua",
+      "bytes": 7763,
+      "sha256": "3c8b246e4cb152d684729e534f0837185275235d9b7eed98f945f53e9415aa97"
+    },
+    {
+      "path": "wip/world-boss-overlay/patches/lua/OfflineBootstrap.lua",
+      "bytes": 47195,
+      "sha256": "15e5939f5fabf81337b3f340ad2cd4bcb06186a21fcaf6c677cc1060a947b1a5"
+    },
+    {
+      "path": "wip/world-boss-overlay/patches/lua/OfflineWorldBoss.lua",
+      "bytes": 18568,
+      "sha256": "62480401fa9726286159a4757a302245044b025d63de7bd607b3197cfeff0bad"
+    },
+    {
+      "path": "wip/world-boss-overlay/patches/lua/OfflineWorldBossUI.lua",
+      "bytes": 14546,
+      "sha256": "17a961163e547b21528b86fc9d083b5e876ea7a564e36e16d3905feb6a6e3ffd"
+    },
+    {
+      "path": "wip/world-boss-overlay/patches/offline.lua",
+      "bytes": 4978,
+      "sha256": "22a2aa228f37cd8adbf3b95fd74508c2bb4282e71cf2e2da38f8cd23afcf4247"
+    },
+    {
+      "path": "wip/world-boss-overlay/tests/lua/offline_bootstrap_test.lua",
+      "bytes": 79677,
+      "sha256": "2469e6853b4e5b67ad31df6d9c64a8e4eae29a3952f16d8dd0cfbed9bc58feec"
+    },
+    {
+      "path": "wip/world-boss-overlay/tests/lua/offline_world_boss_original_runtime.lua",
+      "bytes": 2932,
+      "sha256": "46a652590fbb4fd5b026475cccf0bca91c613d08e53a1d676bd69173b7a782d1"
+    },
+    {
+      "path": "wip/world-boss-overlay/tests/lua/offline_world_boss_test.lua",
+      "bytes": 5280,
+      "sha256": "7cda636455cbe88400a8d6fb8204c0db7350ae5d41393d0ba21104360a73b93f"
+    },
+    {
+      "path": "wip/world-boss-overlay/tests/test_offline_world_boss_lua.py",
+      "bytes": 655,
+      "sha256": "987ddcd4571eb8d8af4f0d7b84aae80fba17cfeee64a7aeefe075bcab523b893"
+    },
+    {
+      "path": "wip/world-boss-overlay/tools/rpc_coverage.py",
+      "bytes": 23372,
+      "sha256": "3a86feb7686ae2e23e47f86eb2adbbe3ab720abbd1dab27a30410b2c9c7f18de"
+    },
+    {
+      "path": "wip/world-boss.patch",
+      "bytes": 83957,
+      "sha256": "19248b767f819fcc00ef0b33bbc581dd5132b088b7722b52b8100b7d8609c592"
+    }
+  ]
+}

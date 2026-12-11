@@ -1,0 +1,34 @@
+{
+  "platform": "Windows x64",
+  "python": {
+    "version": "3.13.5",
+    "url": "https://www.python.org/ftp/python/3.13.5/python-3.13.5-amd64.exe",
+    "sha256": "c1cb40978b28f696b111c36034a1bdeda17d25e35c74a08ef5e5ff405a63fc20",
+    "digest_source": "https://raw.githubusercontent.com/microsoft/winget-pkgs/master/manifests/p/Python/Python/3/13/3.13.5/Python.Python.3.13.installer.yaml"
+  },
+  "git_for_windows": {
+    "version": "2.55.0.windows.3",
+    "url": "https://github.com/git-for-windows/git/releases/download/v2.55.0.windows.3/Git-2.55.0.3-64-bit.exe",
+    "sha256": "af12577d0fdff74243a5988197aa49b957d5044edc17004f6ddf0768996f1dca",
+    "digest_source": "https://github.com/git-for-windows/git/releases/expanded_assets/v2.55.0.windows.3"
+  },
+  "lua": {
+    "version": "5.4.8",
+    "url": "https://sourceforge.net/projects/luabinaries/files/5.4.8/Tools%20Executables/lua-5.4.8_Win64_bin.zip/download",
+    "sha256": "20321e893509e575d2454dd7bbf05342c1f3cb1b3788c0ec5a55ae4279dde169"
+  },
+  "jdk": {
+    "version": "17.0.18+8",
+    "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.18%2B8/OpenJDK17U-jdk_x64_windows_hotspot_17.0.18_8.zip",
+    "sha256": "c24e6215fa75f861d2a900ceec67c620cd2eb6dfb81541087d5981293b16f0e5",
+    "digest_source": "https://github.com/adoptium/temurin17-binaries/releases/expanded_assets/jdk-17.0.18%2B8",
+    "tested_local_distribution": "Microsoft OpenJDK 17.0.18+8-LTS"
+  },
+  "llvm_mingw": {
+    "version": "20261020 / LLVM 23.1.4",
+    "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261020/llvm-mingw-20261020-ucrt-x86_64.zip",
+    "sha256": "fd5462b7f5d93b2ff981fcd3f9c7e427e47f3203c64ea91c27bcc444eebd74cd",
+    "digest_source": "https://github.com/mstorsjo/llvm-mingw/releases/expanded_assets/20261020"
+  },
+  "sdk_lock": "../source/tools/vendor-manifest.json (android_sdk_build_tools_35, android_sdk_platform_35)"
+}

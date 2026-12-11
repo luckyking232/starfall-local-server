@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.test-tmp/
+.venv/
+tools/vendor/
+resources/
+profiles/private/
+build/
+dist/
+outputs/
+*.part
+*.log
+*.jks
+*.keystore
+
+# Public archive: local inputs and key material are intentionally absent.
+profiles/
+.pytest-tmp/
+*.p12
+*.pem
+*.apk
+*.sqlite*
+companion/app/src/main/assets/updateinfo.json

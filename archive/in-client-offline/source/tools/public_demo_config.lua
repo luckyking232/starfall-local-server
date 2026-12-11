@@ -1,15 +1,22 @@
 -- Read the frozen client configuration and run the original card attribute calculator.
-local config = assert(arg[1], "missing prepared Lua directory")
+-- The Python caller verifies each source before sending it as ASCII hex on stdin.
+local sources = {}
+local bytes = {}
+for value = 0, 255 do bytes[string.format("%02x", value)] = string.char(value) end
+for line in io.lines() do
+  local name, raw = line:match("^([%a_][%w_]*) ([0-9a-f]+)$")
+  assert(name and #raw % 2 == 0 and not sources[name], "invalid locked Lua input")
+  sources[name] = raw:gsub("..", bytes)
+end
+
 local loaded = {}
 package.path = ""
 package.cpath = ""
-package.searchers = {package.searchers[1], function(name)
-  assert(name:match("^[%a_][%w_]*$"), "invalid frozen module name: " .. name)
-  local path = config .. "/" .. name .. ".lua"
-  local module, problem = loadfile(path)
-  if not module then return "\n\t" .. problem end
+package.searchers = {function(name)
+  local source = assert(sources[name], "refusing unlocked Lua module: " .. name)
+  local module = assert(load(source, "@" .. name .. ".lua", "t"))
   loaded[name] = true
-  return module, path
+  return module, name
 end}
 
 IsBattleServer = false  -- Let the original TableData load configuration parts on demand.

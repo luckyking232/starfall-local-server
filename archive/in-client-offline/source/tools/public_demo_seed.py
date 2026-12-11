@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
+import errno
 import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+import tempfile
 
 from google.protobuf import descriptor_pb2, descriptor_pool, json_format, message_factory
 
@@ -22,6 +26,7 @@ DEMO_STAMP = 1_700_000_000
 DEMO_NAME = "本地演示档"
 GRANTS = {21000004: 100, 21000003: 10_000, 21010001: 50}
 HOME_ALIAS = "GetSceneInfoHomeRsp"
+CONFIG_LOCK = Path(__file__).with_name("public_demo_config-lock.json")
 
 
 def read_descriptor(path: Path) -> descriptor_pool.DescriptorPool:
@@ -35,21 +40,40 @@ def read_descriptor(path: Path) -> descriptor_pool.DescriptorPool:
 
 
 def read_frozen_config(config: Path, lua: str | None) -> dict:
-    if not config.is_dir() or not (config / "CardData.lua").is_file():
-        raise ValueError("frozen Lua source directory is missing CardData.lua. Run reproduce.py prepare first")
+    lock_bytes = CONFIG_LOCK.read_bytes()
+    lock = json.loads(lock_bytes)
+    if lock["schema_version"] != 1 or lock["resource_version"] != RESOURCE_VERSION:
+        raise ValueError("frozen Lua lock version does not match this seed generator")
+    modules = lock["modules"]
+    verified_sources = []
+    for name, expected in modules.items():
+        try:
+            raw = (config / name).read_bytes()
+        except FileNotFoundError as error:
+            raise ValueError(f"frozen Lua module is missing: {name}. Run reproduce.py prepare first") from error
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise ValueError(f"frozen Lua module {name} does not match its locked SHA-256")
+        # Pass the exact validated bytes, without reopening input paths in the Lua process.
+        verified_sources.append(f"{Path(name).stem} {raw.hex()}\n".encode("ascii"))
+
     executable = lua or os.environ.get("LUA54") or shutil.which("lua5.4") or shutil.which("lua54")
     if not executable:
         raise ValueError("Lua 5.4 executable not found. Set LUA54 or pass --lua")
     result = subprocess.run(
-        [executable, "-E", str(Path(__file__).with_name("public_demo_config.lua")), str(config.resolve())],
-        capture_output=True, encoding="utf-8", errors="replace", timeout=60, check=False,
+        [executable, "-E", str(Path(__file__).with_name("public_demo_config.lua"))],
+        input=b"".join(verified_sources), capture_output=True, timeout=60, check=False,
     )
     if result.returncode:
-        raise ValueError(f"frozen Lua configuration failed to load or validate:\n{result.stderr.strip()}")
+        error = result.stderr.decode("utf-8", errors="replace").strip()
+        raise ValueError(f"frozen Lua configuration failed to load or validate:\n{error}")
     try:
-        return json.loads(result.stdout)
+        frozen = json.loads(result.stdout)
     except json.JSONDecodeError as error:
         raise ValueError("frozen Lua calculator produced invalid JSON") from error
+    if frozen["modules"] != sorted(modules):
+        raise ValueError("frozen Lua calculator did not use the locked set of modules")
+    frozen["lock_sha256"] = hashlib.sha256(lock_bytes).hexdigest()
+    return frozen
 
 
 def response_payloads(config: dict) -> dict[str, dict]:
@@ -88,6 +112,44 @@ def response_payloads(config: dict) -> dict[str, dict]:
     }
 
 
+def rename_new_directory(source: Path, output: Path) -> None:
+    if os.name == "nt":
+        os.rename(source, output)  # A Windows rename fails if the destination exists.
+        return
+
+    # A regular POSIX rename can replace an existing empty directory.
+    libc = ctypes.CDLL(None, use_errno=True)
+    if sys.platform.startswith("linux") and hasattr(libc, "renameat2"):
+        at_fdcwd, rename_noreplace = -100, 1
+        result = libc.renameat2(at_fdcwd, os.fsencode(source), at_fdcwd, os.fsencode(output), rename_noreplace)
+    else:
+        raise OSError(errno.ENOSYS, "atomic no-replace directory rename is unavailable", output)
+    if result != 0:
+        number = ctypes.get_errno()
+        raise OSError(number, os.strerror(number), output)
+
+
+def publish_archive(output: Path, files: dict[str, bytes]) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    parent = output.parent.resolve(strict=True)
+    staging = Path(tempfile.mkdtemp(prefix=".public-demo-", dir=parent))
+    created = staging.lstat()
+    try:
+        for name, data in files.items():
+            with (staging / name).open("xb") as stream:
+                stream.write(data)
+        for name, data in files.items():
+            if (staging / name).read_bytes() != data:
+                raise OSError(f"failed to verify staged seed file: {name}")
+        rename_new_directory(staging, parent / output.name)
+    finally:
+        if staging.is_dir() and staging.resolve() == staging and os.path.samestat(created, staging.lstat()):
+            # Only remove our own files. Leave an unexpected directory or entry untouched.
+            for name in files:
+                (staging / name).unlink(missing_ok=True)
+            staging.rmdir()
+
+
 def generate_seed(schema: Path, config: Path, output: Path, lua: str | None = None) -> dict:
     if output.name != "archive" or output.parent.name != "StarfallOffline":
         raise ValueError("output must end with StarfallOffline/archive")
@@ -111,27 +173,15 @@ def generate_seed(schema: Path, config: Path, output: Path, lua: str | None = No
         "schema_version": 1, "resource_version": RESOURCE_VERSION,
         "source": "synthetic_public_demo", "localSimulation": True,
         "schema_sha256": DESCRIPTOR_SHA256, "proto_schema_sha256": PROTO_SCHEMA_SHA256,
-        "frozen_lua_modules": frozen["modules"], "responses": responses,
+        "frozen_lua_modules": frozen["modules"], "frozen_lua_lock_sha256": frozen["lock_sha256"],
+        "responses": responses,
         "starting_items": [{"item_id": item, "count": count, "source": "synthetic_initial_grant"}
                            for item, count in GRANTS.items()],
         "starting_progress": {"stage_id": frozen["main"]["prior"], "source": "synthetic_demo_prerequisite"},
     }
     files["manifest.json"] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.mkdir()  # Reserve the new slot exclusively, including concurrent invocations.
-    created = []
-    try:
-        for name, content in files.items():
-            path = output / name
-            with path.open("xb") as stream:
-                created.append(path)
-                stream.write(content)
-    except OSError:
-        for path in reversed(created):
-            path.unlink()
-        output.rmdir()
-        raise
+    publish_archive(output, files)
     return manifest
 
 

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "apk": {
+    "url": "https://store-api.mumu.163.com/api/pkg/downlink/113299.apk",
+    "bytes": 1703386193,
+    "md5": "7ad4e2527ab17cbdcaeaac0a54b65b49",
+    "sha256": "ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad",
+    "redirect_note": "Resolve fresh via publisher endpoint; never persist or log temporary signed query parameters."
+  },
+  "files": [
+    {
+      "path": "frozen-snapshot.json",
+      "bytes": 4537596,
+      "sha256": "c6d6480faf9d477910d8d69f07168a06d0749d7818d6aa049e72419cda0bc595",
+      "origin": "Public frozen CDN index; executable game resources fetched separately by hash."
+    },
+    {
+      "path": "protocol/schema.proto",
+      "bytes": 343380,
+      "sha256": "41c8fbf3894ee81affcfa81f223bb0c79fb508f41128d7ca33bbe74f14f56dc4",
+      "origin": "Interface schema from frozen Proto.Schema; SHA256 verified independently."
+    },
+    {
+      "path": "protocol/descriptor.json",
+      "bytes": 329624,
+      "sha256": "9f4bfddce967797b8d82cb83b190ab8e89049e33045c4e9c335f52703bc51481",
+      "origin": "FileDescriptorProto generated from the same frozen interface using original Protoc; contains message definitions only."
+    },
+    {
+      "path": "opmap",
+      "bytes": 1328,
+      "sha256": "f3c700dcf890152a2d4461b5da1912d8d56692a7deb97fb4d9670aee1f58f859",
+      "origin": "Opcode mapping used by previous project; mapping data only."
+    },
+    {
+      "path": "support/headless_compat.lua",
+      "bytes": 1263,
+      "sha256": "ceed4308a23010c222baf423dfdc54cffdabc1327ac7068f42ff2948df3863a8",
+      "origin": "User-owned prior battle solver host compatibility source; no original game module included."
+    },
+    {
+      "path": "support/solver_control.lua",
+      "bytes": 2882,
+      "sha256": "a13a99288cab8202531bc4f1cfdee71b68ecfb58f92636a437b8743ee05273fb",
+      "origin": "User-owned prior battle solver host compatibility source; no original game module included."
+    },
+    {
+      "path": "third_party/unluac/unluac.jar",
+      "bytes": 796256,
+      "sha256": "98be0fa84ac73ca66dce2842a2e4512226f4c611b6500dc96415571fc5538fcc",
+      "origin": "unluac 2025-12-23; MIT; https://sourceforge.net/projects/unluac/files/Unstable/unluac_2025_12_23.jar/download"
+    }
+  ]
+}

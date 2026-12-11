@@ -44,6 +44,14 @@ Extensible foundation accepted through independent review and test/main PRs. The
 
 ACCESS-01: unchanged original-game update/SDK/login/gateway/cold-start/main-city chain. The foundation does not alter these to claim success.
 
+## Historical research archive branch (2026-12-11)
+
+- At the user's request, branch `archive/legacy-offline-20261211` preserves the preceding in-client offline project's engineering work under `archive/in-client-offline/`, based on old commit `6f9bb4d700343a020c208ca7493402beece48c61`.
+- The independent server's core, Android host, contracts and progress data are unchanged. This is an archival branch; no promotion to test/main or new original-game acceptance is implied.
+- The unreviewed arena lifecycle candidate at `21210be1d9ea13c7b3594994295ed7cebef1dab9` and 12-file unfinished WorldBoss work remain separate, unapplied patches. Their source working trees are preserved.
+- Public identifiers are synthetic/rekeyed. Original game assets, personal captures/saves, credentials, databases, private keys, build outputs and old Git history are excluded. Per-file provenance and SHA-256 are in `archive/in-client-offline/SNAPSHOT.json`.
+- Verification and publication results are recorded in `archive/in-client-offline/VERIFICATION.md`.
+
 ## Active access investigation
 
 - User reports an original Starfall installation in local MuMu and authorizes real practical testing. Verify its current version, signature, resource state and existing network adaptations before use; do not assume an old modified research installation is pristine.
@@ -55,3 +63,11 @@ ACCESS-01: unchanged original-game update/SDK/login/gateway/cold-start/main-city
 - Direct ADB screencap first observed original title/START. After the short START tap and asynchronous loading, returning through our App's normal game-launch button actually showed the official-account home with a system notice. No local routing was configured: this is the original official service path, not an offline account or ACCESS-01 success. No official gameplay/reward/upgrade action was performed. Native display/input viewport is1600x900, rotation90.
 - A clarification is pending on whether this stage must be completely offline from cold start, or may temporarily retain channel SDK networking while game account/data use the local service. Do not silently adopt the weaker boundary; the accepted unchanged-client constraints remain in force.
 - A bounded Wi-Fi isolation with a preinstalled host-RPC recovery reproduced ADB shell timeouts despite cached get-state=device. Host RPC restored Wi-Fi and controlled ADB verified wifi_on=1. Do not repeat blind Wi-Fi toggles. A temporary PC rejection-proxy preflight was unreachable across execution boundaries; Android proxy was never changed (baseline null) and no reverse mapping was added for that attempt.
+
+## Complete legacy source publication (2026-12-11)
+
+- Latest user requirement is full open source that other developers can reproduce and extend, beyond a text-only archive. The complete legacy source, full arena/WorldBoss overlays, 84 self-authored research scripts, 75 engineering reports, public interface definitions, pinned tool inputs and reproducible preparation are included on this separate branch.
+- A fresh isolated source materialization rebuilt 14,600 normalized bytecode files, 14,560 decompiled files and 341 original physical modules from fixed inputs. The 40 original ByName decompile failures are explicitly listed. The locked virtual environment passed 439 host tests with zero failures/skips before the final seed hardening.
+- A signed companion was independently built in a second new directory containing spaces; ZIP asset and signature verification passed. A 7,935-file composite device payload passed full SHA-256 verification. Derived payload immutability now has two additional RED/GREEN regressions; the old payload reverified without changes.
+- Seed review found missing configuration-origin checks and a partially publishable archive after interruption. The five-file fix pins the 16 loaded original modules, stages/verifies before atomic publication, and checks exact int64 values. Root independently ran 19 seed tests and 7 reproduction-entry tests successfully. Same-scope re-review and a final committed-source clean-room run are pending before publication.
+- CI verifies a freshly built bridge and publishes only verification metadata. No TLS key-containing APK, user key, game resource, capture or account data is uploaded. The archived source baseline and independent-server main/test working branches remain preserved.

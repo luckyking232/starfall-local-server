@@ -1,0 +1,1779 @@
+diff --git a/patches/lua/OfflineArena.lua b/patches/lua/OfflineArena.lua
+index 1fc4dd723094585ba13472180197913e4d95ca9f..c70a6ca4e4cb3c9f2760a47d013909c92f0326d8 100644
+--- a/patches/lua/OfflineArena.lua
++++ b/patches/lua/OfflineArena.lua
+@@ -7,30 +7,10 @@ local VERSION = "50300101:1"
+ local MIN_UNIT_UID = 10000
+ local MAX_BATTLE_SEQUENCE = 0x3fffffff
+ 
+-local function copy(value)
+-  if type(value) ~= "table" then return value end
+-  local result = {}
+-  for key, field in pairs(value) do result[key] = copy(field) end
+-  return result
+-end
+-
+-local function integer(value)
+-  if type(value) == "number" and math.type(value) == "integer" then return value end
+-  if type(value) ~= "string" or not value:match("^%d+$") then return end
+-  local parsed = tonumber(value)
+-  if math.type(parsed) == "integer" and tostring(parsed) == value then return parsed end
+-end
+-
+-local function same(left, right)
+-  if type(left) ~= "table" or type(right) ~= "table" then return left == right end
+-  for key, value in pairs(left) do
+-    if not same(value, right[key]) then return false end
+-  end
+-  for key in pairs(right) do
+-    if left[key] == nil then return false end
+-  end
+-  return true
+-end
++local battleSupport = require("OfflineBattleSupport")
++local copy, integer, same = battleSupport.copy, battleSupport.integer, battleSupport.same
++local checksum, pack = battleSupport.checksum, battleSupport.pack
++local function unpackHex(record) return battleSupport.unpack_hex(record, "本地对练") end
+ 
+ local function sortedUnits(positions, makeUnit)
+   local units = {}
+@@ -39,31 +19,11 @@ local function sortedUnits(positions, makeUnit)
+   return units
+ end
+ 
+-local function checksum(text)
+-  local hash = 2166136261
+-  for i = 1, #text do hash = ((hash ~ text:byte(i)) * 16777619) & 0xffffffff end
+-  return hash
+-end
+-
+ local function recordUid(slot, uin, seq)
+   assert(integer(seq) and seq > 0 and seq <= MAX_BATTLE_SEQUENCE, "本地战斗序号超出可存储范围")
+   return 0x4000000000000000 | (checksum(slot .. ":" .. uin) << 30) | seq
+ end
+ 
+-local function pack(bytes)
+-  return (bytes:gsub(".", function(c) return ("%02x"):format(c:byte()) end))
+-end
+-
+-local function unpackHex(record)
+-  assert(record.schemaVersion == 1 and record.bytesEncoding == "hex"
+-    and type(record.storedData) == "string" and integer(record.byteLength) and record.byteLength > 0
+-    and record.byteLength == #record.storedData / 2 and not record.storedData:find("[^0-9a-f]"),
+-    "本地对练战报载荷损坏")
+-  local bytes = record.storedData:gsub("..", function(pair) return string.char(tonumber(pair, 16)) end)
+-  assert(checksum(bytes) == record.checksum, "本地对练战报校验值不符")
+-  return bytes
+-end
+-
+ function Arena.new(options)
+   local store, slot, session, getConfig = options.store, options.slot, options.session, options.config
+   local arena = {handlers = {}}
+@@ -174,97 +134,13 @@ function Arena.new(options)
+   end
+ 
+   local function formation(input, current, arenaMapId, defense, cleanup)
+-    assert(type(input) == "table", "缺少本地对练编队")
+     local row, map = mapConfig(arenaMapId, current)
+-    local player = config(current.actor.level, "BasePlayerLevelUp")
+-    local roleSites, buildSites, cards, items = {}, {}, {}, {}
+-    local cardPositions, buildPositions, selected, usedPositions = {}, {}, {}, {}
+-    for index, pos in ipairs(map.role_site) do roleSites[pos] = map.role_site_type[index] end
+-    for _, pos in ipairs(map.building_site or {}) do buildSites[pos] = true end
+-    for _, card in ipairs(current.cardList or {}) do cards[assert(integer(card.cardUid))] = card end
+-    for _, item in ipairs(current.items or {}) do items[assert(integer(item.itemUid))] = item end
+-
+-    local function editorPos(pos)
+-      assert(integer(pos) and pos > 0 and pos % 100 >= 1 and pos % 100 <= map.size[2]
+-        and pos // 100 >= 1 and pos // 100 <= map.size[1], "竞技编队站位无效")
+-      if not defense then return pos end
+-      return (map.size[1] + 1 - pos // 100) * 100 + pos % 100
+-    end
+-
+-    local function place(uid, pos)
+-      assert(not usedPositions[pos] and not cardPositions[uid] and not buildPositions[uid], "竞技编队位置或实体重复")
+-      usedPositions[pos] = true
+-    end
+-
+-    local count, leader = 0, input.leaderCardId or 0
+-    local hasLeader = leader == 0
+-    for rawUid, pos in pairs(input.cardUid2Pos or {}) do
+-      local uid = integer(rawUid)
+-      local card = uid and cards[uid]
+-      if card or not cleanup then
+-        assert(card and integer(card.uin) == integer(current.actor.uin), "竞技编队卡牌不在当前存档")
+-        local job = config(card.cardId, "BaseCard").type
+-        local mask = roleSites[editorPos(pos)]
+-        assert(mask and integer(job) and job >= 1 and mask & (1 << (job - 1)) ~= 0, "竞技编队职业站位无效")
+-        place(uid, pos)
+-        cardPositions[uid], selected[uid] = pos, job
+-        count = count + 1
+-        if card.cardId == leader then hasLeader = true end
+-      end
+-    end
+-    assert(count <= math.min(player.arrange_num, row.role_num), "竞技编队超过当前上阵卡数")
+-    assert(hasLeader or cleanup, "竞技编队队长必须已上阵")
+-
+-    local cost, buildings = 0, {}
+-    for rawUid, pos in pairs(input.buildUid2Pos or {}) do
+-      local uid = integer(rawUid)
+-      local item = uid and items[uid]
+-      local descriptor = item and getConfig(item.itemId, "BaseItem")
+-      if descriptor and descriptor.type == 302 and integer(item.uin) == integer(current.actor.uin) and item.count > 0
+-          and (not item.expireStamp or item.expireStamp == 0 or item.expireStamp > options.now()) then
+-        local building = config(tonumber(descriptor.effect_value), "BaseBuilding")
++    return battleSupport.formation(input, current, {
++      config = config, getConfig = getConfig, map = map, label = "竞技", roleLimit = row.role_num,
++      now = options.now, defense = defense, buildingAllowed = function(building)
+         assert(unlocked(building, current), "该竞技建筑需要已验证的原解锁记录")
+-        assert(buildSites[editorPos(pos)], "竞技建筑站位无效")
+-        place(uid, pos)
+-        cost = cost + building.cost
+-        buildPositions[uid], buildings[uid] = pos, building
+-      elseif not cleanup then
+-        error("竞技建筑不在当前存档库存", 0)
+-      end
+-    end
+-    assert(cost <= player.cost_num, "竞技建筑超过当前费用限制")
+-
+-    local orders, jobs = {}, {}
+-    local function array(value)
+-      if value == nil then return {} end
+-      assert(type(value) == "table", "竞技总攻顺序需要原数组")
+-      local count = 0
+-      for key in pairs(value) do
+-        assert(integer(key) and type(key) == "number" and key >= 1 and key <= #value, "竞技总攻顺序数组无效")
+-        count = count + 1
+-      end
+-      assert(count == #value, "竞技总攻顺序数组有缺项")
+-      return value
+-    end
+-    for _, order in ipairs(array(input.burstOrderSetting)) do
+-      local job = integer(order.job)
+-      assert(job and job >= 1 and job <= 5 and not jobs[job], "竞技总攻职业顺序无效")
+-      jobs[job] = true
+-      local list, seen = {}, {}
+-      for _, rawUid in ipairs(array(order.cardList)) do
+-        local uid = integer(rawUid)
+-        if uid and selected[uid] or not cleanup then
+-          assert(uid and selected[uid] == job and not seen[uid], "竞技总攻引用的卡牌或职业无效")
+-          seen[uid] = true
+-          list[#list + 1] = uid
+-        end
+-      end
+-      orders[#orders + 1] = {job = job, cardList = list}
+-    end
+-    table.sort(orders, function(left, right) return left.job < right.job end)
+-    local snapshot = {cardUid2Pos = cardPositions, buildUid2Pos = buildPositions,
+-      leaderCardId = hasLeader and leader or 0, burstOrderSetting = orders}
+-    return snapshot, cards, buildings, count
++      end,
++    }, cleanup)
+   end
+ 
+   local function target(context, rank, current)
+diff --git a/patches/lua/OfflineArenaTransport.lua b/patches/lua/OfflineArenaTransport.lua
+index 9bc23148eda9e559ed21f32fddcd8d78e5d70c46..a7173f6d72ce34d380fdaf8da814ec1c60df1c9f 100644
+--- a/patches/lua/OfflineArenaTransport.lua
++++ b/patches/lua/OfflineArenaTransport.lua
+@@ -14,27 +14,8 @@ local explicitArena = {
+ }
+ local RANK_ONLY = {ArenaResetFightNumReq = true, ArenaRefreshFightCDReq = true, ArenaGetRankRewardReq = true}
+ 
+-local function default(value)
+-  if value == nil or value == false or value == "" or value == 0 then return true end
+-  if type(value) ~= "table" then return false end
+-  for key, field in pairs(value) do
+-    if type(key) == "number" or not default(field) then return false end
+-  end
+-  return true
+-end
+-
+-local function equivalent(left, right)
+-  if left == nil then return default(right) end
+-  if right == nil then return default(left) end
+-  if type(left) ~= "table" or type(right) ~= "table" then return left == right end
+-  for key, value in pairs(left) do
+-    if not equivalent(value, right[key]) then return false end
+-  end
+-  for key, value in pairs(right) do
+-    if left[key] == nil and not default(value) then return false end
+-  end
+-  return true
+-end
++local battleSupport = require("OfflineBattleSupport")
++local equivalent = battleSupport.equivalent
+ 
+ local function requireInteger(value, label)
+   assert(math.type(value) == "integer", "竞技战报字段无效：" .. label)
+@@ -111,11 +92,7 @@ function Transport.new(options)
+   end
+ 
+   local function checkedEncode(name, body, allowEmpty)
+-    local bytes = codec.encode(name, body)
+-    assert(type(bytes) == "string" and (allowEmpty or #bytes > 0), "竞技协议编码失败：" .. name)
+-    local roundtrip = codec.decode(name, bytes)
+-    assert(type(roundtrip) == "table" and equivalent(body, roundtrip), "竞技协议往返不一致：" .. name)
+-    return bytes, roundtrip
++    return battleSupport.checked_encode(codec, name, body, allowEmpty, "竞技")
+   end
+ 
+   local function envelope(id, sequence, retCode, bytes)
+diff --git a/patches/lua/OfflineBootstrap.lua b/patches/lua/OfflineBootstrap.lua
+index 2911339a74740e4335721a7620314959a44ffb90..15d60223bf662bdf6a95acbf2d2919493888db09 100644
+--- a/patches/lua/OfflineBootstrap.lua
++++ b/patches/lua/OfflineBootstrap.lua
+@@ -560,11 +560,7 @@ handlers.ArenaGetAllReq = snapshotHandler("ArenaGetAllRsp", "arenaInfo", "arenaD
+ handlers.GetActorSignInReq = snapshotHandler("GetActorSignInRsp", "actorSignIn", "actorSignInDirty", {
+   signStat = 0, isTodaySignIn = false, allDay = 0
+ })
+-handlers.GetFeatureScheduleReq = function(_msg)
+-  return {buffStage = frost.get_info()}
+-end
+ handlers.GetManorInfoSimpleReq = snapshotHandler("GetManorInfoSimpleRsp", "manorSimple", "manorSimpleDirty", {})
+-handlers.GetWorldBossAllInfoReq = snapshotHandler("GetWorldBossAllInfoRsp", "worldBoss", "worldBossDirty", {})
+ handlers.GetShopInfoReq = listSnapshotHandler("GetShopInfoRsp", "shopList", "shopDirty")
+ 
+ for name, handler in pairs(battle.handlers) do
+@@ -711,15 +707,17 @@ local function warnOfflineUnavailable(reason)
+   end)
+ end
+ 
++local function offlineActorBattleFields(current)
++  local ids, big = require("OfflineSeals").battle_fields(current)
++  return {allSealIds = ids, sealBigAttrs = big,
++    handBookGrowId = current.actor.activeHandBookGrowId or 0, attrItemIds = current.actor.attrItemIds or {}}
++end
++
+ local arena = require("OfflineArena").new({
+   store = profileStore, slot = selectedSlot, session = transactionSession,
+   config = function(id, name) return TableData.GetConfig(id, name) end,
+   buildUnit = offlineBattle.build_unit, randomSeeds = offlineBattle.random_seeds, now = now,
+-  actorFields = function(current)
+-    local ids, big = require("OfflineSeals").battle_fields(current)
+-    return {allSealIds = ids, sealBigAttrs = big,
+-      handBookGrowId = current.actor.activeHandBookGrowId or 0, attrItemIds = current.actor.attrItemIds or {}}
+-  end,
++  actorFields = offlineActorBattleFields,
+ })
+ local arenaUI = require("OfflineArenaUI").new(arena)
+ local function arenaClock()
+@@ -752,6 +750,166 @@ offline.installArenaUI = function(name, window)
+   end
+ end
+ 
++local worldBossTransport
++do
++  local WorldBoss = require("OfflineWorldBoss")
++  local boss = WorldBoss.new({
++    store = profileStore, slot = selectedSlot, session = transactionSession,
++    config = function(id, name) return TableData.GetConfig(id, name) end,
++    buildUnit = offlineBattle.build_unit, randomSeeds = offlineBattle.random_seeds, now = now,
++    actorFields = offlineActorBattleFields,
++  })
++  local ui
++  local function cachedProjection()
++    local info = boss.info()
++    if WorldBossData then
++      WorldBossData.SetScheduleInfo(info.schedule)
++      WorldBossData.SetChallengeInfo(info.Info)
++      if WorldBossMgr then WorldBossMgr.ClearPlayerRankCache() else WorldBossData.ClearPlayerRankLst() end
++      local page = boss.rank(0)
++      WorldBossData.SetPlayerRankData(page.totalRank, 0, page.rankList)
++      WorldBossData.SetPlayerRank(0, 0)
++    end
++    local activities = ScheduleData and ScheduleData.GetInfo()
++    if activities then activities.worldBoss = info end
++  end
++
++  local function uiInstance()
++    if not ui then
++      ui = require("OfflineWorldBossUI").new(boss, cachedProjection, warnOfflineUnavailable)
++    end
++    return ui
++  end
++
++  offline.installWorldBossUI = function(name, window)
++    if name == "WorldBossData" then
++      -- The require wrapper runs before the caller assigns the original global.
++      local info = boss.info()
++      if not window.GetScheduleInfo() then
++        window.SetScheduleInfo(info.schedule)
++        window.SetChallengeInfo(info.Info)
++      end
++      return
++    end
++    local ok, failure = pcall(function() uiInstance().install(name, window) end)
++    if not ok then
++      trace("worldBossUIError", name .. ":" .. tostring(failure))
++      warnOfflineUnavailable("原世界 BOSS 窗口接口不可用：" .. name)
++    end
++  end
++
++  local reads = {
++    GetWorldBossScheduleReq = boss.schedule,
++    GetWorldBossAllInfoReq = boss.info,
++    GetWorldBossRankReq = function(msg) return boss.rank(msg.startIndex or 0) end,
++    GetStagePrepareInfoReq = boss.formation,
++  }
++  handlers.GetFeatureScheduleReq = function()
++    return {buffStage = frost.get_info(), worldBoss = boss.info()}
++  end
++  local support = require("OfflineBattleSupport")
++  local activeSeq
++  local guardedSettlement
++  local function protectOriginalSettlement()
++    local original = BattleService and BattleService.DealChallengeStageRsp
++    if original and original ~= guardedSettlement then
++      local adventure = setmetatable({UpdateChallengeStageData = function(result)
++        if result.sceneType ~= WorldBoss.SCENE then return AdventureMgr.UpdateChallengeStageData(result) end
++      end}, {__index = function(_, key) return AdventureMgr[key] end})
++      require("OfflineHistoricalMiniGameUI").override_environment(original, {AdventureMgr = adventure}, _G)
++      guardedSettlement = original
++    end
++  end
++  local function handles(name, msg)
++    if name == "GetStagePrepareInfoReq" or name == "PrepareBattleReq" then
++      return msg.sceneType == WorldBoss.SCENE or msg.prepareStoreSceneType == WorldBoss.SCENE
++    end
++    if name == "ChallengeStageReq" then
++      local init = type(msg.battleData) == "table" and msg.battleData.initData
++      return msg.sceneType == WorldBoss.SCENE or type(init) == "table" and init.sceneType == WorldBoss.SCENE
++    end
++    if name == "SaveStagePrepareInfoReq" then return msg.prepareStoreSceneType == WorldBoss.SCENE end
++    return reads[name] ~= nil or name == "FetchWorldBossDailyRewardReq"
++  end
++
++  local function handle(name, msg, head, encodeError)
++    local responseId = Proto.MsgIdByName[name] + 100000
++    local responseName = Proto.MsgNameByID[responseId]
++    local waiter = require("MsgWaiter")
++    local owner = ui and ui.capture(name)
++    local function waiting()
++      for _, entry in ipairs(waiter.waitMsgTable) do
++        if entry.sequence == head.sequence and entry.sendMsgName == name then return true end
++      end
++      return false
++    end
++    local function release(code)
++      if waiting() then return waiter.ReceiveMsg(responseId, head.sequence, code) end
++    end
++    local function envelope(body)
++      local bytes = support.checked_encode(pb, responseName, body, name == "SaveStagePrepareInfoReq", "世界 BOSS")
++      return support.checked_encode(pb, "Msg",
++        {head = {cmd = responseId, sequence = head.sequence, retCode = 0}, body = bytes}, false, "世界 BOSS")
++    end
++    local function replay(bytes)
++      local _, callback = release(0)
++      if callback then callback(pb.decode(responseName, pb.decode("Msg", bytes).body)) end
++    end
++    LeanTween.delayedCall(0.001, function()
++      if not waiting() then return end
++      if owner and not ui.current(owner) then
++        release(-1000)
++        return
++      end
++      local ok, failure = pcall(function()
++        assert(not encodeError, "世界 BOSS 请求无法编码")
++        if name == "FetchWorldBossDailyRewardReq" then error(WorldBoss.DEFERRED, 0) end
++        local bytes
++        if name == "PrepareBattleReq" then
++          local seq, retired
++          bytes, seq, retired = boss.prepare(msg, head.sequence, owner and owner.id or 0, envelope)
++          if retired or activeSeq == seq then replay(bytes); return end
++          net.LuaMsgDispatcher(responseId, bytes)
++          activeSeq = seq
++          trace("worldBossPrepare", "seq=" .. seq .. " stage=" .. msg.stageId)
++          return
++        elseif name == "SaveStagePrepareInfoReq" then
++          bytes = boss.save_formation(msg, envelope)
++        elseif name == "ChallengeStageReq" then
++          local recovered, abortReason, size
++          bytes, recovered, abortReason, size = boss.settle(msg, envelope, pb, activeSeq)
++          if abortReason then
++            release(-1000)
++            activeSeq = nil
++            if BattleMgr and BattleMgr.CloseBattle then BattleMgr.CloseBattle() end
++            warnOfflineUnavailable(abortReason)
++            return
++          end
++          cachedProjection()
++          if size then trace("worldBossResult", ("seq=%d frame=%d damage=%d bytes=%d")
++            :format(msg.seqId, msg.battleData.totalFrame, msg.battleData.totalDamage, size)) end
++          if recovered and activeSeq ~= msg.seqId then replay(bytes); return end
++          protectOriginalSettlement()
++          net.LuaMsgDispatcher(responseId, bytes)
++          activeSeq = nil
++          return
++        else
++          bytes = envelope(reads[name](msg))
++        end
++        net.LuaMsgDispatcher(responseId, bytes)
++      end)
++      if not ok then
++        local _, _, errorCallback = release(-1000)
++        if errorCallback then errorCallback(-1000) end
++        if owner then ui.request_failed(owner) end
++        trace("worldBossUnavailable", name .. ":" .. tostring(failure))
++        warnOfflineUnavailable(tostring(failure))
++      end
++    end)
++  end
++  worldBossTransport = {handles = handles, handle = handle}
++end
++
+ local function foregroundExpeditionWindow()
+   local config = WinResConfig and WinResConfig.ExpeditionWindow
+   if config and UIMgr:IsWindowOpen(config.name) and UIMgr:GetTopWindow() == config.name then
+@@ -805,7 +963,7 @@ local function buildResponse(sendMsgName, msg, head, responseId, responseName, h
+         return handler(msg, head, energy.sync_time)
+       end
+       if expedition.handlers[sendMsgName] == handler
+-          or (handler == battle.handlers.GetStagePrepareInfoReq and expedition.is_scene(msg.sceneType)) then
++            or (handler == battle.handlers.GetStagePrepareInfoReq and expedition.is_scene(msg.sceneType)) then
+         return handler(msg, head)
+       end
+       if collectionRequest then
+@@ -818,7 +976,7 @@ local function buildResponse(sendMsgName, msg, head, responseId, responseName, h
+         response, historyApplied = handler(msg, head, historyContext)
+         return response
+       end
+-      if musicRequest then return handler(msg, head) end
++      if musicRequest or sendMsgName == "GetFeatureScheduleReq" then return handler(msg, head) end
+       -- These handlers own their complete transaction, including time for medicines.
+       -- A rejected or replayed request must not save an independent energy update.
+       if seals.handlers[sendMsgName] ~= handler and bag.handlers[sendMsgName] ~= handler
+@@ -922,7 +1080,7 @@ local function queueResponse(sendMsgName, msg, head, historyContext, expeditionW
+   -- These reads replace client caches. Read immediately before delivery.
+   local cacheRead = sendMsgName == "GetItemsReq" or sendMsgName == "SyncItemsReq"
+     or sendMsgName == "GetCardClickedStoryEventsReq" or sendMsgName == "ActivityGetMiniGameReq"
+-    or sendMsgName == "GetStoryListReq"
++    or sendMsgName == "GetStoryListReq" or sendMsgName == "GetFeatureScheduleReq"
+   local envelope, encodeLatest, expeditionRefusal
+   if not cacheRead then
+     envelope, encodeLatest, expeditionRefusal =
+@@ -998,12 +1156,13 @@ local function localSend(sendMsgName, msg, rspCallback, errorCallback, msgSequen
+   local musicRequest = musicWrite or sendMsgName == "GetStoryListReq"
+   local marketWrite = historicalMarket.handlers[sendMsgName] ~= nil
+   local arenaRequest = arenaTransport.handles(sendMsgName, msg)
+-  local requestBody, arenaEncodeError
+-  if arenaRequest then
++  local worldBossRequest = worldBossTransport.handles(sendMsgName, msg)
++  local requestBody, scopedEncodeError
++  if arenaRequest or worldBossRequest then
+     local encoded
+     encoded, requestBody = pcall(pb.encode, sendMsgName, msg)
+     if not encoded or type(requestBody) ~= "string" then
+-      requestBody, arenaEncodeError = "", true
++      requestBody, scopedEncodeError = "", true
+     end
+   elseif not (musicWrite or marketWrite) then
+     requestBody = pb.encode(sendMsgName, msg)
+@@ -1072,8 +1231,12 @@ local function localSend(sendMsgName, msg, rspCallback, errorCallback, msgSequen
+       localSend(sendMsgName, msg, rspCallback, errorCallback, msgSequence, true)
+     end, head.sequence, collection.client_callback(sendMsgName, msg, rspCallback), errorCallback)
+   end
++  if worldBossRequest then
++    worldBossTransport.handle(sendMsgName, msg, head, scopedEncodeError)
++    return
++  end
+   if arenaRequest then
+-    arenaTransport.handle(sendMsgName, msg, head, arenaEncodeError)
++    arenaTransport.handle(sendMsgName, msg, head, scopedEncodeError)
+     return
+   end
+   queueResponse(sendMsgName, msg, head, historyContext, expeditionWindow)
+diff --git a/patches/offline.lua b/patches/offline.lua
+index a3f0e891a7b48109f8ab9a6a6d24b90497cd201c..521ccfc24cb9ca4a371056a09b8e099f93237f4e 100644
+--- a/patches/offline.lua
++++ b/patches/offline.lua
+@@ -6,11 +6,14 @@ local modules = {
+   OfflineJson = true,
+   OfflineBattle = true,
+   OfflineBattleFixture = true,
++  OfflineBattleSupport = true,
+   OfflineArena = true,
+   OfflineArenaUI = true,
+   OfflineArenaTransport = true,
+   OfflineArenaSolver = true,
+   OfflineArenaModules = true,
++  OfflineWorldBoss = true,
++  OfflineWorldBossUI = true,
+   OfflineArchive = true,
+   OfflineTeam = true,
+   OfflineGrowth = true,
+@@ -52,16 +55,22 @@ local sealUI
+ local historicalMenu
+ local historicalMarketConfirmation
+ local installArenaUI
++local installWorldBossUI
+ local arenaWindows = {
+   ArenaWindow = true, FormationWindow = true, AdventureWindow = true, CurrencyReturnWindow = true,
+   ScheduleWindow = true, ArenaRankWindow = true, PlayerWindow = true, ArenaRecordWindow = true,
+   FormationCardTipsWindow = true, ArenaRewardWindow = true, BattleFinishWindow = true,
+ }
++local worldBossWindows = {
++  WorldBossData = true, WorldBossWindow = true, FormationWindow = true, ScheduleWindow = true,
++  RankingWindow = true, WorldBossRankRewardWindow = true,
++}
+ require = function(name)
+   if not modules[name] then
+-    if arenaWindows[name] and installArenaUI then
++    if (arenaWindows[name] and installArenaUI) or (worldBossWindows[name] and installWorldBossUI) then
+       local window = originalRequire(name)
+-      installArenaUI(name, window)
++      if arenaWindows[name] and installArenaUI then installArenaUI(name, window) end
++      if worldBossWindows[name] and installWorldBossUI then installWorldBossUI(name, window) end
+       return window
+     end
+     if name == "ActorInfoWindow" and historicalMenu then
+@@ -129,4 +138,11 @@ if installArenaUI then
+     if window then installArenaUI(name, window) end
+   end
+ end
++installWorldBossUI = result.installWorldBossUI
++if installWorldBossUI then
++  for name in pairs(worldBossWindows) do
++    local window = package.loaded[name]
++    if window then installWorldBossUI(name, window) end
++  end
++end
+ return result
+diff --git a/tests/lua/offline_bootstrap_test.lua b/tests/lua/offline_bootstrap_test.lua
+index 6b5890b027e4f883e7eaf6521d435e2f2e88277f..99f9fbc3a1f40a77cf1da21843764035e23a7bed 100644
+--- a/tests/lua/offline_bootstrap_test.lua
++++ b/tests/lua/offline_bootstrap_test.lua
+@@ -618,6 +618,12 @@ local function assertEqual(actual, expected, message)
+   end
+ end
+ 
++local worldBossCase = itemCase and itemCase:match("^world%-boss%-(.+)$")
++if worldBossCase then
++  dofile(root .. "/tests/lua/offline_world_boss_test.lua")(root, worldBossCase, arg[3], arg[4], flush, assertEqual)
++  return
++end
++
+ local arenaCase = itemCase and itemCase:match("^arena%-(.+)$")
+ if arenaCase then
+   dofile(root .. "/tests/lua/offline_arena_test.lua")(root, arenaCase, arg[3], arg[4], flush, assertEqual)
+diff --git a/tools/rpc_coverage.py b/tools/rpc_coverage.py
+index 43956367154d6f576c1e7b3317e51d1e21645091..1aa47c58eb865aa9af8e08097a5a074e21b58a7e 100644
+--- a/tools/rpc_coverage.py
++++ b/tools/rpc_coverage.py
+@@ -106,7 +106,7 @@ def build_request_rows(proto_requests: dict[str, int], call_sites: dict[str, dic
+ MODULE_HANDLER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\.handlers\.([A-Za-z0-9_]+)\s*=")
+ REGISTERED_MODULES = ("OfflineActor", "OfflineSeals", "OfflineBag", "OfflineChapterRewards",
+                       "OfflineBadges", "OfflineCardCollection", "OfflineExpedition", "OfflineHistoricalMiniGame",
+-                      "OfflineMusicPreferences", "OfflineHistoricalMarket", "OfflineArena")
++                      "OfflineMusicPreferences", "OfflineHistoricalMarket", "OfflineArena", "OfflineWorldBoss")
+ PARTIAL_SEAL_REQUESTS = {"CompositeSealReq", "SealBigLevelupReq", "SealBigQualityUpReq", "SealBigAddUpReq"}
+ CARD_COLLECTION_BOUNDARIES = {
+     "ActivateHandBookGrowReq": "按配置单步激活；编号 0 代表全部激活，跨组及末尾规则待核对，整笔暂挂。",
+@@ -164,6 +164,19 @@ ARENA_DISABLED = {
+     "ArenaResetFightNumReq": "原购买、补量、扣减时机与费用待核对。",
+     "ArenaGetRankRewardReq": "原赛季阶段、排名资格和实际发奖待核对，只显示原奖励表。",
+ }
++WORLD_BOSS_BOUNDARIES = {
++    "GetWorldBossScheduleReq": "读取所选冻结期次的本地赛程投影。原运营排期待核对。",
++    "GetWorldBossAllInfoReq": "读取本槽当前期真实单场最高伤害及当时阵容。每日资格、已领和日切待核对。",
++    "GetWorldBossRankReq": "按原零起始分页读取本槽唯一真实成绩。真实排名、分位和并列规则待核对。",
++    "GetFeatureScheduleReq": "附加与 3002 同源的世界 BOSS 本地期次和成绩，保留已有霜冻日程。",
++    "GetStagePrepareInfoReq": "场景 34 读取所选期次对应原关卡的独立布阵槽。",
++    "SaveStagePrepareInfoReq": "场景 34 验证并保存原攻击布阵。",
++    "PrepareBattleReq": "场景 34 用所选冻结配置和真实自有阵容启动原实时战斗。",
++    "ChallengeStageReq": "场景 34 按原战报总伤害保存本地战报和最高成绩。退出资格及运营奖励待核对。",
++}
++WORLD_BOSS_DISABLED = {
++    "FetchWorldBossDailyRewardReq": "前 3 次奖励的原资格、跨日和 3003 分档待核对。请求明确拒绝且零写。",
++}
+ 
+ 
+ def _module_handlers_registered(bootstrap_source: str, module: str) -> bool:
+@@ -172,11 +185,21 @@ def _module_handlers_registered(bootstrap_source: str, module: str) -> bool:
+             re.search(r'local arena = require\("OfflineArena"\)\.new\(', bootstrap_source)
+             and re.search(r'local arenaTransport = require\("OfflineArenaTransport"\)\.new\(', bootstrap_source)
+             and re.search(
+-                r"if arenaRequest then\s+arenaTransport\.handle\(sendMsgName, msg, head, arenaEncodeError\)"
++                r"if arenaRequest then\s+arenaTransport\.handle\(sendMsgName, msg, head, \w+\)"
+                 r"\s+return\s+end\s+queueResponse\(sendMsgName",
+                 bootstrap_source,
+             )
+         )
++    if module == "OfflineWorldBoss":
++        return bool(
++            re.search(r'local WorldBoss = require\("OfflineWorldBoss"\)', bootstrap_source)
++            and re.search(r"local boss = WorldBoss\.new\(", bootstrap_source)
++            and re.search(r"worldBossTransport = \{handles = handles, handle = handle\}", bootstrap_source)
++            and re.search(
++                r"if worldBossRequest then\s+worldBossTransport\.handle\(sendMsgName, msg, head, \w+\)\s+return",
++                bootstrap_source,
++            )
++        )
+     # The two historical scopes share one handler factory. Bootstrap registers Mini2's
+     # handlers as the default refusal path and chooses the instance for scoped requests.
+     if module == "OfflineHistoricalMiniGame":
+@@ -211,13 +234,16 @@ def _effective_handlers(
+         if name not in merged_elsewhere:
+             effective.setdefault(name, "OfflineBattle")
+     for module, source in (extra_handlers or {}).items():
+-        if module == "OfflineArena":
++        if module in {"OfflineArena", "OfflineWorldBoss"}:
+             continue
+         for name in MODULE_HANDLER.findall(source):
+             effective[name] = module
+     if "OfflineArena" in (extra_handlers or {}):
+         for name in (*ARENA_BOUNDARIES, *ARENA_DISABLED):
+             effective.setdefault(name, "OfflineArena")
++    if "OfflineWorldBoss" in (extra_handlers or {}):
++        for name in (*WORLD_BOSS_BOUNDARIES, *WORLD_BOSS_DISABLED):
++            effective.setdefault(name, "OfflineWorldBoss")
+     return effective
+ 
+ 
+@@ -239,7 +265,7 @@ def build_coverage(
+         "OfflineBattle": set(BATTLE_HANDLER.findall(battle_source)),
+     }
+     for module, source in extra_handlers.items():
+-        if module != "OfflineArena":
++        if module not in {"OfflineArena", "OfflineWorldBoss"}:
+             handler_sets[module] = set(MODULE_HANDLER.findall(source))
+     conflicts = []
+     module_order = {"OfflineBootstrap": 0, "OfflineBattle": 1}
+@@ -294,6 +320,12 @@ def build_coverage(
+             status = "implemented_partial"
+         if arena_disabled:
+             status = "disabled_evidence"
++        boss_boundary = WORLD_BOSS_BOUNDARIES.get(name) if "OfflineWorldBoss" in extra_handlers else None
++        boss_disabled = WORLD_BOSS_DISABLED.get(name) if "OfflineWorldBoss" in extra_handlers else None
++        if boss_boundary:
++            status = "implemented_partial"
++        if boss_disabled:
++            status = "disabled_evidence"
+         entry = {
+             "request": name,
+             "message_id": int(row["MessageId"]),
+@@ -321,6 +353,10 @@ def build_coverage(
+             entry["notes"] = (entry["notes"] if "notes" in entry else "") + arena_boundary
+         if arena_disabled:
+             entry["notes"] = arena_disabled
++        if boss_boundary:
++            entry["notes"] = entry.get("notes", "") + boss_boundary
++        if boss_disabled:
++            entry["notes"] = boss_disabled
+         entries.append(entry)
+     implemented = sum(entry["status"] == "implemented_local" for entry in entries)
+     partial = sum(entry["status"] == "implemented_partial" for entry in entries)
+diff --git a/patches/lua/OfflineBattleSupport.lua b/patches/lua/OfflineBattleSupport.lua
+new file mode 100644
+--- /dev/null
++++ b/patches/lua/OfflineBattleSupport.lua
+@@ -0,0 +1,175 @@
++local function copy(value)
++  if type(value) ~= "table" then return value end
++  local result = {}
++  for key, field in pairs(value) do result[key] = copy(field) end
++  return result
++end
++
++local function integer(value)
++  if type(value) == "number" and math.type(value) == "integer" then return value end
++  if type(value) ~= "string" or not value:match("^%d+$") then return end
++  local parsed = tonumber(value)
++  if math.type(parsed) == "integer" and tostring(parsed) == value then return parsed end
++end
++
++local function same(left, right)
++  if type(left) ~= "table" or type(right) ~= "table" then return left == right end
++  for key, value in pairs(left) do
++    if not same(value, right[key]) then return false end
++  end
++  for key in pairs(right) do
++    if left[key] == nil then return false end
++  end
++  return true
++end
++
++local function default(value)
++  if value == nil or value == false or value == "" or value == 0 then return true end
++  if type(value) ~= "table" then return false end
++  for key, field in pairs(value) do
++    if type(key) == "number" or not default(field) then return false end
++  end
++  return true
++end
++
++local function equivalent(left, right)
++  if left == nil then return default(right) end
++  if right == nil then return default(left) end
++  if type(left) ~= "table" or type(right) ~= "table" then return left == right end
++  for key, value in pairs(left) do
++    if not equivalent(value, right[key]) then return false end
++  end
++  for key, value in pairs(right) do
++    if left[key] == nil and not default(value) then return false end
++  end
++  return true
++end
++
++local function checksum(text)
++  local hash = 2166136261
++  for i = 1, #text do hash = ((hash ~ text:byte(i)) * 16777619) & 0xffffffff end
++  return hash
++end
++
++local function pack(bytes)
++  return (bytes:gsub(".", function(c) return ("%02x"):format(c:byte()) end))
++end
++
++local function unpackHex(record, label)
++  assert(record.schemaVersion == 1 and record.bytesEncoding == "hex"
++    and type(record.storedData) == "string" and integer(record.byteLength) and record.byteLength > 0
++    and record.byteLength == #record.storedData / 2 and not record.storedData:find("[^0-9a-f]"),
++    label .. "战报载荷损坏")
++  local bytes = record.storedData:gsub("..", function(pair) return string.char(tonumber(pair, 16)) end)
++  assert(checksum(bytes) == record.checksum, label .. "战报校验值不符")
++  return bytes
++end
++
++local function formation(input, current, rules, cleanup)
++  local config, getConfig, map, label = rules.config, rules.getConfig, rules.map, rules.label
++  assert(type(input) == "table", "缺少" .. label .. "编队")
++  local player = config(current.actor.level, "BasePlayerLevelUp")
++  local roleSites, buildSites, cards, items = {}, {}, {}, {}
++  local cardPositions, buildPositions, selected, usedPositions = {}, {}, {}, {}
++  for index, pos in ipairs(map.role_site) do roleSites[pos] = map.role_site_type[index] end
++  for _, pos in ipairs(map.building_site or {}) do buildSites[pos] = true end
++  for _, card in ipairs(current.cardList or {}) do cards[assert(integer(card.cardUid))] = card end
++  for _, item in ipairs(current.items or {}) do items[assert(integer(item.itemUid))] = item end
++
++  local function editorPos(pos)
++    assert(integer(pos) and pos > 0 and pos % 100 >= 1 and pos % 100 <= map.size[2]
++      and pos // 100 >= 1 and pos // 100 <= map.size[1], label .. "编队站位无效")
++    if not rules.defense then return pos end
++    return (map.size[1] + 1 - pos // 100) * 100 + pos % 100
++  end
++
++  local function place(uid, pos)
++    assert(not usedPositions[pos] and not cardPositions[uid] and not buildPositions[uid], label .. "编队位置或实体重复")
++    usedPositions[pos] = true
++  end
++
++  local count, leader = 0, input.leaderCardId or 0
++  local hasLeader = leader == 0
++  assert(type(input.cardUid2Pos or {}) == "table" and type(input.buildUid2Pos or {}) == "table",
++    label .. "编队站位需要原映射")
++  for rawUid, pos in pairs(input.cardUid2Pos or {}) do
++    local uid = integer(rawUid)
++    local card = uid and cards[uid]
++    if card or not cleanup then
++      assert(card and integer(card.uin) == integer(current.actor.uin), label .. "编队卡牌不在当前存档")
++      local job = config(card.cardId, "BaseCard").type
++      local mask = roleSites[editorPos(pos)]
++      assert(mask and integer(job) and job >= 1 and mask & (1 << (job - 1)) ~= 0, label .. "编队职业站位无效")
++      place(uid, pos)
++      cardPositions[uid], selected[uid] = pos, job
++      count = count + 1
++      if card.cardId == leader then hasLeader = true end
++    end
++  end
++  assert(count <= math.min(player.arrange_num, rules.roleLimit or player.arrange_num), label .. "编队超过当前上阵卡数")
++  assert(hasLeader or cleanup, label .. "编队队长必须已上阵")
++
++  local cost, buildings = 0, {}
++  for rawUid, pos in pairs(input.buildUid2Pos or {}) do
++    local uid = integer(rawUid)
++    local item = uid and items[uid]
++    local descriptor = item and getConfig(item.itemId, "BaseItem")
++    if descriptor and descriptor.type == 302 and integer(item.uin) == integer(current.actor.uin) and item.count > 0
++        and (not item.expireStamp or item.expireStamp == 0 or item.expireStamp > rules.now()) then
++      local building = config(tonumber(descriptor.effect_value), "BaseBuilding")
++      if rules.buildingAllowed then rules.buildingAllowed(building) end
++      assert(buildSites[editorPos(pos)], label .. "建筑站位无效")
++      place(uid, pos)
++      cost = cost + building.cost
++      buildPositions[uid], buildings[uid] = pos, building
++    elseif not cleanup then
++      error(label .. "建筑不在当前存档库存", 0)
++    end
++  end
++  assert(cost <= player.cost_num, label .. "建筑超过当前费用限制")
++
++  local orders, jobs = {}, {}
++  local function array(value)
++    if value == nil then return {} end
++    assert(type(value) == "table", label .. "总攻顺序需要原数组")
++    local count = 0
++    for key in pairs(value) do
++      assert(integer(key) and type(key) == "number" and key >= 1 and key <= #value, label .. "总攻顺序数组无效")
++      count = count + 1
++    end
++    assert(count == #value, label .. "总攻顺序数组有缺项")
++    return value
++  end
++  for _, order in ipairs(array(input.burstOrderSetting)) do
++    assert(type(order) == "table", label .. "总攻职业顺序无效")
++    local job = integer(order.job)
++    assert(job and job >= 1 and job <= 5 and not jobs[job], label .. "总攻职业顺序无效")
++    jobs[job] = true
++    local list, seen = {}, {}
++    for _, rawUid in ipairs(array(order.cardList)) do
++      local uid = integer(rawUid)
++      if uid and selected[uid] or not cleanup then
++        assert(uid and selected[uid] == job and not seen[uid], label .. "总攻引用的卡牌或职业无效")
++        seen[uid] = true
++        list[#list + 1] = uid
++      end
++    end
++    orders[#orders + 1] = {job = job, cardList = list}
++  end
++  table.sort(orders, function(left, right) return left.job < right.job end)
++  local snapshot = {cardUid2Pos = cardPositions, buildUid2Pos = buildPositions,
++    leaderCardId = hasLeader and leader or 0, burstOrderSetting = orders}
++  return snapshot, cards, buildings, count
++end
++
++
++local function checkedEncode(codec, name, body, allowEmpty, label)
++  local bytes = codec.encode(name, body)
++  assert(type(bytes) == "string" and (allowEmpty or #bytes > 0), label .. "协议编码失败：" .. name)
++  local roundtrip = codec.decode(name, bytes)
++  assert(type(roundtrip) == "table" and equivalent(body, roundtrip), label .. "协议往返不一致：" .. name)
++  return bytes, roundtrip
++end
++
++return {copy = copy, integer = integer, same = same, equivalent = equivalent, checksum = checksum,
++  pack = pack, unpack_hex = unpackHex, formation = formation, checked_encode = checkedEncode}
+diff --git a/patches/lua/OfflineWorldBoss.lua b/patches/lua/OfflineWorldBoss.lua
+new file mode 100644
+--- /dev/null
++++ b/patches/lua/OfflineWorldBoss.lua
+@@ -0,0 +1,385 @@
++local support = require("OfflineBattleSupport")
++local copy, integer, same, equivalent = support.copy, support.integer, support.same, support.equivalent
++local WorldBoss = {SCENE = 34, LABEL = "冻结期次 · 本地模拟", DEFERRED = "原每日奖励资格与领取规则待核对"}
++local SCENE, FIRST_ROW, LAST_PHASE = WorldBoss.SCENE, 50700000, 9
++local FIGHT, SEED_COUNT = 2, 4096
++
++local function bounded(value, low, high)
++  return math.type(value) == "integer" and value >= low and value <= high
++end
++
++local function list(value, label)
++  assert(type(value) == "table", "本地战报缺少" .. label)
++  local count = 0
++  for key in pairs(value) do
++    assert(bounded(key, 1, #value), "本地战报数组无效")
++    count = count + 1
++  end
++  assert(count == #value, "本地战报数组有缺项")
++  return value
++end
++
++local function finite(value)
++  if type(value) == "number" then
++    assert(value == value and value ~= math.huge and value ~= -math.huge, "本地战报数值无效")
++  elseif type(value) == "table" then
++    for _, field in pairs(value) do finite(field) end
++  end
++end
++
++local function checkReport(data, init, monsters)
++  assert(type(data) == "table" and type(data.initData) == "table"
++    and equivalent(data.initData, init) and #data.initData.randomSeeds == SEED_COUNT,
++    "世界 BOSS 战报与冻结备战不一致")
++  assert(bounded(data.totalDamage, 0, 0x7fffffff) and bounded(data.totalFrame, 1, init.limitFrame + 1)
++    and bounded(data.killMobCount or 0, 0, 0x7fffffff), "世界 BOSS 伤害或战斗帧数无效")
++  finite(data)
++
++  local initial, expectedRight, rightTotal = {}, {}, 0
++  for _, unit in ipairs(init.actorLeft.unitList) do initial[unit.uid] = unit end
++  for _, id in ipairs(monsters.monster_list) do
++    expectedRight[id] = (expectedRight[id] or 0) + 1
++    rightTotal = rightTotal + 1
++  end
++  local sides, stateIds = {data.teamState1, data.teamState2}, {}
++  for camp = 1, 2 do
++    local team = sides[camp]
++    assert(type(team) == "table" and team.uin == (camp == 1 and init.actorLeft.uin or 0), "世界 BOSS 战报双方身份无效")
++    local states = list(team.cardStates, "末态")
++    assert(#states == (camp == 1 and #init.actorLeft.unitList or rightTotal), "世界 BOSS 战报末态不完整")
++    for _, unit in ipairs(states) do
++      assert(bounded(unit.uid, 1, math.maxinteger) and not stateIds[unit.uid] and bounded(unit.hp, 0, math.maxinteger)
++        and bounded(unit.maxHp, 1, math.maxinteger), "世界 BOSS 战报单位末态无效")
++      if camp == 1 then
++        assert(initial[unit.uid] and initial[unit.uid].id == unit.id, "世界 BOSS 战报我方单位无效")
++      else
++        assert(not initial[unit.uid] and (expectedRight[unit.id] or 0) > 0, "世界 BOSS 战报原魔物无效")
++        expectedRight[unit.id] = expectedRight[unit.id] - 1
++      end
++      stateIds[unit.uid] = {camp = camp, id = unit.id}
++    end
++  end
++  local damage, axis = list(data.unitDamage, "单位伤害"), list(data.unitRecords, "时间轴")
++  assert(#damage > 0 and #axis > 0, "世界 BOSS 战报统计或时间轴不完整")
++  for _, rows in ipairs({damage, axis}) do
++    local seen = {}
++    for _, row in ipairs(rows) do
++      assert(bounded(row.uid, 1, math.maxinteger) and bounded(row.camp, 1, 2) and not seen[row.uid]
++        and type(row.unitInfo) == "table" and bounded(row.unitInfo.id, 1, 0x7fffffff), "世界 BOSS 战报统计单位无效")
++      local known = stateIds[row.uid]
++      assert(not known or row.camp == known.camp and (rows == axis or row.unitInfo.id == known.id),
++        "世界 BOSS 战报统计与末态不一致")
++      seen[row.uid] = true
++      if rows == axis then
++        for _, skill in ipairs(list(row.skillInfos or {}, "单位技能")) do
++          assert(bounded(skill.id, 1, 0x7fffffff) and bounded(skill.frame or 0, 0, data.totalFrame + 1),
++            "世界 BOSS 战报时间轴技能无效")
++        end
++      else
++        for _, value in ipairs({row.damage or 0, row.damaged or 0, row.treat or 0, row.treated or 0}) do
++          assert(math.type(value) == "integer", "世界 BOSS 战报单位伤害无效")
++        end
++      end
++    end
++  end
++  for _, key in ipairs({"skillInfos", "manuallySkillInfos", "manuallySkillDamage"}) do
++    list(data[key] or {}, key)
++  end
++end
++
++function WorldBoss.new(options)
++  local store, slot, session, getConfig = options.store, options.slot, options.session, options.config
++  local boss = {}
++  local prepared, abandoned = {}, nil
++
++  local function config(id, name)
++    return assert(getConfig(id, name), "世界 BOSS 缺少原配置 " .. name .. " " .. tostring(id))
++  end
++
++  local function profile()
++    local current = assert(store.load(), "世界 BOSS 存档不可用")
++    assert(current.transactionSession == session, "世界 BOSS 会话已结束")
++    return current, current.localWorldBoss or {}
++  end
++
++  local function phaseOf(data)
++    local phase = data.phase or 1
++    assert(bounded(phase, 1, LAST_PHASE), "本地世界 BOSS 期次损坏")
++    return phase
++  end
++
++  local function stageFor(phase)
++    local row = config(FIRST_ROW + phase, "BaseWorldBoss")
++    local chapter = config(row.chapter_id, "BaseChapter")
++    local stage = config(chapter.stages[1], "BaseStage")
++    assert(row.phase == phase and stage.chapter_id == row.chapter_id and stage.chapter_type == SCENE
++      and stage.map_id == 10710 and stage.limit_frame == 5400 and #stage.monster_group_list == 1,
++      "世界 BOSS 原期次或关卡不一致")
++    return row, stage
++  end
++
++  function boss.selection()
++    local _, data = profile()
++    return phaseOf(data), data.viewVersion or 0
++  end
++
++  function boss.select(phase)
++    assert(bounded(phase, 1, LAST_PHASE), "冻结期次须为 1 至 9")
++    stageFor(phase)
++    local current, data = profile()
++    if phase == phaseOf(data) then return false end
++    data.phase, data.viewVersion, data.pending = phase, (data.viewVersion or 0) + 1, nil
++    current.localWorldBoss = data
++    store.save(current)
++    return true
++  end
++
++  local function bestFor(data)
++    return (data.best or {})[tostring(phaseOf(data))]
++  end
++
++  local function schedule(data)
++    local phase = phaseOf(data)
++    return {seasonId = FIRST_ROW + phase, phase = phase, state = FIGHT, startStamp = 0, endStamp = 0, settle = 0}
++  end
++
++  function boss.schedule()
++    local _, data = profile()
++    return {schedule = schedule(data)}
++  end
++
++  function boss.info()
++    local current, data = profile()
++    local projection = schedule(data)
++    local best = bestFor(data)
++    return {schedule = projection,
++      Info = {uin = current.actor.uin, seasonId = projection.seasonId, leftDailyRewardCnt = 0,
++        fetchedDailyRewardCnt = 0, dailyResetStamp = 0, formation = best and best.formation}}
++  end
++
++  function boss.rank(startIndex)
++    assert(bounded(startIndex, 0, 0x7fffffff), "本地成绩起始位置无效")
++    local current, data = profile()
++    local best, actor = bestFor(data), current.actor
++    local result = {startIndex = startIndex, totalRank = best and 1 or 0, schedule = schedule(data), rankList = {}}
++    if startIndex == 0 then
++      result.rank, result.rankRatio, result.damage = 0, 0, best and best.formation.damage or 0
++      if best then
++        result.rankList[1] = {rank = 1, uin = actor.uin, name = actor.name, level = actor.level,
++          actorHead = actor.actorHead or {}, damage = result.damage}
++      end
++    end
++    return result
++  end
++
++  local function checkRequest(msg, stage)
++    assert(msg.sceneType == SCENE and msg.prepareStoreSceneType == SCENE and msg.stageId == stage.id
++      and (msg.quickBattle == nil or msg.quickBattle == false) and not msg.simulate
++      and (not msg.extData or msg.extData == "") and (not msg.guildWarCompensateUid or msg.guildWarCompensateUid == 0)
++      and (not msg.specialArray or not next(msg.specialArray)) and not msg.guildWarData
++      and (not msg.arenaOpponentUin or msg.arenaOpponentUin == 0) and not msg.arenaForceRank,
++      "世界 BOSS 备战场景、关卡或期次已失效")
++  end
++
++  local function formation(input, current, stage, cleanup)
++    return support.formation(input, current, {config = config, getConfig = getConfig, now = options.now,
++      map = config(stage.map_id, "BaseMap"), label = "世界 BOSS", buildingAllowed = function(building)
++        local arena = current.arenaInfo
++        assert(not building.use_rank or arena and arena.historyHighRank and arena.historyHighRank > 0
++          and arena.historyHighRank <= building.use_rank, "该建筑需要原解锁记录")
++      end,
++    }, cleanup)
++  end
++
++  function boss.formation(msg)
++    local current, data = profile()
++    local _, stage = stageFor(phaseOf(data))
++    checkRequest(msg, stage)
++    local info = formation(data.attack or {}, current, stage, true)
++    info.uid, info.uin, info.sceneType, info.stageId = SCENE, current.actor.uin, SCENE, stage.id
++    return {info = info, quickBattle = false}
++  end
++
++  function boss.save_formation(msg, preflight)
++    local current, data = profile()
++    local _, stage = stageFor(phaseOf(data))
++    local attack = formation(msg, current, stage)
++    local response = preflight({})
++    if not same(data.attack, attack) then
++      data.attack, current.localWorldBoss = attack, data
++      store.save(current)
++    end
++    return response
++  end
++
++  local function snapshot(left, cards)
++    local result = {}
++    for _, unit in ipairs(left.unitList) do
++      if cards[unit.uid] then
++        result[#result + 1] = {cardUid = unit.uid, uin = unit.uin, cardId = unit.id, level = unit.level,
++          quality = unit.quality, grade = unit.grade, fashionId = unit.fashionId, position = unit.pos}
++      end
++    end
++    return result
++  end
++
++  local function prepareResponse(pending)
++    return {initData = pending.initData, initMd5 = pending.initMd5}
++  end
++
++  local function receiptKey(seq)
++    return "worldBoss:" .. slot .. ":" .. tostring(seq)
++  end
++
++  function boss.prepare(msg, networkSequence, view, preflight)
++    local current, data = profile()
++    local phase = phaseOf(data)
++    local row, stage = stageFor(phase)
++    checkRequest(msg, stage)
++    assert(bounded(networkSequence, 0, 0xffffffff), "世界 BOSS 请求序号无效")
++    local identity = {slot = slot, session = session, phase = phase, viewVersion = data.viewVersion or 0,
++      view = view, uin = integer(current.actor.uin), stageId = stage.id}
++    local old = prepared[networkSequence]
++    local pending = data.pending
++    if not old and pending and pending.networkSequence == networkSequence and pending.identity.session == session then
++      old = pending
++    end
++    if old then
++      assert(same(old.identity, identity) and equivalent(old.request, msg), "世界 BOSS 备战重送与原请求冲突")
++      local stillPending = pending and old.initData.seqId == pending.initData.seqId
++      return preflight(prepareResponse(old)), old.initData.seqId, not stillPending or abandoned == old.initData.seqId
++    end
++    local seq = assert(integer(current.nextBattleSeqId), "世界 BOSS 备战序号无效")
++    assert(seq > 0 and seq < math.maxinteger and identity.uin and identity.uin > 0, "世界 BOSS 身份或备战序号无效")
++    local attack, cards, buildings, count = formation(msg, current, stage)
++    assert(count > 0, "世界 BOSS 需要至少一张已上阵卡牌")
++    local left = options.actorFields(current)
++    left.uin, left.leaderCardId, left.burstOrderSetting, left.burstId, left.unitList =
++      identity.uin, attack.leaderCardId, attack.burstOrderSetting, config(1001, "BaseBurst").id, {}
++    local function append(positions, create)
++      for uid, pos in pairs(positions) do
++        -- Automatic battle entities start at 10001 and summons add 100000.
++        assert(uid > 0x7fffffff, "自有单位 UID 与原棋格或自动生成区冲突")
++        local unit = create(uid, pos)
++        unit.uid, unit.uin = uid, identity.uin
++        left.unitList[#left.unitList + 1] = unit
++      end
++    end
++    append(attack.cardUid2Pos, function(uid, pos) return options.buildUnit(cards[uid], pos, current, left) end)
++    append(attack.buildUid2Pos, function(uid, pos) return {id = buildings[uid].id, pos = pos} end)
++    table.sort(left.unitList, function(a, b) return a.pos < b.pos end)
++    local init = {seqId = seq, sceneType = SCENE, stageId = stage.id, mapId = stage.map_id, extData = tostring(row.id),
++      limitFrame = stage.limit_frame, quickBattle = false, randomSeeds = options.randomSeeds(seq), actorLeft = left,
++      actorRight = {uin = 0, monsterGroupId = stage.monster_group_list[1], unitList = {}},
++      neutral = {uin = 0, unitList = {}}}
++    assert(#init.randomSeeds == SEED_COUNT, "世界 BOSS 种子数无效")
++    -- The frozen client accepts an empty initMd5 and does not send it back on its normal live path.
++    pending = {identity = identity, networkSequence = networkSequence, request = copy(msg), initData = init,
++      initMd5 = "", cards = snapshot(left, cards)}
++    local response = preflight(prepareResponse(pending))
++    data.attack, data.pending, current.localWorldBoss, current.nextBattleSeqId = attack, pending, data, seq + 1
++    local ok, failure = pcall(store.save, current)
++    if not ok then
++      local _, recovered = profile()
++      assert(same(recovered.pending, pending), failure)
++    end
++    prepared[networkSequence] = pending
++    return response, seq, false
++  end
++
++  local function validateResult(msg, init, codec)
++    local monsters = config(init.actorRight.monsterGroupId, "BaseMonsterGroup")
++    checkReport(msg.battleData, init, monsters)
++    local costTime = math.ceil(msg.battleData.totalFrame / 30)
++    assert(msg.costTime == costTime and type(msg.clientVersion or "") == "string"
++      and (msg.initMd5 == nil or msg.initMd5 == ""), "世界 BOSS 战报耗时、版本或备战摘要无效")
++    local bytes, roundtrip = support.checked_encode(codec, "BattleCompleteData", msg.battleData, false, "世界 BOSS")
++    checkReport(roundtrip, init, monsters)
++    return bytes, roundtrip
++  end
++
++  local function verifiedRecord(current, data, key, msg, codec)
++    local receipt = current.processed_transactions and current.processed_transactions[key]
++    local record = (data.records or {})[tostring(msg.seqId)]
++    if not receipt and not record then return end
++    assert(type(record) == "table" and receipt and receipt.result and receipt.result.seqId == msg.seqId
++      and receipt.result.checksum == record.checksum and record.identity.slot == slot
++      and record.identity.uin == integer(current.actor.uin) and record.identity.stageId == msg.stageId
++      and record.win == msg.win and record.costTime == msg.costTime and record.clientVersion == (msg.clientVersion or "")
++      and not msg.abort, "世界 BOSS 结算回执与本次战报冲突")
++    local stored = support.unpack_hex(record, "世界 BOSS ")
++    local saved = codec.decode("BattleCompleteData", stored)
++    local row, stage = stageFor(record.identity.phase)
++    local init = saved and saved.initData
++    assert(init and init.seqId == msg.seqId and init.sceneType == SCENE and init.stageId == stage.id
++      and init.mapId == stage.map_id and init.limitFrame == stage.limit_frame and init.extData == tostring(row.id)
++      and init.actorLeft.uin == record.identity.uin and init.actorRight.uin == 0
++      and init.actorRight.monsterGroupId == stage.monster_group_list[1], "世界 BOSS 战报索引损坏")
++    local bytes = validateResult(msg, init, codec)
++    assert(bytes == stored, "世界 BOSS 结算重送战报与原回执冲突")
++    return saved, record
++  end
++
++  local function challengeResponse(msg, battleData)
++    return {stageId = msg.stageId, sceneType = SCENE, win = msg.win, battleData = battleData,
++      FirstItemDrops = {}, itemDrops = {}, activityDrops = {}}
++  end
++
++  function boss.settle(msg, preflight, codec, liveSequence)
++    local current, data = profile()
++    local seq = msg.seqId
++    assert(bounded(seq, 1, math.maxinteger) and msg.sceneType == SCENE
++      and (msg.win == nil or type(msg.win) == "boolean")
++      and (msg.abort == nil or type(msg.abort) == "boolean"), "世界 BOSS 战报身份无效")
++    if msg.win == nil then
++      msg = copy(msg)
++      msg.win = false
++    end
++    local key = receiptKey(seq)
++    local saved = verifiedRecord(current, data, key, msg, codec)
++    if saved then return preflight(challengeResponse(msg, saved)), true end
++    local pending = data.pending
++    local origin = pending and pending.identity
++    assert(origin and origin.slot == slot and origin.session == session and origin.phase == phaseOf(data)
++      and origin.viewVersion == (data.viewVersion or 0) and origin.uin == integer(current.actor.uin)
++      and origin.stageId == msg.stageId and pending.initData.seqId == seq and liveSequence == seq and abandoned ~= seq,
++      "世界 BOSS 备战已过期或不属于当前存档")
++    if msg.abort then
++      assert(msg.battleData and equivalent(msg.battleData.initData, pending.initData),
++        "世界 BOSS 退出与原备战不一致")
++      abandoned = seq
++      return nil, false, "原中途退出的奖励和成绩资格待核对"
++    end
++    local bytes, decoded = validateResult(msg, pending.initData, codec)
++    local response = preflight(challengeResponse(msg, decoded))
++    local checksum = support.checksum(bytes)
++    local ok, applied = pcall(store.settle_once, key, function(latest)
++      local state = latest.localWorldBoss
++      assert(state and same(state.pending, pending) and latest.transactionSession == session,
++        "世界 BOSS 提交时备战已失效")
++      state.records, state.best = state.records or {}, state.best or {}
++      local id = tostring(seq)
++      assert(not state.records[id], "世界 BOSS 结算记录已存在")
++      state.records[id] = {identity = copy(origin), win = msg.win, costTime = msg.costTime,
++        clientVersion = msg.clientVersion or "", schemaVersion = 1, bytesEncoding = "hex", byteLength = #bytes,
++        storedData = support.pack(bytes), checksum = checksum}
++      local best = bestFor(state)
++      if not best or decoded.totalDamage > best.formation.damage then
++        state.best[tostring(origin.phase)] = {seqId = seq,
++          formation = {battleTime = msg.costTime, damage = decoded.totalDamage, cardInfoList = copy(pending.cards)}}
++      end
++      state.pending = nil
++      return {seqId = seq, checksum = checksum}
++    end)
++    if not ok or not applied then
++      local latest, state = profile()
++      local recovered = verifiedRecord(latest, state, key, msg, codec)
++      assert(recovered, ok and "世界 BOSS 战报未提交" or applied)
++    end
++    return response, false, nil, #bytes
++  end
++
++  return boss
++end
++
++return WorldBoss
+diff --git a/patches/lua/OfflineWorldBossUI.lua b/patches/lua/OfflineWorldBossUI.lua
+new file mode 100644
+--- /dev/null
++++ b/patches/lua/OfflineWorldBossUI.lua
+@@ -0,0 +1,339 @@
++local hooks = require("OfflineHistoricalMiniGameUI")
++local WorldBoss = require("OfflineWorldBoss")
++local UI = {}
++
++local function cell(fn, name)
++  local _, value = hooks.upvalue(fn, name)
++  return value
++end
++
++function UI.new(boss, refreshCache, warn)
++  local ui, panels, installers = {}, {}, {}
++  local installed = setmetatable({}, {__mode = "k"})
++  local serial = 0
++
++  local function opening(name)
++    local _, version = boss.selection()
++    serial = serial + 1
++    local token = {name = name, id = serial, version = version}
++    panels[name] = token
++    return token
++  end
++
++  local function alive(token)
++    if not token or panels[token.name] ~= token then return false end
++    local _, version = boss.selection()
++    return token.version == version
++  end
++
++  local function guarded(token, callback)
++    return function(...)
++      if alive(token) then return callback(...) end
++    end
++  end
++
++  local function viewBridge(bridge, token, method)
++    return setmetatable({[method] = function(_, package, component, ready, ...)
++      return bridge[method](bridge, package, component, guarded(token, ready), ...)
++    end}, {__index = bridge})
++  end
++
++  function ui.capture(request)
++    local _, version = boss.selection()
++    local owner, params
++    if request == "PrepareBattleReq" or request == "SaveStagePrepareInfoReq" then
++      owner = panels.FormationWindow
++    elseif request == "GetStagePrepareInfoReq" then
++      owner = panels.WorldBossWindow
++      params = FormationMgr and FormationMgr.cacheFormationParams
++    elseif request == "GetWorldBossAllInfoReq" or request == "GetWorldBossRankReq" or request == "GetWorldBossScheduleReq" then
++      local top = UIMgr and UIMgr.GetTopWindow and UIMgr:GetTopWindow()
++      for _, key in ipairs({"RankingWindow", "ScheduleWindow", "WorldBossWindow"}) do
++        local config = WinResConfig and WinResConfig[key]
++        if config and config.name == top then owner = panels[key]; break end
++      end
++      owner = owner or panels.WorldBossWindow
++    end
++    return {owner = owner, id = owner and owner.id or 0, version = version, params = params, request = request}
++  end
++
++  function ui.current(context)
++    local _, version = boss.selection()
++    return context.version == version and (not context.owner or alive(context.owner))
++      and (not context.params or FormationMgr.cacheFormationParams == context.params)
++  end
++
++  function ui.request_failed(context)
++    if not ui.current(context) then return end
++    if context.request == "PrepareBattleReq" and context.owner and context.owner.params then
++      context.owner.params.inBattle = false
++    elseif context.request == "GetWorldBossRankReq" and WorldBossMgr then
++      WorldBossMgr.ClearPlayerRankCache()
++    end
++  end
++
++  local function guardLifecycle(install, window, name)
++    local init, close = window.OnInit, window.OnClose
++    install.stage_field(window, "OnInit", function(bridge, ...)
++      return init(viewBridge(bridge, opening(name), "SetViewAsync"), ...)
++    end)
++    install.stage_field(window, "OnClose", function(...)
++      panels[name] = nil
++      return close(...)
++    end)
++  end
++
++  function installers.WorldBossWindow(window, install)
++    local name = "WorldBossWindow"
++    local init, close, update, buttons = window.OnInit, window.OnClose, window.UpdateInfo, window.InitBtn
++    local function main()
++      local uis = cell(update, "uis")
++      return uis and uis.Main
++    end
++    local function after(delay, callback)
++      return LeanTween.delayedCall(delay, guarded(panels[name], callback))
++    end
++    local function request(original, callback)
++      return original(guarded(panels[name], callback))
++    end
++    local services = setmetatable({
++      GetWorldBossScheduleReq = function(callback) return request(WorldBossService.GetWorldBossScheduleReq, callback) end,
++      GetWorldBossAllInfoReq = function(callback) return request(WorldBossService.GetWorldBossAllInfoReq, callback) end,
++    }, {__index = function(_, key) return WorldBossService[key] end})
++    local manager = setmetatable({
++      RequireRankInfo = function(index, callback)
++        return WorldBossMgr.RequireRankInfo(index, guarded(panels[name], callback))
++      end,
++    }, {__index = function(_, key) return WorldBossMgr[key] end})
++    local environment = {LeanTween = setmetatable({delayedCall = after}, {__index = function(_, key) return LeanTween[key] end}),
++      WorldBossService = services, WorldBossMgr = manager}
++    install.stage_environment(update, environment, _G)
++    install.stage_environment(buttons, environment, _G)
++
++    local _, animation = hooks.upvalue(update, "SetBossSpineAnimation")
++    install.stage_upvalue(update, hooks.upvalue(update, "SetBossSpineAnimation"), function(track, anim, loop, callback, fade)
++      return animation(track, anim, loop, callback and guarded(panels[name], callback), fade)
++    end)
++    local _, loadEffect = hooks.upvalue(update, "LoadEffect")
++    install.stage_upvalue(update, hooks.upvalue(update, "LoadEffect"), function(...)
++      local holder, effect = loadEffect(...)
++      local token = panels[name]
++      if token and effect then token.effects[#token.effects + 1] = {holder, effect} end
++      return holder, effect
++    end)
++    local function discard(token)
++      if not token then return end
++      local objects = cell(update, "gameObjects")
++      if objects then
++        for _, object in ipairs(objects) do
++          if not IsNil(object) then ResourceManager.DestroyGameObject(object) end
++        end
++        table.clear(objects)
++      end
++      local _, parts = hooks.upvalue(animation, "spine_parts")
++      if parts then table.clear(parts) end
++      for _, pair in ipairs(token.effects) do
++        if not IsNil(pair[2]) then
++          if not IsNil(pair[1]) then pair[1]:SetNativeObject(nil) end
++          ResourceManager.DestroyGameObject(pair[2])
++        end
++      end
++      debug.setupvalue(buttons, hooks.upvalue(buttons, "tweenId"), nil)
++    end
++    install.stage_field(window, "OnInit", function(bridge, ...)
++      local previous = panels[name]
++      panels[name] = nil
++      if previous then discard(previous); close() end
++      local token = opening(name)
++      token.effects = {}
++      refreshCache()
++      return init(viewBridge(bridge, token, "SetViewAsync"), ...)
++    end)
++    install.stage_field(window, "OnClose", function(...)
++      local token = panels[name]
++      panels[name] = nil
++      discard(token)
++      return close(...)
++    end)
++
++    local refreshSeason = function()
++      local active = main()
++      active.typeCtr.selectedIndex = 1
++      active.Time.TimeTxt.text = WorldBoss.LABEL .. " · 第" .. boss.selection() .. "期　切换"
++    end
++    local _, refreshPlayer = hooks.upvalue(update, "RefreshPlayerRankInfo")
++    install.stage_upvalue(update, hooks.upvalue(update, "RefreshSeasonInfo"), refreshSeason)
++    install.stage_upvalue(update, hooks.upvalue(update, "RefreshPlayerRankInfo"), function(...)
++      refreshPlayer(...)
++      main().RankInfo.Info1.RankNumber.root.visible = false
++    end)
++    local _, rowRenderer = hooks.upvalue(update, "PlayerRankItemRenderer")
++    install.stage_upvalue(update, hooks.upvalue(update, "PlayerRankItemRenderer"), function(index, item)
++      rowRenderer(index, item)
++      item:GetChild("RankNumber").visible = false
++    end)
++    local _, rewardRenderer = hooks.upvalue(update, "RewardItemRenderer")
++    install.stage_upvalue(update, hooks.upvalue(update, "RewardItemRenderer"), function(index, item)
++      rewardRenderer(index, item)
++      item:GetChild("Red").visible = false
++    end)
++
++    install.stage_field(window, "UpdateInfo", function(...)
++      update(...)
++      local active = main()
++      active.RankInfo.RankTxt.visible = false
++      active.RankInfo.Empty.WordTxt.text = "暂无本地成绩"
++      UIUtil.SetMoveText(active.RightInfo.Info3.MoveWord.root, WorldBoss.DEFERRED)
++      refreshSeason()
++    end)
++    install.stage_field(window, "InitBtn", function(...)
++      buttons(...)
++      local text = main().Time.TimeTxt
++      text.touchable = true
++      local owner = panels[name]
++      local function select(phase)
++        local ok, changed = pcall(boss.select, phase)
++        if not ok then warn(tostring(changed)); return end
++        if changed then
++          refreshCache()
++          UIMgr:CloseWindow(WinResConfig.WorldBossWindow.name)
++          OpenWindow(WinResConfig.WorldBossWindow.name)
++        end
++      end
++      text.onClick:Set(guarded(owner, function()
++        local phase = boss.selection()
++        local previous, nextPhase = (phase + 7) % 9 + 1, phase % 9 + 1
++        MessageBox.Show(("%s\n当前第%d期，共9期"):format(WorldBoss.LABEL, phase),
++          {titleText = "第" .. nextPhase .. "期", subTitleText = "下一期", touchCallback = guarded(owner, function() select(nextPhase) end)},
++          {titleText = "第" .. previous .. "期", subTitleText = "上一期", touchCallback = guarded(owner, function() select(previous) end)})
++      end))
++    end)
++  end
++
++  function installers.FormationWindow(window, install)
++    local name = "FormationWindow"
++    local init, close, click = window.OnInit, window.OnClose, window.ClickBattle
++    install.stage_field(window, "OnInit", function(bridge, ...)
++      panels[name] = nil
++      local params = bridge.argTable and bridge.argTable[1]
++      if not params or params.sceneType ~= WorldBoss.SCENE then return init(bridge, ...) end
++      local token = opening(name)
++      token.params = params
++      return init(viewBridge(bridge, token, "SetView"), ...)
++    end)
++    install.stage_field(window, "OnClose", function(...)
++      panels[name] = nil
++      return close(...)
++    end)
++    install.stage_field(window, "ClickBattle", function(...)
++      local owner = panels[name]
++      if not owner then return click(...) end
++      local show = MessageBox.Show
++      MessageBox.Show = function(text, yes, ...)
++        local callback = yes.touchCallback
++        yes.touchCallback = guarded(owner, callback)
++        return show(text, yes, ...)
++      end
++      local ok, failure = pcall(click, ...)
++      MessageBox.Show = show
++      if not ok then error(failure, 0) end
++    end)
++  end
++
++  function installers.ScheduleWindow(window, install)
++    guardLifecycle(install, window, "ScheduleWindow")
++    local service = setmetatable({GetFeatureScheduleReq = function(callback)
++      return ScheduleService.GetFeatureScheduleReq(guarded(panels.ScheduleWindow, callback))
++    end}, {__index = function(_, key) return ScheduleService[key] end})
++    install.stage_environment(window.Update, {ScheduleService = service}, _G)
++    install.stage_field(window, "ShowWorldBoss", function(info, tips)
++      if not info or not EnterClampUtil.WhetherToEnter(FEATURE_ENUM.WORLD_BOSS, false) then
++        ChangeUIController(tips, "lock", 0)
++        return
++      end
++      ChangeUIController(tips, "lock", 3)
++      ChangeUIController(tips, "reward", 0)
++      ChangeUIController(tips, "GuildBoss", 0)
++      UIUtil.SetText(tips:GetChild("TimeOpen"), WorldBoss.LABEL, "WordTxt")
++      UIUtil.SetText(tips:GetChild("Ing"), "第" .. info.schedule.phase .. "期", "WordTxt")
++      local owner = panels.ScheduleWindow
++      tips.onClick:Set(guarded(owner, function()
++        window.ShowTips(guarded(owner, function()
++          if EnterClampUtil.WhetherToEnter(FEATURE_ENUM.WORLD_BOSS) then OpenWindow(WinResConfig.WorldBossWindow.name) end
++        end))
++      end))
++    end)
++  end
++
++  function installers.RankingWindow(window, install)
++    guardLifecycle(install, window, "RankingWindow")
++    local update = window.UpdateInfo
++    local tabs = cell(cell(update, "RefreshTablist"), "TAB_LIST")
++    local bossTab = tabs[6]
++    local refreshAndScroll = cell(bossTab.onClick, "RefreshSelectedPanelAndScrollToTop")
++    local refresh = cell(refreshAndScroll, "RefreshSelectedPanel")
++    local render = cell(update, "RankInfoItemRenderer")
++    local function isBoss() return cell(refresh, "selectedIndex") == 6 end
++    local actor = setmetatable({GetOtherDetailInfoReq = function(uin, callback)
++      if isBoss() and uin == ActorData.GetUin() then
++        return OpenWindow(WinResConfig.ActorInfoWindow.name)
++      end
++      return ActorService.GetOtherDetailInfoReq(uin, callback)
++    end}, {__index = function(_, key) return ActorService[key] end})
++    install.stage_environment(refresh, {ActorService = actor}, _G)
++    install.stage_environment(render, {ActorService = actor}, _G)
++    install.stage_upvalue(refreshAndScroll, hooks.upvalue(refreshAndScroll, "RefreshSelectedPanel"), function(...)
++      refresh(...)
++      local active = cell(refresh, "uis").Main
++      for index = 1, 3 do
++        active.Region["Rank" .. index].root:GetChild("Number").visible = not isBoss()
++      end
++      if isBoss() then
++        active.Info.WordTxt.text = "本地成绩"
++        local damage = WorldBossData.GetPlayerRankInfoAt(1)
++        active.Info.Info1.NumberTxt.text = damage and string.formatNum(damage.damage, 3) or "暂无成绩"
++        active.RankEmpty.WordTxt.text = "暂无本地成绩"
++      end
++    end)
++    install.stage_upvalue(update, hooks.upvalue(update, "RankInfoItemRenderer"), function(index, item)
++      render(index, item)
++      item:GetChild("PlayerRankTips"):GetChild("Number").visible = not isBoss()
++    end)
++    install.stage_field(window, "UpdateInfo", function(...)
++      bossTab.title = "噩梦投影 · 本地成绩"
++      return update(...)
++    end)
++    install.stage_field(bossTab, "onClick", function()
++      if not EnterClampUtil.WhetherToEnter(FEATURE_ENUM.RANK_LIST_WORLD_BOSS, true) then return end
++      ld("WorldBoss")
++      debug.setupvalue(refresh, hooks.upvalue(refresh, "selectedIndex"), 6)
++      local owner = panels.RankingWindow
++      WorldBossService.GetWorldBossRankReq(0, guarded(owner, function()
++        if isBoss() then refreshAndScroll() end
++      end))
++    end)
++  end
++
++  function installers.WorldBossRankRewardWindow(window, install)
++    guardLifecycle(install, window, "WorldBossRankRewardWindow")
++    local update = window.UpdateInfo
++    install.stage_field(window, "UpdateInfo", function(...)
++      update(...)
++      local main = cell(update, "uis").Main
++      main.Title.WordTxt.text = "原配置第1期奖励预览 · 本地不发放"
++      main.Info.WordTxt.text = "原期榜和邮件规则待核对"
++      main.Info.NumberTxt.visible = false
++    end)
++  end
++
++  function ui.install(name, window)
++    if installed[window] or not installers[name] then return end
++    local install = hooks.installation("世界 BOSS")
++    installers[name](window, install)
++    install.apply()
++    installed[window] = true
++  end
++  return ui
++end
++
++return UI
+diff --git a/tests/lua/offline_world_boss_original_runtime.lua b/tests/lua/offline_world_boss_original_runtime.lua
+new file mode 100644
+--- /dev/null
++++ b/tests/lua/offline_world_boss_original_runtime.lua
+@@ -0,0 +1,66 @@
++return function(runtime, input)
++  local game = {IsBattleServer = true, IsBattleTest = false, os = {clock = os.clock}, package = {loaded = {}}}
++  for key in ("assert error ipairs next pairs pcall rawequal rawget rawset select setmetatable getmetatable tonumber tostring type xpcall _VERSION"):gmatch("%S+") do
++    game[key] = _G[key]
++  end
++  for _, key in ipairs({"math", "table", "string", "utf8"}) do
++    game[key] = {}
++    for name, value in pairs(_G[key]) do game[key][name] = value end
++  end
++  game.math.random = function() error("original world boss used host random") end
++  game.math.randomseed = game.math.random
++  game._G = game
++  local loading = {}
++  function game.require(name)
++    local modules = game.package.loaded
++    if modules[name] then return modules[name] end
++    assert(name:match("^[%a_][%w_]*$") and not loading[name], name)
++    local file = assert(io.open(runtime .. "/" .. name .. ".lua", "rb"))
++    local bytes = file:read("a")
++    file:close()
++    assert(bytes:sub(1, 5) == "\27Lua\84", name)
++    local chunk = assert(load(bytes, "@" .. name .. ".bytes", "b", game))
++    loading[name] = true
++    local result = chunk(name)
++    loading[name] = nil
++    modules[name] = result or modules[name] or true
++    return modules[name]
++  end
++  game.require("Util")
++  game.Proto = game.require("Proto")
++  game.require("GlobalConst")
++  game.TableData = game.require("TableData")
++  local get = game.TableData.GetConfig
++  function game.TableData.GetConfig(id, name, noPrint)
++    local row = get(id, name, noPrint)
++    if row then return row end
++    -- The original server config lookup expects merged tables, while assets are split.
++    local config = game.TableData.GetTable(name)
++    if config and config.step and type(id) == "number" and id >= config.minId and id <= config.maxId then
++      local index = (id - config.minId) // config.step
++      local part = name .. "Part" .. index
++      if not config.requiredSplitTable[index] then
++        game.require(part)
++        for key, value in pairs(assert(game[part], part)) do config[key] = value end
++        config.requiredSplitTable[index] = true
++      end
++      return config[id]
++    end
++  end
++  game.MathUtil, game.NumberUtil, game.StringUtil = game.require("MathUtil"), game.require("NumberUtil"), game.require("StringUtil")
++  game.require("ActorScriptList")
++  game.require("CardScriptList")
++  game.require("BattleScriptList")
++  local started = os.clock()
++  debug.sethook(function()
++    assert(os.clock() - started < 25, "original world boss did not complete")
++  end, "", 50000)
++  local ok, failure = xpcall(function()
++    game.BattleMgr.InitBattle({initData = input}, true, false)
++  end, debug.traceback)
++  debug.sethook()
++  assert(ok, failure)
++  local result = assert(game.MessageSendToGameServer, "original world boss produced no report")
++  assert(result.battleData.totalDamage == game.BattleData.leftTotalDamage, "wrong original damage source")
++  return result
++end
+diff --git a/tests/lua/offline_world_boss_test.lua b/tests/lua/offline_world_boss_test.lua
+new file mode 100644
+--- /dev/null
++++ b/tests/lua/offline_world_boss_test.lua
+@@ -0,0 +1,100 @@
++return function(root, case, directory, flush, eq)
++  local source = root .. "/outputs/game-source-134405/"
++  package.path = source .. "?.lua;" .. package.path
++  local function noop() end
++  local hostCS, hostPrint = CS, print
++  CS = nil
++  dofile(source .. "Util.lua")
++  CS, print = hostCS, hostPrint
++  PrintTable, printWarning, printError = noop, noop, noop
++  package.loaded.ErrorCode = {DealError = noop}
++  package.loaded.Proto = dofile(source .. "Proto.lua")
++  package.loaded.pb = {load = function() return true end}
++  local binary, schema = dofile(root .. "/tests/lua/music_host_pb.lua")(dofile(source .. "Protoc.lua"))
++  package.loaded.pb, package.loaded.Protoc = binary, schema
++  package.preload.MsgWaiter = nil
++  for name in pairs(package.preload) do
++    if name:match("^Offline") and name ~= "OfflineMail" then package.preload[name] = nil end
++  end
++  CS.LuaSocketManager = {Singleton = {InitLua = noop, Send = function() error("offline transport used a socket") end}}
++  local disk = dofile(root .. "/tests/lua/offline_badge_evidence_boundary_test.lua").disk_io(directory)
++  CS.System = {IO = disk}
++  Application = CS.UnityEngine.Application
++  COMMON_ITEM_ID = {ENERGY = 21000004}
++  local realOpen = io.open
++  io.open = function(path, mode)
++    if path == "/mem/offline_trace.txt" then return realOpen(directory .. "/trace.txt", mode) end
++    return realOpen(path, mode)
++  end
++  Json, TableData = require("Json"), require("TableData")
++  Net = dofile(source .. "Net.lua")
++  package.loaded.Net = Net
++  dofile(source .. "ActorData.lua")
++  local uin, cardUid = 9007199254741001, 90071992547410011
++  ActorData.GetUin, ActorData.GetLevel, ActorData.GetExp = function() return uin end, function() return 1 end,
++    function() return 0 end
++  Language = {wordConfigName = "BaseWord_cn"}
++  LoginData.GetCurServerTime = function() return 1796690000 end
++  UILayer = {NetCheck = 1}
++  UIMgr.HideWindow = noop
++  WinResConfig = {NetCheckWindow = {name = "NetCheck"}, FormationWindow = {name = "FormationWindow"}}
++  RED_DOT_DATA_TYPE = {WORLD_BOSS = "boss", SCHEDULE = "schedule"}
++  RedDotMgr.UpdateNode = noop
++  Assets = {GetFullVersion = function() return "2.0.0" end}
++  BattleData = {ClearCachedChallengeStageRsp = noop}
++  local opened, initialized, initializations = {}, nil, 0
++  function OpenWindow(name, _, params) opened[name] = params or true end
++  BattleMgr = {InitBattle = function(data)
++    initialized, initializations = data, initializations + 1
++  end}
++  LoginMgr.ReturnToLogin = noop
++  local waiter = require("MsgWaiter")
++  WorldBossData = require("WorldBossData")
++  WorldBossService = require("WorldBossService")
++  WorldBossMgr = require("WorldBossMgr")
++  dofile(source .. "ScheduleData.lua")
++  dofile(source .. "ScheduleService.lua")
++  dofile(source .. "FormationData.lua")
++  dofile(source .. "FormationMgr.lua")
++  dofile(source .. "FormationService.lua")
++  dofile(source .. "BattleService.lua")
++
++  local offline = require("OfflineBootstrap")
++  local store = offline.store
++  local current = store.load()
++  current.actor.uin = uin
++  current.cardList = {{cardId = 10000101, cardUid = cardUid, uin = uin, level = 1, quality = 0, grade = 0,
++    fashionId = 20000101, skill2Level = {}}}
++  current.worldBoss = {schedule = {phase = 6, seasonId = 6, state = 4}}
++  current.featureSchedule = {worldBoss = current.worldBoss}
++  store.save(current)
++  local original = store.revision()
++  WorldBossService.GetWorldBossScheduleReq(function()
++    WorldBossService.GetWorldBossScheduleReq(function() opened.bothSchedules = true end)
++  end)
++  WorldBossService.GetWorldBossAllInfoReq(function(msg) opened.info = msg end)
++  ScheduleService.GetFeatureScheduleReq(function(msg) opened.schedule = msg end)
++  for _ = 1, 8 do flush() end
++  eq(opened.bothSchedules, true, "original chained 3001 callbacks ran")
++  eq(WorldBossData.GetScheduleInfo().phase, 1, "selected frozen row")
++  eq(opened.info.Info.uin, uin, "required capitalized Info retains int64 identity")
++  eq(binary.encode("GetWorldBossAllInfoRsp", opened.info),
++    binary.encode("GetWorldBossAllInfoRsp", opened.schedule.worldBoss), "3002 and 1510 share projection")
++  eq(store.revision(), original, "reads do not write profile")
++
++  FormationService.GetStagePrepareInfoReq(34, 50720001, function(msg) opened.formation = msg end)
++  flush()
++  eq(opened.formation.info.uid, 34, "independent original formation storage")
++  eq(next(opened.formation.info.cardUid2Pos), nil, "empty formation is editable")
++  local prepared = {sceneType = 34, stageId = 50720001, cardUid2Pos = {[cardUid] = 604}, leaderCardId = 10000101}
++  BattleService.PrepareBattleReq(prepared)
++  for _ = 1, 4 do flush() end
++  eq(initializations, 1, "original 1901 enters live battle")
++  eq(initialized.initData.extData, "50700001", "original battle phase is the config row")
++  eq(initialized.initData.actorRight.monsterGroupId, 50281201, "frozen right side expanded by original")
++  eq(initialized.initData.actorLeft.unitList[1].uid, cardUid, "original battle start retains exact int64")
++  eq(initialized.initData.limitFrame, 5400, "original limit")
++  eq(#initialized.initData.randomSeeds, 4096, "original seed consumption length")
++  eq(#waiter.waitMsgTable, 0, "all original waiters released without a premature 1503")
++  print("OFFLINE_WORLD_BOSS_" .. case:upper() .. "_OK")
++end
+diff --git a/tests/test_offline_world_boss_lua.py b/tests/test_offline_world_boss_lua.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_offline_world_boss_lua.py
+@@ -0,0 +1,19 @@
++import subprocess
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++LUA = Path("C:/Program Files/lua-5.4.8_Win64_bin/lua54.exe")
++
++
++def run_world_boss(case, directory):
++    result = subprocess.run(
++        [str(LUA), str(ROOT / "tests/lua/offline_bootstrap_test.lua"), str(ROOT),
++         f"world-boss-{case}", str(directory)],
++        capture_output=True, text=True, encoding="utf-8", errors="replace",
++    )
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert f"OFFLINE_WORLD_BOSS_{case.upper()}_OK" in result.stdout
++
++
++def test_original_world_boss_services(tmp_path):
++    run_world_boss("services", tmp_path)

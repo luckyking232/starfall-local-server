@@ -1,0 +1,1011 @@
+diff --git a/outputs/codex-arena-native-lifecycle-fix-report.md b/outputs/codex-arena-native-lifecycle-fix-report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bb3197a4913b92c3c9c27140549419880ab1190
+--- /dev/null
++++ b/outputs/codex-arena-native-lifecycle-fix-report.md
+@@ -0,0 +1,47 @@
++# 原竞技窗口生命周期修复
++
++施工基线 `6f9bb4d700343a020c208ca7493402beece48c61`。已验证的代码与测试提交 `c2a2f69332cfe7a61858f99181c413b7ff513c37`。本报告随后的提交仅记录证据。原设备失败记录保留在 [原 APK 调查](codex-arena-native-lifecycle-diagnosis.md)。
++
++## 根因和行为
++
++原 `FormationWindow` 按 `LuaWinRegister` 的 `close` 规则替换大厅。旧大厅 `OnClose` 原先无条件清空对练 scope，导致其后的 1414 被拒。资料窗的默认规则会隐藏布阵，隐藏的父窗仍有原 bridge。已关闭大厅也可留在原导航列表，但 `GetWindow` 无 bridge。原布阵返回时先初始化新大厅，随后才关闭旧布阵。
++
++修复分别绑定流程所有者和实际开窗实例。原 1902、10117、10108、10103 的回包导航及原奖励按键转交流程。原敌卡和 NPC 头像导航按原参数打开子窗，父窗可按原规则隐藏。同名窗口需要实际原导航及匹配的打开参数才能接管流程。回调资格同时检查打开实例、原 bridge、开窗或隐藏状态和流程代际。隐藏时仍核对绑定子窗或原等待/确认层。真实 OnClose 调用原清理，以关闭实例本人识别退出，旧布阵的销毁不能清新大厅。
++
++1414 绑定资料窗实参。错误回包释放其 Waiter，若同一个资料窗仍在则安全关闭空框。原 Waiter 条目固定首次请求的流程和窗代际，同序号重送不能继承新开窗。1113 绑定原榜单点击和 NPC UIN，人物资料窗仍用原只读分支。延迟回包再次检查当前会话。1503 维持原 1901 回包触发及下一更新开始求解，求解与最终派发检查同一个真实布阵实例。离开清理自己的等待和运行任务，终止未提交的首播；已提交战报可以继续由 1905 读取。
++
++原 `SetViewAsync` 防护继续在写 UI 前检查代际，原布阵同步使用 `SetView`。最终 1503 派发与坏索引隔离保留，并有旧测试覆盖。在宿主中真实运行原 Lua 注册、UIHelper、窗口入口、服务、Waiter、Profile 和原求解器。C# 窗口管理、设备 codec、FairyGUI 渲染及触摸由宿主适配或留待实机。
++
++## RED 和 GREEN
++
++在隔离工作树设置 `$env:PYTEST_PLUGINS='build.arena_lifecycle_cached'` 后执行下列命令。普通沙箱启动 Lua 遇到 `WinError 623`，相同命令和工作目录受控重跑。
++
++```powershell
++python -B -m pytest -q --tb=short --basetemp=build/pytest-arena-native-lifecycle-red tests/test_offline_arena_lua.py -k native-lifecycle
++```
++
++基线输出 `1 failed, 23 deselected in 0.91s`。原 110101、110112 和 101902 真正派发，布阵开窗并关闭旧大厅，原 1414 在 `OfflineArenaTransport.lua:344` 因 scope 为空拒绝。断言为 `native 1414 did not render after original Hall close`。
++
++```powershell
++python -B -m pytest -q --tb=short --basetemp=build/pytest-arena-native-lifecycle-green tests/test_offline_arena_lua.py tests/test_offline_profile_json.py -k 'native-lifecycle or sparse_maps'
++```
++
++输出 `2 passed, 23 deselected in 1.50s`。扩展回放覆盖原攻防布阵、原卡详情、资料失败关闭和同 UID 重开、榜单 1113、只读奖励、战绩 1905、原等待下 1503 和真离开、同名普通 PVE 失去竞技资格。原首播只进一次；取消下一次待战保留之前的一份已提交战报。
++
++```powershell
++python -B -m pytest -q --tb=short --basetemp=build/pytest-arena-native-lifecycle-focused tests/test_offline_arena_lua.py tests/test_offline_arena_solver_lua.py tests/test_offline_bootstrap_lua.py tests/test_offline_profile_lua.py tests/test_offline_profile_json.py tests/test_offline_loader_lua.py tests/test_offline_battle_general_lua.py tests/test_offline_battle_lua.py tests/test_offline_expedition_lua.py tests/test_offline_music_preferences_lua.py
++python -B -m pytest -q --tb=short --basetemp=build/pytest-arena-native-lifecycle-full
++```
++
++- 聚焦 `144 passed, 0 skipped in 52.14s`。首次聚焦跑到 `143 passed` 并报告缺少原 `build/profile.local-mail-window.json`。补齐逐字节校验的既有夹具后重跑。
++- 标准 `429 passed, 0 skipped in 139.48s`。首跑 `2 failed, 427 passed, 0 skipped in 143.94s`。两个失败是隔离树缺用于邮件静态校验的 `profiles/local-mail.json`，以及 Git 中 LF 伴侣资产与原资源中 CRLF 的逐字节差异。在隔离树按 `tools/build-companion.sh` 现有的资产复制步骤物化资源字节并补齐固定邮件配置，两项专项 `2 passed in 0.11s`，再用相同标准命令重跑。临时输入不进入提交。
++- 91 个竞技宿主回转件从既有标准产物复制到独立树 `build/original-bytecode/arena`，逐件比对既有聚焦产物和复制件的 SHA-256。历史 Mini1、Mini2、市集的回转件也逐件校验复制。原 IL2CPP 库及 JSON 测试夹具逐文件验证后复用。`resources`、`outputs/game-source-134405`、`outputs/game-code-134405` 和 `tools/vendor` 由链接只读复用。测试脚本和缓存留在独立树 `build`。
++
++## 变更范围与实机待验
++
++- `patches/lua/OfflineArenaUI.lua` 管理原流程转交、桥接身份、关闭与隐藏，以及原敌卡和榜单详情归属。
++- `patches/lua/OfflineArenaTransport.lua` 固定原 Waiter 的首次请求所有者，检查延迟派发资格并收束已失效的资料窗。
++- `patches/lua/OfflineArena.lua` 提供延迟派发前的现有会话复验。
++- `tests/lua/offline_arena_test.lua`、`tests/test_offline_arena_lua.py` 增加原注册回放，现有回归使用打开 bridge。未更改原注册、原求解器、原战报格式、计次或排位。
++
++原 APK 仍需固定包复审及真触摸复验。应核对 Android bridge 等值、所有旧 OnClose 实际顺序、native protobuf、实机首次播放和战报数据、时间轴及回放、冷启、多槽和性能。本修复未把未观察的同名关闭时序或宿主渲染算作设备通过。提交仅涵盖竞技修复和本报告。`luac54 -p` 及文件差异检查均通过。
+diff --git a/patches/lua/OfflineArena.lua b/patches/lua/OfflineArena.lua
+index 1fc4dd723094585ba13472180197913e4d95ca9f..b51ba27264c2e377ca8ba515ec24af5e2b52ecab 100644
+--- a/patches/lua/OfflineArena.lua
++++ b/patches/lua/OfflineArena.lua
+@@ -78,6 +78,8 @@ function Arena.new(options)
+     return current
+   end
+ 
++  function arena.check_session() profile() end
++
+   local function localData(current)
+     return current.localArena or {}
+   end
+diff --git a/patches/lua/OfflineArenaTransport.lua b/patches/lua/OfflineArenaTransport.lua
+index 9bc23148eda9e559ed21f32fddcd8d78e5d70c46..31521380426b249b684073f66c348c346e3b0c04 100644
+--- a/patches/lua/OfflineArenaTransport.lua
++++ b/patches/lua/OfflineArenaTransport.lua
+@@ -89,6 +89,7 @@ function Transport.new(options)
+   local arena, ui, net, codec, proto = options.arena, options.ui, options.net, options.pb, options.proto
+   local send = {}
+   local active, solver
++  local viewRequests = setmetatable({}, {__mode = "k"})
+ 
+   function send.handles(name, msg)
+     if name == "PrepareBattleReq" or name == "ChallengeStageReq" then return msg.sceneType == SCENE end
+@@ -130,7 +131,7 @@ function Transport.new(options)
+ 
+   local function hasWaiter(name, sequence)
+     for _, row in ipairs(options.waiter().waitMsgTable) do
+-      if row.sequence == sequence and row.sendMsgName == name then return true end
++      if row.sequence == sequence and row.sendMsgName == name then return row end
+     end
+     return false
+   end
+@@ -338,14 +339,22 @@ function Transport.new(options)
+   end
+ 
+   function send.handle(name, msg, head, encodeError)
+-    local context = ui.scope()
++    local waiter = hasWaiter(name, head.sequence)
++    if not waiter then return end
++    local request = viewRequests[waiter]
++    if not request then
++      local owner = ui.scope()
++      request = {owner = owner, choice = owner and owner.choice, confirmation = owner and owner.confirmation,
++        panel = ui.request_panel(name, msg)}
++      viewRequests[waiter] = request
++    end
++    local context, choice, confirmation, panel = request.owner, request.choice, request.confirmation, request.panel
+     local ok, failure = pcall(function()
+       assert(not encodeError, "本地对练请求无法编码")
+-      assert(context and not RANK_ONLY[name], DEFERRED)
+-      if not hasWaiter(name, head.sequence) then return end
+-      local choice, confirmation = context.choice, context.confirmation
+-      local panel = ui.request_panel(name)
++      assert(not RANK_ONLY[name], DEFERRED)
++      assert(ui.current(context, choice, confirmation) and ui.panel_current(panel), "原本地对练窗口或资料已失效")
+       if name == challenge then
++        assert(confirmation and ui.formation_open(confirmation), "本地对练布阵已离开")
+         enqueue(msg, head, context)
+         return
+       end
+@@ -378,10 +387,17 @@ function Transport.new(options)
+         if not hasWaiter(name, head.sequence) then return end
+         if not ui.current(context, choice, confirmation) or not ui.panel_current(panel) then
+           release(name, head.sequence)
++          ui.fail_panel(name, panel)
+           return
+         end
+-        local delivered, detail = pcall(ui.deliver, context, function() net.LuaMsgDispatcher(id, bytes) end)
+-        if not delivered then refuse(name, head.sequence, tostring(detail)) end
++        local delivered, detail = pcall(function()
++          arena.check_session()
++          ui.deliver(context, panel, name, function() net.LuaMsgDispatcher(id, bytes) end)
++        end)
++        if not delivered then
++          refuse(name, head.sequence, tostring(detail))
++          ui.fail_panel(name, panel)
++        end
+       end)
+     end)
+     if not ok then
+@@ -390,7 +406,10 @@ function Transport.new(options)
+         return
+       end
+       options.defer(function()
+-        if hasWaiter(name, head.sequence) then refuse(name, head.sequence, tostring(failure)) end
++        if hasWaiter(name, head.sequence) then
++          refuse(name, head.sequence, tostring(failure))
++          ui.fail_panel(name, panel)
++        end
+       end)
+     end
+   end
+diff --git a/patches/lua/OfflineArenaUI.lua b/patches/lua/OfflineArenaUI.lua
+index 7e6ad5d3149a969254dcac0fad184402ff13a404..49fedfc2c3b1dcd394f40da25a0eda47d0fd0134 100644
+--- a/patches/lua/OfflineArenaUI.lua
++++ b/patches/lua/OfflineArenaUI.lua
+@@ -14,9 +14,9 @@ local function cell(fn, name)
+   return value
+ end
+ 
+-local function open(name)
++local function nativeName(name)
+   local config = WinResConfig and WinResConfig[name]
+-  return config and UIMgr:IsWindowOpen(config.name)
++  return config and config.name
+ end
+ 
+ local function warn(reason)
+@@ -25,11 +25,12 @@ end
+ 
+ function ArenaUI.new(arena)
+   local ui = {}
+-  local context, previousInfo, previousRank, delivery, formationOpening
++  local context, previousInfo, previousRank, delivery
+   local serial = 0
+-  local panels = {}
++  local panels, navigation = {}, {}
+   local installed = setmetatable({}, {__mode = "k"})
+   local services = setmetatable({}, {__mode = "k"})
++  local navigationHooks = setmetatable({}, {__mode = "k"})
+ 
+   local function nextId()
+     serial = serial + 1
+@@ -41,11 +42,10 @@ function ArenaUI.new(arena)
+     return owner == context and owner and choice == owner.choice and confirmation == owner.confirmation
+   end
+ 
+-  function ui.enter()
+-    if not context then
+-      context = {id = nextId()}
+-      previousInfo, previousRank = ArenaData.Info, ArenaData.Rank
+-    end
++  function ui.enter(opening)
++    ui.leave()
++    context = {id = nextId(), host = opening}
++    previousInfo, previousRank = ArenaData.Info, ArenaData.Rank
+     return context
+   end
+ 
+@@ -53,18 +53,34 @@ function ArenaUI.new(arena)
+     if not context then return end
+     context = nil
+     if ui.cancel then ui.cancel(reason or "本地对练已离开") end
+-    panels = {}
+-    formationOpening = nil
++    navigation = {}
+     ArenaData.Info, ArenaData.Rank = previousInfo, previousRank
+     previousInfo, previousRank = nil, nil
+   end
+ 
+-  local function formationVisible(opening)
+-    return opening and opening == formationOpening and opening.params == opening.current()
+-      and open("FormationWindow") == true
++  local function hasBridge(opening)
++    return opening and panels[opening.name] == opening and UIMgr:GetWindow(opening.nativeName) == opening.bridge
++  end
++  local function owns(opening)
++    return context and opening and opening.owner == context and hasBridge(opening)
++  end
++  local function live(opening)
++    return owns(opening) and (UIMgr:IsWindowOpen(opening.nativeName) or UIMgr:IsWindowHide(opening.nativeName))
++  end
++  local function reachable(opening)
++    if not live(opening) then return false end
++    if UIMgr:IsWindowOpen(opening.nativeName) then return true end
++    local top = UIMgr:GetTopWindow()
++    local popup = panels[top]
++    return live(popup) and popup.parent == opening and top == popup.nativeName
++      or (top == nativeName("NetCheckWindow") or top == nativeName("CurrencyWindow"))
++        and top ~= nil and UIMgr:GetWindow(top) ~= nil
+   end
+-  function ui.formation_open(confirmation) return formationVisible(confirmation.formation) end
+-  function ui.record_open() return context and open("ArenaRecordWindow") == true end
++  local function formationCurrent(opening)
++    return reachable(opening) and opening == context.host and opening.params == opening.current()
++  end
++  function ui.formation_open(confirmation) return formationCurrent(confirmation.formation) end
++  function ui.record_open() return reachable(panels.ArenaRecordWindow) end
+ 
+   function ui.select(data)
+     if not context then return false end
+@@ -79,32 +95,94 @@ function ArenaUI.new(arena)
+   end
+ 
+   function ui.confirm(owner, choice, formation)
+-    if not ui.current(owner, choice, nil) or not choice or not formationVisible(formation) then return false end
++    if not ui.current(owner, choice, nil) or not choice or not formationCurrent(formation) then return false end
+     owner.confirmation = {id = nextId(), formation = formation}
+     return true
+   end
+ 
+-  function ui.leave_formation()
+-    if not context then return end
++  function ui.leave_formation(opening)
++    if not context or opening and context.host ~= opening then return end
+     if ui.cancel then ui.cancel("已退出本地对练布阵") end
+     context.choice, context.confirmation = nil, nil
+   end
+ 
+-  function ui.request_panel(name)
++  function ui.request_panel(name, msg)
+     local panel = REQUEST_PANEL[name]
+-    if panel then return {name = panel, id = panels[panel]} end
++    local opening = panel and panels[panel] or context and context.host
++    if not opening or panel and opening.name ~= panel then return end
++    if name == "GetOtherCardInfoReq" then
++      local card = opening.params
++      if not hasBridge(opening) or not card or card.uin ~= msg.targetUin
++          or (card.uid or card.cardUid) ~= msg.cardUid then return end
++    elseif name == "GetOtherDetailInfoReq" then
++      local detail = opening.detail
++      if not detail or detail.uin ~= msg.targetUin then return end
++      return {opening = opening, detail = detail}
++    end
++    return {opening = opening}
+   end
+ 
+   function ui.panel_current(panel)
+-    return not panel or panels[panel.name] == panel.id and (not panel.id or open(panel.name))
++    return panel and reachable(panel.opening) and (not panel.detail or panel.detail == panel.opening.detail)
++      and (panel.opening.name ~= "FormationCardTipsWindow" or formationCurrent(panel.opening.parent))
+   end
+ 
+-  function ui.deliver(owner, callback)
++  function ui.fail_panel(name, panel)
++    if name == "GetOtherCardInfoReq" and panel and hasBridge(panel.opening) then
++      UIMgr:CloseWindow(panel.opening.nativeName)
++    end
++  end
++
++  local function withDelivery(origin, callback, ...)
+     local before = delivery
+-    delivery = {context = owner, choice = owner.choice, confirmation = owner.confirmation}
+-    local ok, failure = pcall(callback)
++    delivery = origin
++    local ok, failure = pcall(callback, ...)
+     delivery = before
+     if not ok then error(failure, 0) end
++    return failure
++  end
++
++  function ui.deliver(owner, panel, name, callback)
++    return withDelivery({context = owner, choice = owner.choice, confirmation = owner.confirmation,
++      panel = panel, name = name}, callback)
++  end
++
++  local function navigate(from, name, layer, ...)
++    local intent = {parent = from, params = (...)}
++    navigation[name] = intent
++    local ok, result = pcall(OpenWindow, name, layer, ...)
++    if (not ok or result == false) and navigation[name] == intent then navigation[name] = nil end
++    if not ok then error(result, 0) end
++    return result
++  end
++
++  local function bindOriginalOpen(original, open)
++    if not original or navigationHooks[original] then return end
++    local install = hooks.installation("本地竞技原导航")
++    install.stage_environment(original, {OpenWindow = open}, _G)
++    install.apply()
++    navigationHooks[original] = true
++  end
++
++  local function openFormation(name, layer, params)
++    local origin = delivery
++    local attack = origin and origin.name == "GetStagePrepareInfoReq" and origin.choice and params and not params.arenaDefense
++      and origin.choice.rank == params.arenaRankId and origin.choice.npcUin == params.opponentUin
++    local defense = origin and origin.name == "ArenaGetAllDefenseReq" and params and params.arenaDefense
++    if name == nativeName("FormationWindow") and (attack or defense) and params.sceneType == 5
++        and not params.friendDefense and ui.panel_current(origin.panel) then
++      return navigate(origin.panel.opening, name, layer, params)
++    end
++    return OpenWindow(name, layer, params)
++  end
++
++  local function openCard(name, layer, card, callback, params, page, scene)
++    local from = panels.FormationWindow
++    if name == nativeName("FormationCardTipsWindow") and scene == 5 and card and formationCurrent(from)
++        and context.choice and card.uin == context.choice.npcUin then
++      return navigate(from, name, layer, card, callback, params, page, scene)
++    end
++    return OpenWindow(name, layer, card, callback, params, page, scene)
+   end
+ 
+   local function installServiceGuards()
+@@ -115,11 +193,20 @@ function ArenaUI.new(arena)
+       local origin = delivery
+       if not origin then return ld(name, callback) end
+       return ld(name, function(...)
+-        if ui.current(origin.context, origin.choice, origin.confirmation) then callback(...) end
++        if ui.current(origin.context, origin.choice, origin.confirmation) and ui.panel_current(origin.panel) then
++          bindOriginalOpen(FormationMgr.OpenFormationWindow, openFormation)
++          return withDelivery(origin, callback, ...)
++        end
+       end)
+     end
+     install.stage_environment(service.ArenaGetOpponentFormationRsp, {ld = guarded_load}, _G)
+     install.stage_environment(service.ArenaGetAllDefenseRsp, {ld = guarded_load}, _G)
++    install.stage_environment(service.ArenaGetRecordRsp, {OpenWindow = function(name, layer, ...)
++      local origin = delivery
++      if name == nativeName("ArenaRecordWindow") and origin and origin.name == "ArenaGetRecordReq"
++          and ui.panel_current(origin.panel) then return navigate(origin.panel.opening, name, layer, ...) end
++      return OpenWindow(name, layer, ...)
++    end}, _G)
+     if RedDotArena then
+       local show = RedDotArena.ShowHome
+       install.stage_field(RedDotArena, "ShowHome", function(...)
+@@ -140,20 +227,59 @@ function ArenaUI.new(arena)
+ 
+   local installers = {}
+ 
+-  local function initView(name, init, bridge, ...)
+-    local owner, opening = context, nextId()
+-    panels[name] = opening
+-    -- The native bridge may deliver readiness after the original OnClose.
+-    local proxy = setmetatable({SetViewAsync = function(_, package, component, ready, ...)
+-      return bridge:SetViewAsync(package, component, function(...)
+-        if context == owner and panels[name] == opening then return ready(...) end
+-      end, ...)
+-    end}, {__index = bridge})
+-    return init(proxy, ...)
++  local function trackPanel(name, window, install, initialize)
++    local init, close = window.OnInit, window.OnClose
++    local unclosed = {}
++    install.stage_field(window, "OnInit", function(bridge, ...)
++      local native = nativeName(name)
++      local opening = {name = name, nativeName = native, bridge = bridge, params = bridge.argTable and bridge.argTable[1]}
++      local intent = navigation[native]
++      navigation[native] = nil
++      if intent and intent.params == opening.params and context and context.host == intent.parent then
++        opening.parent, opening.owner = intent.parent, context
++        if name ~= "FormationCardTipsWindow" and name ~= "PlayerWindow" then context.host = opening end
++      end
++      panels[name] = opening
++      unclosed[#unclosed + 1] = opening
++      if initialize then initialize(opening) end
++      local view = bridge
++      if name == "FormationWindow" then
++        -- The original formation uses SetView synchronously.
++        opening.ready = true
++      elseif name ~= "PlayerWindow" or opening.owner then
++        -- Reject old readiness before the original module writes its shared view state.
++        view = setmetatable({SetViewAsync = function(_, package, component, ready, ...)
++          return bridge:SetViewAsync(package, component, function(...)
++            if hasBridge(opening) and (not opening.owner or context == opening.owner) then
++              opening.ready = true
++              return ready(...)
++            end
++          end, ...)
++        end}, {__index = bridge})
++      end
++      local ok, result = pcall(init, view, ...)
++      if not ok then
++        if context and context.host == opening then ui.leave() end
++        error(result, 0)
++      end
++      return result
++    end)
++    install.stage_field(window, "OnClose", function(...)
++      local latest = panels[name]
++      local index = #unclosed > 1 and not hasBridge(latest) and #unclosed or 1
++      local opening = table.remove(unclosed, index)
++      if opening and latest == opening then panels[name] = nil end
++      local ok, result = true
++      -- A late same-name close must never clear locals already populated by a newer view.
++      if not latest or latest == opening or not latest.ready then ok, result = pcall(close, ...) end
++      if context and context.host == opening then ui.leave() end
++      if not ok then error(result, 0) end
++      return result
++    end)
+   end
+ 
+   function installers.ArenaWindow(window, install)
+-    local init, close, start = window.OnInit, window.OnClose, window.StartBattle
++    local start = window.StartBattle
+     local updateText, initButtons = window.UpdateTextDisplay, window.InitBtn
+     local mainInit, refresh = window.Init, window.RefreshTextInfo
+     local getEnemy = GetArena_EnemyInfoBtnUis
+@@ -161,22 +287,21 @@ function ArenaUI.new(arena)
+       local tree = cell(updateText, "uis")
+       return tree and tree.Main
+     end
+-    install.stage_field(window, "OnInit", function(bridge, ...)
++    trackPanel("ArenaWindow", window, install, function(opening)
+       installServiceGuards()
+-      if panels.ArenaWindow then ui.leave() end
+-      ui.enter()
+-      local ok, failure = pcall(initView, "ArenaWindow", init, bridge, ...)
+-      if not ok then ui.leave(); error(failure, 0) end
+-      return failure
+-    end)
+-    install.stage_field(window, "OnClose", function(...)
+-      ui.leave()
+-      return close(...)
++      opening.owner = ui.enter(opening)
+     end)
+     install.stage_field(window, "StartBattle", function(data)
+       if not context then return start(data) end
+-      if ui.select(data) then ArenaService.ArenaGetOpponentFormationReq(data.rank) end
++      if reachable(panels.ArenaWindow) and ui.select(data) then ArenaService.ArenaGetOpponentFormationReq(data.rank) end
+     end)
++    install.stage_environment(initButtons, {OpenWindow = function(name, layer, ...)
++      local hall = panels.ArenaWindow
++      if reachable(hall) and (name == nativeName("ArenaRewardWindow")
++          or name == nativeName("ArenaRankWindow") and delivery and delivery.name == "ArenaGetTopRankReq"
++            and delivery.panel.opening == hall) then return navigate(hall, name, layer, ...) end
++      return OpenWindow(name, layer, ...)
++    end}, _G)
+     install.stage_field(window, "RefreshTextInfo", function(...)
+       if not context then return refresh(...) end
+       local components = main()
+@@ -220,7 +345,7 @@ function ArenaUI.new(arena)
+   end
+ 
+   function installers.FormationWindow(window, install)
+-    local click, init, close = window.ClickBattle, window.OnInit, window.OnClose
++    local click = window.ClickBattle
+     local function params() return cell(click, "formationParam") end
+     local confirmAtSend
+     install.stage_environment(click, {
+@@ -238,41 +363,28 @@ function ArenaUI.new(arena)
+         if not confirmAtSend or confirmAtSend() then return BattleService.PrepareBattleReq(...) end
+       end},
+     }, _G)
+-    local function isPractice()
+-      local info = params()
+-      return context and info and info.sceneType == 5 and not info.friendDefense
+-    end
+-    install.stage_field(window, "OnInit", function(bridge, ...)
+-      local info = bridge.argTable and bridge.argTable[1]
+-      formationOpening = context and info and info.sceneType == 5 and not info.arenaDefense and not info.friendDefense
+-        and {params = info, current = params} or nil
+-      return init(bridge, ...)
++    trackPanel("FormationWindow", window, install, function(opening)
++      opening.current = params
++      if opening.owner and InfoTipsUtil then bindOriginalOpen(InfoTipsUtil.ShowCardTipsWindow, openCard) end
+     end)
+     install.stage_field(window, "ClickBattle", function(...)
+-      if not isPractice() or params().arenaDefense then return click(...) end
+-      local owner, choice, formation = context, context.choice, formationOpening
++      local formation = panels.FormationWindow
++      if not formationCurrent(formation) or formation.params.arenaDefense then return click(...) end
++      local owner, choice = formation.owner, formation.owner.choice
+       if not choice or owner.confirmation then warn("请返回并重新选择本地对练对手") return end
+       if window.GetEmbattledCardCount() == 0 then return click(...) end
+       MessageBox.Show(LABEL .. "\n" .. DESCRIPTION, {touchCallback = function()
+-        if not formationVisible(formation) or not ui.current(owner, choice, nil) then return end
++        if not formationCurrent(formation) or not ui.current(owner, choice, nil) then return end
+         local before = confirmAtSend
+         confirmAtSend = function() return ui.confirm(owner, choice, formation) end
+         local ok, failure = pcall(click)
+         confirmAtSend = before
+         if not ok then
+-          if owner.confirmation then ui.leave_formation() end
++          if owner.confirmation then ui.leave_formation(formation) end
+           error(failure, 0)
+         end
+       end}, {})
+     end)
+-    install.stage_field(window, "OnClose", function(...)
+-      local practice = isPractice()
+-      formationOpening = nil
+-      local ok, result = pcall(close, ...)
+-      if practice then ui.leave_formation() end
+-      if not ok then error(result, 0) end
+-      return result
+-    end)
+   end
+ 
+   function installers.AdventureWindow(window, install)
+@@ -360,17 +472,6 @@ function ArenaUI.new(arena)
+     end)
+   end
+ 
+-  local function trackPanel(name, window, install)
+-    local init, close = window.OnInit, window.OnClose
+-    install.stage_field(window, "OnInit", function(bridge, ...)
+-      return initView(name, init, bridge, ...)
+-    end)
+-    install.stage_field(window, "OnClose", function(...)
+-      panels[name] = nil
+-      return close(...)
+-    end)
+-  end
+-
+   function installers.ArenaRankWindow(window, install)
+     trackPanel("ArenaRankWindow", window, install)
+     local render, labels = window.RefreshRankItem, window.UpdateTextDisplay
+@@ -390,12 +491,14 @@ function ArenaUI.new(arena)
+       row:GetChild("RankTxt").visible = false
+       local glory = row:GetChild("GloryList")
+       if glory then glory.visible = false end
+-      local owner, panel = context, panels.ArenaRankWindow
++      local panel = panels.ArenaRankWindow
+       UIUtil.ShowPlayerHead(info, head, function()
+-        if owner ~= context or panel ~= panels.ArenaRankWindow then return end
++        if not live(panel) then return end
++        local detail = {uin = info.uin}
++        panel.detail = detail
+         ActorService.GetOtherDetailInfoReq(info.uin, function(data)
+-          if owner == context and panel == panels.ArenaRankWindow then
+-            OpenWindow(WinResConfig.PlayerWindow.name, nil, data)
++          if ui.panel_current({opening = panel, detail = detail}) then
++            navigate(panel, nativeName("PlayerWindow"), nil, data)
+           end
+         end)
+       end)
+@@ -403,11 +506,12 @@ function ArenaUI.new(arena)
+   end
+ 
+   function installers.PlayerWindow(window, install)
++    trackPanel("PlayerWindow", window, install)
+     local update = window.UpdateAccount
+     install.stage_field(window, "UpdateAccount", function(...)
+       update(...)
+       local data = cell(update, "playerInfo")
+-      if not context or not data.info or not arena.npc_rank(data.info.uin) then return end
++      if not owns(panels.PlayerWindow) or not data.info or not arena.npc_rank(data.info.uin) then return end
+       local tree = cell(update, "uis")
+       local left, right = tree.Main.Left, tree.Main.Right
+       left.Time.root.visible, left.Guild.root.visible = false, false
+@@ -434,6 +538,7 @@ function ArenaUI.new(arena)
+   end
+ 
+   function installers.ArenaRewardWindow(window, install)
++    trackPanel("ArenaRewardWindow", window, install)
+     local state, labels, time, initRedDot = window.GetState, window.UpdateTextDisplay, window.ShowTime, window.InitRedDot
+     install.stage_field(window, "GetState", function(...)
+       if context then return 0 end
+diff --git a/tests/lua/offline_arena_test.lua b/tests/lua/offline_arena_test.lua
+index 5f80bc3e48f7681b2eb9eb3b11f2d05f7b65c2b1..7c387b321688e9c62cf8283fa3b4a5aa8ce71ef2 100644
+--- a/tests/lua/offline_arena_test.lua
++++ b/tests/lua/offline_arena_test.lua
+@@ -55,9 +55,17 @@ return function(root, case, directory, modules, flush, eq)
+     ArenaWindow = {name = "ArenaWindow"}, FormationWindow = {name = "FormationWindow"},
+     ArenaRecordWindow = {name = "ArenaRecordWindow"}, BattleAxisWindow = {name = "BattleAxisWindow"},
+     BattleDataWindow = {name = "BattleDataWindow"}}
+-  local visible, opened = {ArenaWindow = true}, {}
+-  function OpenWindow(name, _, params) visible[name], opened[name] = true, params or true end
++  local visible, opened, bridges = {}, {}, {}
++  local recordWindow
++  function OpenWindow(name, _, params)
++    local bridge = {argTable = {params}, SetViewAsync = noop, SetView = noop}
++    visible[name], opened[name], bridges[name] = true, params or true, bridge
++    if name == "ArenaRecordWindow" and recordWindow then recordWindow.OnInit(bridge) end
++    return true
++  end
+   function UIMgr:IsWindowOpen(name) return visible[name] == true end
++  function UIMgr:IsWindowHide() return false end
++  function UIMgr:GetWindow(name) return bridges[name] end
+   function UIMgr:GetTopWindow() return visible.FormationWindow and "FormationWindow" or "ArenaWindow" end
+   function UIMgr:HideWindow(name) visible[name] = nil end
+   UIMgr.SendWindowMessage = noop
+@@ -93,11 +101,15 @@ return function(root, case, directory, modules, flush, eq)
+   end
+   local offline = require("OfflineBootstrap")
+   local store, waiter, ui = offline.store, require("MsgWaiter"), arenaUI(offline)
++  local currentHall
+   local function enterMode()
+-    local window = dofile(source .. "ArenaWindow.lua")
+-    offline.installArenaUI("ArenaWindow", window)
+-    window.OnInit({SetViewAsync = noop})
+-    return window
++    currentHall = dofile(source .. "ArenaWindow.lua")
++    recordWindow = dofile(source .. "ArenaRecordWindow.lua")
++    offline.installArenaUI("ArenaWindow", currentHall)
++    offline.installArenaUI("ArenaRecordWindow", recordWindow)
++    OpenWindow("ArenaWindow")
++    currentHall.OnInit(bridges.ArenaWindow)
++    return currentHall
+   end
+   local function finish()
+     for _ = 1, 8 do flush() end
+@@ -116,9 +128,7 @@ return function(root, case, directory, modules, flush, eq)
+     return record
+   end
+   local function selectOpponent(rank)
+-    local window = dofile(source .. "ArenaWindow.lua")
+-    offline.installArenaUI("ArenaWindow", window)
+-    window.StartBattle(ArenaData.Info.matchInfo.opponents[rank])
++    currentHall.StartBattle(ArenaData.Info.matchInfo.opponents[rank])
+     finish()
+     assert(type(opened.FormationWindow) == "table", "original 10112 and 1902 must open the practice formation")
+     eq(opened.FormationWindow.enemyFormation.mapId, 50301101, "frozen template map")
+@@ -160,7 +170,7 @@ return function(root, case, directory, modules, flush, eq)
+     window.GetEmbattledCardCount = function() return #ActorData.GetCardList() end
+     window.GetEmbattledCardMaxCount = function() return 4 end
+     offline.installArenaUI("FormationWindow", window)
+-    window.OnInit({argTable = {opened.FormationWindow}, SetView = noop})
++    window.OnInit(bridges.FormationWindow)
+     local confirmed
+     MessageBox = {Show = function(text, yes)
+       assert(text:find("本地 NPC 对练", 1, true), "the original battle button asks for local practice confirmation")
+@@ -198,6 +208,278 @@ return function(root, case, directory, modules, flush, eq)
+     eq(opened.battle.initData.seqId, record.battleSeqId, "original replay uses saved, not current, battle")
+   end
+ 
++  if case == "native-lifecycle" then
++    local windows, active, hidden, history, registered = {}, {}, {}, {}, {}
++    local top, cleanups = nil, {}
++    local function widget()
++      return setmetatable({}, {__index = function(self, key)
++        if key == "Set" or key == "Add" then return function(button, callback) button.callback = callback end end
++        if key == "Call" then return function(button) if rawget(button, "callback") then button.callback() end end end
++        if key == "GetChild" then return function(parent, name) return parent[name] end end
++        local child = widget()
++        self[key] = child
++        return child
++      end})
++    end
++    local function close(name)
++      local bridge = active[name]
++      assert(bridge, "closing an unopened original window: " .. name)
++      active[name], hidden[name] = nil, nil
++      cleanups[name] = (cleanups[name] or 0) + 1
++      windows[name].OnClose()
++    end
++    UIMgr = {SendWindowMessage = noop}
++    CS.UIManager, CS.UILayer = {Singleton = UIMgr}, {HUD = 1, NetCheck = 2}
++    dofile(source .. "UIHelper.lua")
++    function UIMgr:IsWindowOpen(name) return active[name] ~= nil and not hidden[name] end
++    function UIMgr:IsWindowHide(name) return hidden[name] == true end
++    function UIMgr:IsWindowInList(name) return history[name] == true end
++    function UIMgr:GetWindow(name) return active[name] end
++    function UIMgr:GetTopWindow() return top end
++    function UIMgr:HideWindow(name) if active[name] then hidden[name] = true end end
++    function UIMgr:RegisterLuaWindowType(name, _, below) registered[name] = below end
++    UIMgr.SetNeedLoadPackage = noop
++    function UIMgr:OpenWindow(name, layer, _, args)
++      if layer == UILayer.NetCheck then active[name], hidden[name] = {}, nil return end
++      local below, previous = registered[name], top
++      assert(below ~= nil, "UIHelper must register the frozen window before opening it")
++      local bridge = {argTable = args}
++      local component = {Center = noop}
++      function bridge:SetView(_, _, ready) ready(component) end
++      function bridge:SetViewAsync(_, _, ready) self.ready = function() ready(component) end end
++      active[name], history[name], top = bridge, true, name
++      local window = assert(windows[name], name)
++      window.OnInit(bridge)
++      if previous and below == "close" then
++        close(previous)
++      elseif previous and (below == "" or below == "hide") then
++        self:HideWindow(previous)
++      end
++      if bridge.ready then bridge.ready() end
++    end
++    function UIMgr:CloseWindow(name)
++      close(name)
++      if top == name then
++        top = nil
++        for _, parent in ipairs({"FormationWindow", "ArenaRankWindow", "ArenaWindow"}) do
++          if hidden[parent] then top, hidden[parent] = parent, nil break end
++        end
++      end
++    end
++    ResourceManager, SoundUtil = {DestroyGameObject = noop}, {PlayMusic = noop, GetCurMusic = noop}
++    RedDotMgr.RemoveNode, GuideMgr.SaveStageID = noop, noop
++    DragDropManager = {inst = {dragAgent = {onDragEnd = {Remove = noop}, onDragMove = {Remove = noop}}}}
++    InfoTipsUtil = dofile(source .. "InfoTipsUtil.lua")
++    CurrencyReturnWindow = {SetCurrencyReturn = noop}
++    FEATURE_ENUM = {ARENA_WINDOWS = 1, HOME_PLAYER_INFO = 2}
++    RedDotArena = {ShowHome = function() return false end}
++    ChangeUIController = noop
++    UIUtil.GetBackgroundUrl, UIUtil.SetText, UIUtil.SetBtnText, UIUtil.SetCardShowSpineAutoAlpha = noop, noop, noop, noop
++    UIUtil.GetFormatCount = noop
++    TimeUtil = {FormatDate = noop}
++    local function install(name, configure)
++      local window = dofile(source .. name .. ".lua")
++      configure(window)
++      windows[name] = window
++      offline.installArenaUI(name, window)
++      return window
++    end
++    local hallTree
++    local hall = install("ArenaWindow", function(window)
++      local originalInit = window.OnInit
++      window.UpdateTextDisplay = noop
++      window.LoadBgTexture = function() setCell(originalInit, "bgPrefab", {}) end
++      window.GetBuyNum = function() return 0 end
++      GetArena_ArenaWindowUis = function() hallTree = widget(); return hallTree end
++    end)
++    hall.Init = noop
++    local originalClick
++    local formation = install("FormationWindow", function(window)
++      originalClick = window.ClickBattle
++      for _, name in ipairs({"Init", "InitBtn", "InitText", "InitScreenTips", "UpdateMap", "UpdateMapBuffList",
++        "UpdateBurst", "UpdateInfo", "UpdateCardQuickOperation", "InitRedDot", "Destroy"}) do window[name] = noop end
++      window.GetEmbattledCardCount, window.GetEmbattledCardMaxCount = function() return 4 end, function() return 4 end
++      GetFormation_FormationWindowUis = function() return {Main = {c1Ctr = {}}} end
++    end)
++    local detail, renders = nil, 0
++    install("FormationCardTipsWindow", function(window)
++      window.InitBtn = noop
++      local original = window.UpdateInfo
++      window.UpdateInfo = function()
++        local _, rendered = locateCell(original, "cardInfo")
++        detail, renders = rendered, renders + 1
++      end
++      GetFormation_CardTipsWindowUis = function() return {} end
++    end)
++    local rank = install("ArenaRankWindow", function(window)
++      window.InitBtn, window.Init = noop, noop
++      GetArena_RankWindowUis = widget
++    end)
++    local playerTree
++    install("PlayerWindow", function(window)
++      window.InitBtn, window.UpdatePlayerInformation, window.UpdateGuildInfo = noop, noop, noop
++      window.UpdateCardList, window.UpdateResourceState = noop, noop
++      GetPlayerInfo_PlayerWindowUis = function() playerTree = widget(); return playerTree end
++    end)
++    local rewardTree
++    local reward = install("ArenaRewardWindow", function(window)
++      window.InitBtn, window.Init = noop, noop
++      GetArena_RewardWindowUis = function() rewardTree = widget(); return rewardTree end
++    end)
++    install("ArenaRecordWindow", function(window)
++      window.InitBtn, window.Init = noop, noop
++      GetArena_RecordWindowUis = widget
++    end)
++    windows.HomeWindow = {OnInit = noop, OnClose = noop}
++    local cardPos, order = putTeam(40)
++    OpenWindow("ArenaWindow")
++    finish()
++    local owner = assert(ui.scope())
++    hall.StartBattle(ArenaData.Info.matchInfo.opponents[1])
++    finish()
++    local form = assert(active.FormationWindow, "original 10112 and 1902 open Formation")
++    eq(registered.FormationWindow, "close", "the original Formation closes its predecessor")
++    eq(cleanups.ArenaWindow, 1, "the old Hall's original cleanup ran")
++    assert(not active.ArenaWindow and history.ArenaWindow, "a closed Hall retains only a native navigation entry")
++    local params = form.argTable[1]
++    local card = SimpleCopy(params.enemyFormation.cardList[1])
++    card.uin = params.opponentUin
++    InfoTipsUtil.ShowCardTipsWindow(card, nil, nil, params.sceneType)
++    finish()
++    assert(detail, "native 1414 did not render after original Hall close: " .. tostring(FloatTipsUtil.lastText))
++    eq(detail.level, card.level, "native 1414 renders the frozen NPC")
++    eq(detail.fashionId, card.fashionId, "native 1414 shares original fashion")
++    eq(ui.scope(), owner, "the original Hall close transfers its flow to Formation")
++    assert(hidden.FormationWindow and active.FormationWindow == form, "the popup hides the original Formation bridge")
++    UIMgr:CloseWindow("FormationCardTipsWindow")
++    assert(UIMgr:IsWindowOpen("FormationWindow") and active.FormationWindow == form, "the popup restores the same Formation")
++
++    local invalidCard = SimpleCopy(card)
++    invalidCard.uid = invalidCard.uid + 10
++    InfoTipsUtil.ShowCardTipsWindow(invalidCard, nil, nil, params.sceneType)
++    finish()
++    assert(not active.FormationCardTipsWindow and active.FormationWindow == form,
++      "a bad native NPC card closes only its blank popup and restores Formation")
++    eq(renders, 1, "a bad card never renders an empty success")
++    local oldSequence = Net.msgSequence
++    InfoTipsUtil.ShowCardTipsWindow(card, nil, nil, params.sceneType)
++    UIMgr:CloseWindow("FormationCardTipsWindow")
++    InfoTipsUtil.ShowCardTipsWindow(card, nil, nil, params.sceneType)
++    local laterPopup = active.FormationCardTipsWindow
++    Net.Send("GetOtherCardInfoReq", {cardUid = card.uid, targetUin = card.uin}, nil, nil, oldSequence, true)
++    finish()
++    eq(active.FormationCardTipsWindow, laterPopup, "old popup response and resend cannot close the new same-card popup")
++    eq(renders, 2, "only the new popup consumes its success")
++    UIMgr:CloseWindow("FormationCardTipsWindow")
++    OpenWindow("ArenaWindow")
++    finish()
++    local reopened = assert(ui.scope(), "the old Formation close cannot clear the new Hall")
++    assert(reopened ~= owner and not reopened.choice and not reopened.confirmation, "return to Hall acquires a fresh flow")
++    eq(cleanups.FormationWindow, 1, "the old Formation's original cleanup ran")
++
++    hallTree.Main.DefenseBtn.onClick:Call()
++    finish()
++    assert(active.FormationWindow.argTable[1].arenaDefense, "original 10117 opens the defense Formation")
++    eq(ui.scope(), reopened, "defense inherits its authenticated Hall flow")
++    OpenWindow("ArenaWindow")
++    finish()
++    local rankOwner = ui.scope()
++    hallTree.Main.RankBtn.onClick:Call()
++    finish()
++    eq(ui.scope(), rankOwner, "original rank response owns the close transition")
++    assert(active.ArenaRankWindow and not active.ArenaWindow, "local NPC list closes the previous Hall")
++    local clickHead
++    UIUtil.ShowPlayerHead = function(_, _, click) if click then clickHead = click end end
++    rank.RefreshRankItem(0, widget())
++    clickHead()
++    finish()
++    local player = assert(active.PlayerWindow, "original rank avatar opens the native player window")
++    eq(player.argTable[1].info.uin, card.uin, "1113 keeps the exact NPC identity")
++    eq(player.argTable[1].displayCards[1].cardUid, card.uid, "1113 uses the same card projection")
++    eq(playerTree.Main.Left.Time.root.visible, false, "NPC profile hides original registration data")
++    assert(hidden.ArenaRankWindow, "player details hide the parent list")
++    UIMgr:CloseWindow("PlayerWindow")
++    UIMgr:CloseWindow("ArenaRankWindow")
++    assert(not ui.scope(), "closing the owned list without an arena successor leaves practice")
++
++    OpenWindow("ArenaWindow")
++    finish()
++    local rewardOwner = ui.scope()
++    local revision = store.revision()
++    hallTree.Main.RewardBtn.onClick:Call()
++    eq(ui.scope(), rewardOwner, "original reward button transfers its close transition")
++    assert(active.ArenaRewardWindow and not active.ArenaWindow, "original reward preview closes Hall")
++    eq(reward.GetState(0, 0), 0, "preview does not fabricate eligibility")
++    assert(rewardTree.Main.Title.WordTxt.text:find("仅查看", 1, true), "original reward is marked read-only")
++    eq(store.revision(), revision, "reward preview does not write")
++    UIMgr:CloseWindow("ArenaRewardWindow")
++
++    OpenWindow("ArenaWindow")
++    finish()
++    hall.StartBattle(ArenaData.Info.matchInfo.opponents[1])
++    finish()
++    params = active.FormationWindow.argTable[1]
++    setCell(originalClick, "curCard2Pos", cardPos)
++    setCell(originalClick, "curBurstOrderSetting", order)
++    setCell(originalClick, "curCaptainCardId", 10000101)
++    local confirmed
++    MessageBox = {Show = function(_, yes) confirmed = yes.touchCallback end}
++    formation.ClickBattle()
++    confirmed()
++    finish()
++    eq(#waiter.waitMsgTable, 1, "native 1901 creates the original 1503 waiter before solving")
++    eq(assetReads, 0, "native 1503 waits for an update")
++    UIMgr:HideWindow("FormationWindow")
++    top = WinResConfig.NetCheckWindow.name
++    update()
++    assert(assetReads > 0, "the original waiting layer cannot cancel the owned 1503")
++    eq(playbackCount, 0, "the first update has no final playback")
++    top, hidden.FormationWindow = "FormationWindow", nil
++    for _ = 1, 250 do update() end
++    finish()
++    eq(playbackCount, 1, "native lifecycle reaches one original first-play listener")
++    eq(#waiter.waitMsgTable, 0, "native first-play resolves its wait entry")
++    OpenWindow("ArenaWindow")
++    finish()
++    local recordOwner = ui.scope()
++    hallTree.Main.RecordBtn.onClick:Call()
++    finish()
++    eq(ui.scope(), recordOwner, "original record response transfers its close transition")
++    assert(active.ArenaRecordWindow and not active.ArenaWindow, "local history closes the previous Hall")
++    local uid = assert(ArenaData.records[1].battleUid)
++    assert(battleRecord(uid), "1905 reads the actual completed record from the owned list")
++    OpenWindow("HomeWindow")
++    assert(not ui.scope(), "an actual unrelated close abandons the flow")
++    eq(#waiter.waitMsgTable, 0, "leaving history keeps no waiters")
++    eq(#store.load().localArena.recordOrder, 1, "leaving does not delete the original record")
++
++    OpenWindow("ArenaWindow")
++    finish()
++    hall.StartBattle(ArenaData.Info.matchInfo.opponents[2])
++    finish()
++    setCell(originalClick, "curCard2Pos", cardPos)
++    setCell(originalClick, "curBurstOrderSetting", order)
++    setCell(originalClick, "curCaptainCardId", 10000101)
++    formation.ClickBattle()
++    confirmed()
++    finish()
++    eq(#waiter.waitMsgTable, 1, "second battle has a real native challenge waiter to cancel")
++    OpenWindow("HomeWindow")
++    finish()
++    assert(not ui.scope(), "Home closes the owned original Formation")
++    eq(#waiter.waitMsgTable, 0, "the real close clears its pending challenge waiter")
++    eq(playbackCount, 1, "leaving before a second battle cannot reenter original playback")
++    eq(#store.load().localArena.recordOrder, 1, "cancellation keeps the prior completed record")
++
++    OpenWindow("ArenaWindow")
++    finish()
++    OpenWindow("FormationWindow", nil, {sceneType = ProtoEnum.SCENE_TYPE.MAIN_LINE})
++    assert(active.FormationWindow and not ui.scope(), "a same-name PVE Formation cannot inherit the Hall flow")
++    eq(#waiter.waitMsgTable, 0, "ordinary PVE entry remains independent")
++    print("OFFLINE_ARENA_NATIVE-LIFECYCLE_OK")
++    return
++  end
++
+   if case == "stale-view" then
+     local hall = dofile(source .. "ArenaWindow.lua")
+     hall.LoadBgTexture, hall.UpdateTextDisplay = noop, noop
+@@ -221,6 +503,7 @@ return function(root, case, directory, modules, flush, eq)
+       settings.package, settings.comName = "OriginalPackage", name
+       visible[name] = true
+       local pending, bridge = nil, {argTable = args}
++      bridges[name] = bridge
+       function bridge:SetViewAsync(packageName, component, ready)
+         eq(self, bridge, "original native bridge receiver")
+         eq(packageName, settings.package, "original package argument")
+@@ -236,6 +519,7 @@ return function(root, case, directory, modules, flush, eq)
+     local closed = queueView("ArenaWindow", hall)
+     hall.OnClose()
+     visible.ArenaWindow = nil
++    bridges.ArenaWindow = nil
+     closed("closed")
+     eq(#renders, 0, "closed native callback must not write original hall uis")
+     eq(sends, 0, "closed native callback must not start 10101")
+@@ -297,6 +581,7 @@ return function(root, case, directory, modules, flush, eq)
+     local abandoned = queueView(cardName, cardWindow, {card})
+     hall.OnClose()
+     visible.ArenaWindow, visible[cardName] = nil, nil
++    bridges.ArenaWindow, bridges[cardName] = nil, nil
+     abandoned("card after leaving hall")
+     eq(#renders, 5, "only current callbacks for each tracked panel may render")
+     eq(table.concat(renders, ",", 3), "current card,current rank,current records", "panel generations stay independent")
+@@ -354,8 +639,7 @@ return function(root, case, directory, modules, flush, eq)
+   local rank = case == "loss" and 2 or 1
+   selectOpponent(rank)
+   if case == "out-of-order" then
+-    local window = dofile(source .. "ArenaWindow.lua")
+-    offline.installArenaUI("ArenaWindow", window)
++    local window = currentHall
+     local old, originalLoad = ArenaData.Info.matchInfo.opponents[1], ld
+     local lateLoads = {}
+     ld = function(name, callback)
+@@ -378,19 +662,6 @@ return function(root, case, directory, modules, flush, eq)
+     print("OFFLINE_ARENA_OUT-OF-ORDER_OK")
+     return
+   end
+-  local params = opened.FormationWindow
+-  ActorService.GetOtherDetailInfoReq(params.opponentUin, function(msg)
+-    eq(msg.info.uin, params.opponentUin, "1113 uses the chosen NPC's identity")
+-    eq(msg.displayCards[1].cardUid, params.enemyFormation.cardList[1].uid, "1113 uses the same card projection")
+-  end)
+-  local detail
+-  FormationService.GetOtherCardInfoReq(params.enemyFormation.cardList[1].uid, params.opponentUin, function(msg)
+-    detail = msg.cardInfo
+-  end)
+-  finish()
+-  eq(detail.level, params.enemyFormation.cardList[1].level, "1414 shares template growth")
+-  eq(detail.fashionId, params.enemyFormation.cardList[1].fashionId, "1414 shares template fashion")
+-
+   BattleService.SaveStagePrepareInfoReq(5, cardPos, {}, 10000101, order)
+   finish()
+   selectOpponent(rank)
+@@ -581,7 +852,8 @@ return function(root, case, directory, modules, flush, eq)
+         visible.FormationWindow = nil
+         OpenWindow("FormationWindow", nil, replacement)
+       end
+-      formationWindow.OnInit({argTable = {replacement}, SetView = noop})
++      if case ~= "committed-reopened" then OpenWindow("FormationWindow", nil, replacement) end
++      formationWindow.OnInit(bridges.FormationWindow)
+     elseif case == "committed-stale-session" then
+       savedProfile = store.load()
+       local restarted = SimpleCopy(savedProfile)
+@@ -606,6 +878,7 @@ return function(root, case, directory, modules, flush, eq)
+       store.save(savedProfile)
+       revision = store.revision()
+     end
++    enterMode()
+     ArenaService.ArenaGetRecordReq()
+     finish()
+     eq(ArenaData.records[1].battleUid, uid, "hiding formation preserves the committed index")
+diff --git a/tests/test_offline_arena_lua.py b/tests/test_offline_arena_lua.py
+index 48d575f908742a440af25da5412f24d907e99d7d..0b5bfd214c2a2c43c28bde75d0ad27aa6a075063 100644
+--- a/tests/test_offline_arena_lua.py
++++ b/tests/test_offline_arena_lua.py
+@@ -25,6 +25,7 @@ def run_arena(case, profile_path, modules):
+     "codec", "write-fail", "write-after-copy", "response-lost", "corrupt", "crash-after-prepare",
+     "crash-during-solve", "stale-view", "committed-hidden", "mixed-records", "normal-hidden",
+     "write-recovered-reopened", "committed-stale-session", "committed-reopened",
++    "native-lifecycle",
+ ])
+ def test_original_arena_practice(case, tmp_path, original_host_bytecode):  # noqa: F811
+     run_arena(case, tmp_path, original_host_bytecode)

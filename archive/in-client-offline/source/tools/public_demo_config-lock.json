@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "resource_version": "134405862109014364",
+  "source": {
+    "bundles": {
+      "a3823a6ad7a5012068c80df2e86ebe11.bundle": {
+        "md5": "a3823a6ad7a5012068c80df2e86ebe11",
+        "sha256": "a3b913d4c0c4ebdfdd6e620da794d679c73ddf9b6cbdeeec85d39b7acb512b7a"
+      },
+      "904ee34c766c4bfeb496b9ebe55a1571.bundle": {
+        "md5": "904ee34c766c4bfeb496b9ebe55a1571",
+        "sha256": "5a0d472218c939ad3aae2b5698112a11ae0e614ec63ce00629a3db98db001aad"
+      }
+    },
+    "normalized_bytecode_header": "0x54",
+    "decompiler": "unluac 2025-12-23",
+    "unluac_sha256": "98be0fa84ac73ca66dce2842a2e4512226f4c611b6500dc96415571fc5538fcc",
+    "opmap_sha256": "f3c700dcf890152a2d4461b5da1912d8d56692a7deb97fb4d9670aee1f58f859"
+  },
+  "modules": {
+    "BaseAttribute.lua": "b37e995b33e71be2f7ae0bc420484fa1d6b8346f04b8493ade738ec39abca149",
+    "BaseCard.lua": "c0eff1c931020fedb7b8db1028a639fe18c83a421a084936082db7316aafb3fb",
+    "BaseCardLevelUp.lua": "506f6550b1f2703f882987b03b455429da64d4582a790103e88c1187449ac255",
+    "BaseCardQualityUp.lua": "a63e79c82c82c9704c645963d7b3a1d1279ecb5a667df553784ee86082182220",
+    "BaseChapter.lua": "86a331a1b12db05de109e93709f7b4718264aad8a3cfb16bd73635a18f4c8374",
+    "BaseFashion.lua": "d999aacc1c3f908ac81fc6eadf326a54b812e7daf0003108f42e7e6c8cb30644",
+    "BaseFixed.lua": "76958c528f0288673012bfbf07a38e9436badc68aa79100a24f683ab67ec4350",
+    "BaseItem.lua": "f91329642c4c87e5f38dda3c8de7b24192872bc8629d302d7c00652a79c7a6b3",
+    "BaseSkill.lua": "ef1b1bba96e7f173bfa36afdbb04138ce249b9f320441a70ce2d8c15ee881af1",
+    "BaseSkillLevelUp.lua": "511facc943afc0348c1d5b933ac53b82d1a96d56ab510d7251b90d214d3750e5",
+    "BaseStage.lua": "08ba7480058fa66066e8808684d74e3fe372285b5f15f55af405db68ce942716",
+    "CardData.lua": "94c907fb1f9c3d6887469c9b0b5978e5f1a16200b2f152f1ce51cbb35a191e6f",
+    "Json.lua": "bc364f44bbd1e7b5284cc18497dba067dd67bb27846e09b8ce77da16199af2d6",
+    "Proto.lua": "5129771e7176659ae7ccb82625674cda3a9cac06d1135562dd44a099f8da75a4",
+    "TableData.lua": "8b4fff8763dd58643778fe82a0ec9fdaf4f59c74a964efc0d29696da0a50b091",
+    "Util.lua": "7017ad331e0292c95fa9b4aef3466f4f306e8611f66f9854a239555f56e9b97b"
+  }
+}
