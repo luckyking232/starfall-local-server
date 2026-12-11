@@ -355,7 +355,7 @@ class BuildInventoryTests(unittest.TestCase):
             elements = read_binary_elements(archive.read(apk.MANIFEST))
             self.assertIn(((), "manifest", {"package": NEW_PACKAGE}), elements)
             app = next(attrs for _, tag, attrs in elements if tag == "application")
-            self.assertEqual(app, {"label": "星落·单机版", "name": NEW_PACKAGE + ".StandaloneApplication"})
+            self.assertEqual(app, {"label": "星落单机版", "name": NEW_PACKAGE + ".StandaloneApplication"})
             self.assertIn(NEW_PACKAGE + ".BootActivity", [a["name"] for _, tag, a in elements if tag == "activity"])
             self.assertFalse(any(a.get("name") == "android.permission.INTERNET" for _, _, a in elements))
             table = archive.read(apk.RESOURCE_TABLE)
