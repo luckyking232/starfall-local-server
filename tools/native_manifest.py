@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import struct
 
-import package_apk as apk
+if __package__:
+    from . import package_apk as apk
+else:
+    import package_apk as apk
 
 
 NATIVE_ACTIVITY = "android.app.NativeActivity"
