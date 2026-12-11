@@ -1,6 +1,6 @@
 # 星落单 APK 施工状态
 
-最后更新：2026-12-11。阶段：组件实现与完整原包最小探针。
+最后更新：2026-12-11。阶段：正式NativeActivity整包实机首次准备与主页验收。
 
 ## 用户目标
 
@@ -69,4 +69,24 @@
 - **NativeActivity正常宿主对照成功**：PID25238在原AnnoApplication之后进入自有NativeActivity库→复制asset插件DEX→普通DexClassLoader加载NativeBootstrap→自动准备单文件→启动原Unity，xasset成功、UpdatableFalse、OnComplete、原语音选择窗真实可见。原六根DEX、原库、原卷均原字节。证据`.local/device/native-activity-probe/complete-logcat.txt`及`screen.png`。采用此接入；无需内嵌引擎路径/Java根DEX变化。
 - 生产合同更新为原Anno+Framework NativeActivity+asset host.dex。Java存档桥由本应用FileObserver接原子请求文件，dispatch返回（含SQLite提交）后才发布ack，Lua等ack再读response，保持事务可见顺序；不使用网络。
 - 接下来：生产化NativeBootstrap/本地文件桥、Lua transport及Native构建器，独立复审，再原全量资源/原主页/成员/断网冷启验收。4.2GB纯原六DEX体积对照已签并安装进行中。
+- 4.199GB纯原六DEX大包实装成功(107.37s)，清数据PID34748在2.44s进入原SDK首启页且持续存活，进一步排除原App初始化的包体积障碍。尚需实际资源准备的完整候选验证。
+- 生产组件提交：native/manifest `2dfa0b0`（ARM64+ARM32编译/导出/NODELETE，实机只验ARM64原型）、宿主文件桥`9fe372f`（14项桌面）、Lua异步文件桥`08e2d91`（23项Lua）。独立评审进行中；build.py正接NativeActivity/assetDEX/两ABI库，尚未重建最终包。
+- 文件协议同步补充：request.pending→request.json；Java commit后ack；Lua原LeanTween无缩放异步轮询与5s实时界限，一次一笔，generation隔离取消，不阻塞主线程。
+
+## 正式 NativeActivity 候选已安装
+
+- 原六DEX/原Anno保持；宿主使用APK asset DEX与自有NativeActivity库。Native `0133d2f`、Java `87428a7`、Lua `2555d0b`、完整构建 `3c178b6` 均独立复审Approved；构建评审Minor为入口尚未重复检查ELF16KB，当前两ABI实际PT_LOAD全为0x4000，编译器检查通过。
+- 最新完整测试根复跑：`python -X utf8 -B -m pytest -q`，88 passed / 55 subtests passed，35.96s。实际Java观察者/SQLite夹具最新PID35436首次、35541强停重启均HOST_TEST_PASS。
+- 正式候选`.local/build/starfall-standalone-native-candidate.apk`，4199339779B，SHA256 `5c06a864fbd67be55b0b64f5ac14fca60787e920f9cf6033b7aea8389ea1f06a`，v1/v2/v3签名验证通过；证书SHA256 `d5d906cdb88be4220b71b8561bcf3fbf76b23f2182b3d8d46e402829423db0e2`。
+- releaseId `f9eddc301d490b5f80e617009f02d94bf536a5fc85ab7364915ae1033574dcdb`，7532安装资源。显示名精确“星落单机版”，独立包`dev.fallstar.standalone`，无INTERNET/READ_PHONE_STATE。六根DEX/38原库压缩载荷逐项保持。
+- MuMu已成功安装上述完整候选；仅清除本包数据后17:33:11冷启PID35732，原Anno→NativeActivity→asset宿主已执行，正在从APK自动准备全部7532资源；官方包不动。首屏显示“星落单机版/正在读取游戏资源清单”。证据`.local/device/native-full/first-preparation/`。
+- 尚待：全部资源准备完成、冻结版本实际选中、本地账号原主页/成员实触、正常与最近任务冷恢复、物理断网首次/冷启和身份持久验证。当前不能宣称最终交付完成。
+
+## 完整实机反证与正常资源路径调整
+
+- PID35732首次准备到4000后17:33:34.400由本进程tid35768发SIGKILL；重启PID35956正常恢复，17:36:09.909全部7532就绪、存档桥就绪、原Unity启动，17:36:15.173实际选中A162.D415.O170.V6与UpdatableFalse，17:36:16.952仍被SIGKILL。尚无o入口/主页，不能交付。
+- 同APK直接原Pn入口PID36255未运行自有NativeActivity/宿主，也在xasset成功后收到SIGKILL并反复重建；已强停本包。只恢复Native小探针的原SDK配置（非签名条目严格仅这一项变化）后PID39066仍退出/重生39202，已停；不是SDK配置单点修复。证据`.local/device/native-full/`、`.local/native-exit-diagnosis/REPORT.md`。
+- 旧Native探针“出现语音选择”不等于稳定通过：延长日志实际有PID25238后续SIGKILL。真正稳定的对照是原Pn/原6DEX、无新宿主的离线门PID17541存活433s、同类4.2GB体积对照PID34748存活1585s至下一次安装。当前不能把退出原因断定为保护、包体积、某配置或准备线程。
+- 新验证方向是原xasset正常packed资源路径：原1.442GB卷后追加7523增量，预计3,932,557,103B；原读取偏移为64位、保留4MP4 offset0。原6DEX/38libs/原Application/原Pn入口不变；不增加Java/native组件，不做原生补丁。四冻结catalog/versions走原加载器首次自动准备。尚待MuMu验证单条大卷高偏移。
+- 本地业务Bootstrap/JSON复用，备用PackedStore `3e2473c`以同目录原子JSON/有效备份实现原接口，44项存档+既有runtime测试通过，尚未接实机。根新增组合器2项真实Lua入口测试通过，生成28,601B源。构建器与UnityCN原格式块重编码各指定唯一实现者，评审与实机后再决定正式合同/交付。
 
