@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from dataclasses import dataclass
 import hashlib
 import json
@@ -18,16 +18,16 @@ import zlib
 
 if __package__:
     from . import package_apk as apk
-    from . import build_host, native_manifest
+    from . import build_host, native_manifest, project_inputs
 else:
     import package_apk as apk
     import build_host
     import native_manifest
+    import project_inputs
 
 
-ROOT = Path(__file__).resolve().parents[1]
-OFFLINE = ROOT.parent / "starfall-offline"
-RESOURCE_VERSION = "134405862109014364"
+ROOT = project_inputs.ROOT
+RESOURCE_VERSION = project_inputs.RESOURCE_VERSION
 PACKAGE = "dev.fallstar.standalone"
 LABEL = "星落单机版"
 LAUNCHER = native_manifest.NATIVE_ACTIVITY
@@ -38,8 +38,8 @@ REMOVE_PERMISSIONS = native_manifest.REMOVE_PERMISSIONS
 PLAYERASSETS_UPDATABLE = False
 SDK_CONFIG = "assets/pnsdk/config.json"
 SDK_TERM_METHOD = "none"
-STUB_RESOURCE = "Bundles/a3823a6ad7a5012068c80df2e86ebe11.bundle"
-STAGE_MANIFEST = "staging-manifest.json"
+STUB_RESOURCE = project_inputs.LOGIN_BUNDLE
+STAGE_MANIFEST = project_inputs.STAGE_MANIFEST
 MANIFEST_ASSET = "assets/offline/manifest.json"
 SEED_ASSET = "assets/offline/local-seed.json"
 HOST_DEX_ASSET = "assets/offline/host.dex"
@@ -66,6 +66,7 @@ class ReleaseInputs:
     stage_root: Path
     stub: Path
     host_dex: Path
+    player_assets_from_apk: bool = False
 
 
 @dataclass(frozen=True)
@@ -80,12 +81,18 @@ class FixedInputs:
     original_native_files: int
 
 
-PRODUCTION_INPUTS = ReleaseInputs(
-    ROOT, OFFLINE / "resources/clients/mumu-official-2.0.0-build23.apk", OFFLINE / "build/device-staging-cdn",
-    OFFLINE / "outputs/offline-original-format" / Path(STUB_RESOURCE).name, ROOT / ".local/host/classes.dex",
-)
+def production_inputs() -> ReleaseInputs:
+    return ReleaseInputs(
+        ROOT, project_inputs.CACHE_ROOT / project_inputs.APK_NAME,
+        project_inputs.resource_root() / project_inputs.FROZEN_STAGE,
+        project_inputs.CACHE_ROOT / "legacy" / Path(STUB_RESOURCE).name,
+        ROOT / ".local/host/classes.dex", player_assets_from_apk=True,
+    )
+
+
+PRODUCTION_INPUTS = production_inputs()
 PRODUCTION_IDENTITY = FixedInputs(
-    1703386193, "ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad",
+    *project_inputs.APK_IDENTITY,
     11, 1588042570, 7528, 2491789177, 7897630, 38,
 )
 
@@ -135,18 +142,22 @@ def input_path(path: Path, label: str, *, within: Path | None = None) -> Path:
     return resolved
 
 
-def hash_file(path: Path, *, with_md5_crc: bool = False) -> tuple[int, str, str, int]:
+def hash_stream(file, *, with_md5_crc: bool = False) -> tuple[int, str, str, int]:
     sha256 = hashlib.sha256()
     md5 = hashlib.md5(usedforsecurity=False) if with_md5_crc else None
     size = crc32 = 0
-    with path.open("rb") as file:
-        while block := file.read(apk.CHUNK):
-            size += len(block)
-            sha256.update(block)
-            if md5 is not None:
-                md5.update(block)
-                crc32 = zlib.crc32(block, crc32)
+    while block := file.read(apk.CHUNK):
+        size += len(block)
+        sha256.update(block)
+        if md5 is not None:
+            md5.update(block)
+            crc32 = zlib.crc32(block, crc32)
     return size, sha256.hexdigest(), md5.hexdigest() if md5 is not None else "", crc32
+
+
+def hash_file(path: Path, *, with_md5_crc: bool = False) -> tuple[int, str, str, int]:
+    with path.open("rb") as file:
+        return hash_stream(file, with_md5_crc=with_md5_crc)
 
 
 def source_stamp(path: Path) -> tuple[int, ...]:
@@ -186,16 +197,27 @@ def stage_rows(data: bytes) -> dict[str, tuple[int, str]]:
     return rows
 
 
-def read_stage(stage_root: Path, data: bytes, identity: FixedInputs) -> dict[str, StageEntry]:
+def read_stage(stage_root: Path, data: bytes, identity: FixedInputs, *,
+               player_apk: Path | None = None) -> dict[str, StageEntry]:
     entries = {}
-    for name, (size, md5) in sorted(stage_rows(data).items()):
-        path = input_path(stage_root / name, "stage file", within=stage_root)
-        if path.stat().st_size != size:
-            raise ValueError(f"stage file size mismatch for {name!r}")
-        actual_size, sha256, actual_md5, crc32 = hash_file(path, with_md5_crc=True)
-        if actual_size != size or actual_md5 != md5:
-            raise ValueError(f"stage file size or MD5 mismatch for {name!r}")
-        entries[name] = StageEntry(name, path, size, md5, sha256, crc32)
+    with zipfile.ZipFile(player_apk) if player_apk is not None else nullcontext() as archive:
+        for name, (size, md5) in sorted(stage_rows(data).items()):
+            if archive is not None and name.startswith("PlayerAssets/"):
+                path = player_apk
+                member = archive.getinfo("assets/" + name)
+                if member.file_size != size:
+                    raise ValueError(f"stage file size mismatch for {name!r}")
+                with archive.open(member) as stream:
+                    measured = hash_stream(stream, with_md5_crc=True)
+            else:
+                path = input_path(stage_root / name, "stage file", within=stage_root)
+                if path.stat().st_size != size:
+                    raise ValueError(f"stage file size mismatch for {name!r}")
+                measured = hash_file(path, with_md5_crc=True)
+            actual_size, sha256, actual_md5, crc32 = measured
+            if actual_size != size or actual_md5 != md5:
+                raise ValueError(f"stage file size or MD5 mismatch for {name!r}")
+            entries[name] = StageEntry(name, path, size, md5, sha256, crc32)
     groups = (("PlayerAssets", identity.player_files, identity.player_bytes),
               ("Bundles", identity.bundle_files, identity.bundle_bytes))
     for group, count, total in groups:
@@ -335,7 +357,7 @@ def validate_dex(path: Path, data: bytes) -> None:
     retired = {prefix + name + ";" for name in ("BootActivity", "StandaloneApplication")}
     if not required <= names or names & retired or any(not name.startswith(prefix) for name in names):
         raise ValueError("expected production standalone host DEX with no external class definitions")
-    dexdump = build_host.sdk_executable(build_host.SDK / "build-tools/35.0.0", "dexdump")
+    dexdump = build_host.sdk_executable(build_host.require_android_sdk() / "build-tools/35.0.0", "dexdump")
     result = subprocess.run([str(dexdump), str(path)], capture_output=True, encoding="utf-8", errors="replace")
     if result.returncode:
         raise ValueError("Android dexdump rejected the production host DEX")
@@ -498,7 +520,7 @@ def plan_release(inputs: ReleaseInputs, identity: FixedInputs) -> PlannedRelease
     stage_root = inputs.stage_root.resolve(strict=True)
     stage_manifest = input_path(stage_root / STAGE_MANIFEST, "stage manifest", within=stage_root)
     stage_data = stage_manifest.read_bytes()
-    stage = read_stage(stage_root, stage_data, identity)
+    stage = read_stage(stage_root, stage_data, identity, player_apk=source if inputs.player_assets_from_apk else None)
     additions, added_info, resources = {}, {}, []
 
     def add_payload(name: str, payload: bytes | Path, content: dict, crc32: int) -> None:
@@ -671,7 +693,15 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, default=output_root / "manifest.json")
     args = parser.parse_args()
     try:
-        inventory = write_release(PRODUCTION_INPUTS, PRODUCTION_IDENTITY, args.output, args.inventory, args.manifest,
+        if __package__:
+            from .legacy_login import prepare_legacy_stub
+        else:
+            from legacy_login import prepare_legacy_stub
+        inputs = production_inputs()
+        if not inputs.source.is_file():
+            raise ValueError(f"Missing prepared APK: {inputs.source}. Run python -m tools.prepare_resources.")
+        prepare_legacy_stub(inputs.stage_root / STUB_RESOURCE, inputs.stub)
+        inventory = write_release(inputs, PRODUCTION_IDENTITY, args.output, args.inventory, args.manifest,
                                   plan_only=args.plan_only)
     except (ValueError, OSError, KeyError, zipfile.BadZipFile) as error:
         parser.exit(1, f"{error}\n")

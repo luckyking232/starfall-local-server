@@ -1,5 +1,5 @@
 local root, reference, persistent, case = table.unpack(arg)
-package.path = root .. "/runtime/?.lua;" .. reference .. "/outputs/game-source-134405/?.lua;" .. package.path
+package.path = root .. "/runtime/?.lua;" .. reference .. "/?.lua;" .. package.path
 
 local function read(path)
   local file = assert(io.open(path, "rb"))
@@ -266,7 +266,7 @@ local originalRequire = require
 -- The existing host wire codec uses the original Protoc parser and schema.
 -- The released runtime uses the native pb module from Unity.
 local parser = require("Protoc")
-local pb, protoc = dofile(reference .. "/tests/lua/music_host_pb.lua")(parser.new())
+local pb, protoc = dofile(root .. "/tests/lua/music_host_pb.lua")(parser.new())
 package.loaded.pb = pb
 package.loaded.Protoc = protoc
 Proto = require("Proto")
@@ -362,7 +362,7 @@ function table.contain(list, value)
   return false
 end
 local originalConstants = setmetatable({}, {__index = _G})
-assert(loadfile(reference .. "/outputs/game-source-134405/GlobalConst.lua", "t", originalConstants))()
+assert(loadfile(reference .. "/GlobalConst.lua", "bt", originalConstants))()
 local originalFeatures = originalConstants.FEATURE_ENUM
 FEATURE_ENUM = {DAILY_TASK = originalFeatures.DAILY_TASK, ADVENTURE_RAID = -2, HOME_EXPLORE = -3,
   TIME_LIMITED_TOWER = -4, HOME_STORY = originalFeatures.HOME_STORY, JUMP_HOME = originalFeatures.JUMP_HOME,
@@ -403,7 +403,7 @@ local function checkOriginalNavigation()
   local environment = setmetatable({FEATURE_ENUM = originalFeatures,
     SOUND_EVENT_ENUM = {COMMON_BACK = "back"}, GuideData = {CanShowCaption = function() return false end}},
     {__index = _G})
-  local toolbar = assert(loadfile(reference .. "/outputs/game-source-134405/CurrencyReturnWindow.lua", "t", environment))()
+  local toolbar = assert(loadfile(reference .. "/CurrencyReturnWindow.lua", "bt", environment))()
   local function button()
     return {visible = true, onClick = {Set = function(self, fn) self.click = fn end}}
   end

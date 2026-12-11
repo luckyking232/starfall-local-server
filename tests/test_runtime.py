@@ -1,13 +1,9 @@
-import os
-from pathlib import Path
 import subprocess
 
 import pytest
 
-
-ROOT = Path(__file__).resolve().parents[1]
-REFERENCE = ROOT.parent / "starfall-offline"
-LUA = Path(os.environ.get("STARFALL_LUA", "C:/Program Files/lua-5.4.8_Win64_bin/lua54.exe"))
+from tools.project_inputs import REFERENCE_ROOT, ROOT
+from tools.toolchain import lua_command
 
 
 def stage_runtime(tmp_path):
@@ -20,7 +16,7 @@ def stage_runtime(tmp_path):
 
 def run_case(case, tmp_path):
     result = subprocess.run(
-        [str(LUA), str(ROOT / "tests/lua/runtime_test.lua"), str(ROOT), str(REFERENCE), str(tmp_path), case],
+        [lua_command(), str(ROOT / "tests/lua/runtime_test.lua"), str(ROOT), str(REFERENCE_ROOT), str(tmp_path), case],
         encoding="utf-8", errors="replace", capture_output=True, cwd=ROOT, check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr

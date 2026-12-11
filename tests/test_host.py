@@ -8,6 +8,9 @@ import zipfile
 
 import pytest
 
+from tools.build_host import require_android_sdk, sdk_executable
+from tools.toolchain import java_command
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "dev/fallstar/standalone"
@@ -15,11 +18,11 @@ SOURCE = ROOT / "host/src" / PACKAGE
 JAVA_TEST = ROOT / "host/tests/jvm" / PACKAGE / "ResourcePreparerTest.java"
 BRIDGE_TEST = JAVA_TEST.with_name("BridgeFileWorkerTest.java")
 READY_TEST = JAVA_TEST.with_name("BridgeReadinessTest.java")
-SDK = Path(os.environ.get("STARFALL_ANDROID_SDK", ROOT.parent / "starfall-offline/tools/vendor/android-sdk"))
-TOOLS = SDK / "build-tools/35.0.0"
 
 
 def run(*args):
+    if args[0] in {"java", "javac"}:
+        args = (java_command(args[0]), *args[1:])
     result = subprocess.run(
         args, cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace", check=False,
     )
@@ -100,11 +103,13 @@ def test_production_host_dex_and_isolated_bridge_test_apk(tmp_path):
     assert builder.is_file(), "The Android host and SQLite test APK build is missing."
     dex = tmp_path / "host.dex"
     apk = tmp_path / "host-test.apk"
-    build_log = run(sys.executable, str(builder), "--sdk", str(SDK),
+    sdk = require_android_sdk()
+    tools = sdk / "build-tools/35.0.0"
+    build_log = run(sys.executable, str(builder), "--sdk", str(sdk),
                     "--output", str(dex), "--test-output", str(apk))
     assert "header mismatch" not in build_log.lower(), build_log
 
-    disassembler = TOOLS / ("dexdump.exe" if os.name == "nt" else "dexdump")
+    disassembler = sdk_executable(tools, "dexdump")
     dump = run(str(disassembler), "-d", str(dex))
     classes = set(re.findall(r"Class descriptor\s*:\s*'([^']+)'", dump))
     assert classes
@@ -123,7 +128,7 @@ def test_production_host_dex_and_isolated_bridge_test_apk(tmp_path):
     )
     assert dispatch and all(flag in dispatch[1] for flag in ("PUBLIC", "STATIC", "SYNCHRONIZED"))
 
-    aapt2 = TOOLS / ("aapt2.exe" if os.name == "nt" else "aapt2")
+    aapt2 = sdk_executable(tools, "aapt2")
     assert "package: name='dev.fallstar.standalone.hosttest'" in run(str(aapt2), "dump", "badging", str(apk))
     with zipfile.ZipFile(apk) as archive:
         assert archive.testzip() is None

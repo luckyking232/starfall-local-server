@@ -7,10 +7,11 @@ from pathlib import Path
 import lz4.block
 import pytest
 
+from tools.project_inputs import FROZEN_STAGE, LOGIN_BUNDLE, resource_root
+
 
 ORIGINAL_SHA256 = "a3b913d4c0c4ebdfdd6e620da794d679c73ddf9b6cbdeeec85d39b7acb512b7a"
-ORIGINAL = (Path(__file__).resolve().parents[2] / "starfall-offline" / "build" / "device-staging-cdn"
-            / "Bundles" / "a3823a6ad7a5012068c80df2e86ebe11.bundle")
+ORIGINAL = resource_root() / FROZEN_STAGE / LOGIN_BUNDLE
 SOURCE = b"load(io.open(Application.dataPath):read(28729):sub(129))()"
 
 

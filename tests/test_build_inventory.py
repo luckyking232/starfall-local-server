@@ -81,7 +81,7 @@ class BuildInventoryTests(unittest.TestCase):
         cls.addClassCleanup(temporary.cleanup)
         root = Path(temporary.name)
         dex = root / "classes.dex"
-        build_host.build(build_host.SDK, dex, None)
+        build_host.build(build_host.require_android_sdk(), dex, None)
         cls.plugin_data = dex.read_bytes()
         cls.native_data = {}
         for abi in NATIVE_ABIS:

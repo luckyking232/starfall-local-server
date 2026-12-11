@@ -9,9 +9,13 @@ import subprocess
 import tempfile
 import zipfile
 
+if __package__:
+    from .toolchain import java_command
+else:
+    from toolchain import java_command
+
 
 ROOT = Path(__file__).resolve().parents[1]
-SDK = Path(os.environ.get("STARFALL_ANDROID_SDK", ROOT.parent / "starfall-offline/tools/vendor/android-sdk"))
 MIN_SDK = "22"
 TEST_KEY_PASSWORD = "starfall-host-test"
 TEST_KEY_ALIAS = "host-test"
@@ -19,6 +23,18 @@ TEST_KEY_ALIAS = "host-test"
 
 def run(*arguments: str | Path) -> None:
     subprocess.run([str(argument) for argument in arguments], cwd=ROOT, check=True)
+
+
+def android_sdk() -> Path | None:
+    configured = os.environ.get("STARFALL_ANDROID_SDK") or os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    return Path(configured).resolve() if configured else None
+
+
+def require_android_sdk() -> Path:
+    sdk = android_sdk()
+    if sdk is None:
+        raise ValueError("Set STARFALL_ANDROID_SDK or ANDROID_HOME to an Android SDK installation.")
+    return sdk
 
 
 def sdk_executable(tools: Path, name: str) -> Path:
@@ -31,13 +47,14 @@ def javac(android: Path, destination: Path, source: Path, *dependencies: Path) -
     if not java_sources:
         raise ValueError(f"no Java sources in {source}")
     classpath = os.pathsep.join(str(path) for path in (android, *dependencies))
-    run("javac", "--release", "8", "-encoding", "UTF-8", "-classpath", classpath, "-d", destination, *java_sources)
+    run(java_command("javac"), "--release", "8", "-encoding", "UTF-8", "-classpath", classpath,
+        "-d", destination, *java_sources)
     return sorted(destination.rglob("*.class"))
 
 
 def dex(tools: Path, android: Path, destination: Path, classes: list[Path]) -> Path:
     destination.mkdir()
-    run("java", "-cp", tools / "lib/d8.jar", "com.android.tools.r8.D8",
+    run(java_command("java"), "-cp", tools / "lib/d8.jar", "com.android.tools.r8.D8",
         "--release", "--min-api", MIN_SDK, "--lib", android,
         "--output", destination, *classes)
     files = list(destination.glob("*.dex"))
@@ -66,14 +83,15 @@ def build_test_apk(
         keystore = output.parent / "host-test.p12"
         if not keystore.exists():
             temporary_key = build / "host-test.p12"
-            run("keytool", "-genkeypair", "-keystore", temporary_key, "-storetype", "PKCS12",
+            run(java_command("keytool"), "-genkeypair", "-keystore", temporary_key, "-storetype", "PKCS12",
                 "-storepass", TEST_KEY_PASSWORD, "-alias", TEST_KEY_ALIAS, "-dname", "CN=Starfall isolated host test",
                 "-keyalg", "RSA", "-keysize", "2048", "-validity", "3650")
             os.replace(temporary_key, keystore)
         signer = tools / "lib/apksigner.jar"
-        run("java", "-jar", signer, "sign", "--ks", keystore, "--ks-key-alias", TEST_KEY_ALIAS,
+        java = java_command("java")
+        run(java, "-jar", signer, "sign", "--ks", keystore, "--ks-key-alias", TEST_KEY_ALIAS,
             "--ks-pass", f"pass:{TEST_KEY_PASSWORD}", "--out", signed, aligned)
-        run("java", "-jar", signer, "verify", signed)
+        run(java, "-jar", signer, "verify", signed)
         os.replace(signed, output)
 
 
@@ -97,13 +115,14 @@ def build(sdk: Path, output: Path, test_output: Path | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sdk", type=Path, default=SDK)
+    parser.add_argument("--sdk", type=Path, help="Android SDK root (defaults to STARFALL_ANDROID_SDK or ANDROID_HOME)")
     parser.add_argument("--output", type=Path, default=ROOT / ".local/host/classes.dex")
     parser.add_argument("--test-output", type=Path)
     args = parser.parse_args()
     try:
         test_output = args.test_output.resolve() if args.test_output is not None else None
-        build(args.sdk.resolve(), args.output.resolve(), test_output)
+        sdk = args.sdk.resolve() if args.sdk is not None else require_android_sdk()
+        build(sdk, args.output.resolve(), test_output)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
     print(f"Wrote {args.output}")

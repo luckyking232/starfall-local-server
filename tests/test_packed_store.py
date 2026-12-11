@@ -5,17 +5,14 @@ import sys
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[1]
-LUA = os.environ.get(
-    "STARFALL_LUA",
-    "C:/Program Files/lua-5.4.8_Win64_bin/lua54.exe" if os.name == "nt" else "lua5.4",
-)
 
 
 def run_lua(case, directory):
+    from tools.toolchain import lua_command
+
     result = subprocess.run(
-        [LUA, str(ROOT / "tests/lua/packed_store_test.lua"), str(directory), case],
+        [lua_command(), str(ROOT / "tests/lua/packed_store_test.lua"), str(directory), case],
         cwd=ROOT, env={**os.environ, "PACKED_STORE_TEST_PYTHON": sys.executable},
         encoding="utf-8", errors="replace", capture_output=True, timeout=45,
     )

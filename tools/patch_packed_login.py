@@ -4,11 +4,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib
 import json
 import os
 import struct
-import sys
 import tempfile
 from pathlib import Path
 
@@ -23,19 +21,6 @@ ARCHIVE_FLAGS = 0x643
 BLOCK_RECORD = struct.Struct(">IIH")
 BLOCK_TABLE = 20
 LOGIN_ASSET = "LoginScriptList.lua"
-
-
-def _reference_tools():
-    project = Path(__file__).resolve().parents[1]
-    if not __package__ and str(project) not in sys.path:
-        sys.path.insert(0, str(project))
-    from tools import __path__ as tools_path
-
-    # Use the sibling checkout's existing resource reader and UnityCN encoder.
-    reference_path = str(project.parent / "starfall-offline" / "tools")
-    if reference_path not in tools_path:
-        tools_path.append(reference_path)
-    return importlib.import_module("tools.original_lua_bundle")
 
 
 def _compress(data: bytes) -> bytes:
@@ -119,7 +104,11 @@ def encode_packed_login(original: bytes, source: bytes) -> tuple[bytes, dict]:
     if original_sha != ORIGINAL_SHA256:
         raise ValueError("input does not match the frozen Lua bundle SHA-256")
 
-    reference = _reference_tools()
+    if __package__:
+        from . import original_lua_bundle as reference
+    else:
+        import original_lua_bundle as reference
+
     stub = source.ljust(reference.SCRIPT_LENGTH, b" ")
     old_environment = reference.load_environment(original)
     old_bundle = old_environment.file

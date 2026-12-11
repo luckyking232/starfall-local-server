@@ -2,7 +2,6 @@ from collections import Counter
 import hashlib
 import io
 import json
-import shutil
 import subprocess
 import sys
 import zipfile
@@ -148,13 +147,21 @@ def test_login_stub_stays_in_the_textasset_slot():
 
 def test_runtime_position_survives_android_zipalign_and_signing(tmp_path):
     from test_package_apk import binary_xml
+    from tools.build_host import android_sdk, sdk_executable
+    from tools.toolchain import java_command
 
-    sdk = packed.build.OFFLINE / "tools/vendor/android-sdk/build-tools/35.0.0"
-    aligner = sdk / "zipalign.exe"
-    signer = sdk / "lib/apksigner.jar"
-    java = shutil.which("java")
-    keytool = shutil.which("keytool")
-    if not (aligner.exists() and signer.exists() and java and keytool):
+    sdk = android_sdk()
+    if sdk is None:
+        pytest.skip("Android 35.0.0 build-tools and JDK are required")
+    tools = sdk / "build-tools/35.0.0"
+    aligner = sdk_executable(tools, "zipalign")
+    signer = tools / "lib/apksigner.jar"
+    try:
+        java = java_command("java")
+        keytool = java_command("keytool")
+    except ValueError as error:
+        pytest.skip(str(error))
+    if not (aligner.is_file() and signer.is_file()):
         pytest.skip("Android 35.0.0 build-tools and JDK are required")
 
     original, unsigned, aligned, signed = [tmp_path / f"{stage}.apk" for stage in ("original", "unsigned", "aligned", "signed")]

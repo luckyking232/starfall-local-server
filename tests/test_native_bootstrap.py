@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 import re
 import shutil
@@ -9,14 +8,16 @@ import zipfile
 
 import pytest
 
+from tools.build_host import android_sdk, sdk_executable
+from tools.project_inputs import APK_NAME, CACHE_ROOT
+from tools.toolchain import java_command
+
 
 ROOT = Path(__file__).resolve().parents[1]
-SDK = Path(os.environ.get("STARFALL_ANDROID_SDK", ROOT.parent / "starfall-offline/tools/vendor/android-sdk"))
-TOOLS = SDK / "build-tools/35.0.0"
 PROBE_PACKAGE = "dev.fallstar.standalone"
 PROBE_LABEL = "星落单机版"
 UNITY = "com.unity3d.player.UnityPlayerActivity"
-ORIGINAL_APK = ROOT.parent / "starfall-offline/resources/clients/mumu-official-2.0.0-build23.apk"
+ORIGINAL_APK = CACHE_ROOT / APK_NAME
 
 
 def run(*command):
@@ -44,8 +45,11 @@ def elements(apk, data):
 
 @pytest.fixture
 def original_archive(tmp_path):
-    android = SDK / "platforms/android-35/android.jar"
-    aapt = TOOLS / ("aapt2.exe" if os.name == "nt" else "aapt2")
+    sdk = android_sdk()
+    if sdk is None:
+        pytest.skip("Android SDK 35 aapt2 and android.jar required")
+    android = sdk / "platforms/android-35/android.jar"
+    aapt = sdk_executable(sdk / "build-tools/35.0.0", "aapt2")
     if not (aapt.is_file() and android.is_file()):
         pytest.skip("Android SDK 35 aapt2 and android.jar required")
     manifest = tmp_path / "AndroidManifest.xml"
@@ -214,7 +218,11 @@ def test_original_application_and_components_are_retained(monkeypatch):
     ("armeabi-v7a", 1, 40),
 ))
 def test_bootstrap_build_exports_process_resident_abi(tmp_path, abi, elf_class, machine):
-    commands = ("clang", "ld.lld", "javac", "llvm-readelf")
+    try:
+        java_command("javac")
+    except ValueError as error:
+        pytest.skip(str(error))
+    commands = ("clang", "ld.lld", "llvm-readelf")
     if missing := [name for name in commands if not shutil.which(name)]:
         pytest.skip("These build tools are required: " + ", ".join(missing))
     library = tmp_path / "android/native/libstarfall_bootstrap.so"

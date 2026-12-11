@@ -1,14 +1,13 @@
 import json
-import os
 from pathlib import Path
 import subprocess
 
 import pytest
 
 from tools.compose_packed_runtime import compose
+from tools.toolchain import lua_command
 
 ROOT = Path(__file__).resolve().parents[1]
-LUA = Path(os.environ.get("STARFALL_LUA", "C:/Program Files/lua-5.4.8_Win64_bin/lua54.exe"))
 
 
 def fixture(tmp_path, bootstrap):
@@ -49,7 +48,7 @@ CHECK_CALLS=calls
 def execute(tmp_path, root, prelude, payload):
     path = tmp_path / "start.lua"
     path.write_bytes(prelude.encode("utf-8") + payload)
-    return subprocess.run([str(LUA), str(path), str(root)], capture_output=True, text=True, encoding="utf-8")
+    return subprocess.run([lua_command(), str(path), str(root)], capture_output=True, text=True, encoding="utf-8")
 
 
 def test_entry_installs_local_account_with_exact_seed(tmp_path):
