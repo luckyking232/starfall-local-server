@@ -17,6 +17,7 @@ from pathlib import Path
 
 
 MANIFEST = "AndroidManifest.xml"
+RESOURCE_TABLE = "resources.arsc"
 PLAYERASSETS = "assets/PlayerAssets/playerassets.json"
 CHUNK = 1024 * 1024
 ZIP32_MAX = 0xFFFFFFFE
@@ -330,6 +331,11 @@ def override_playerassets(data: bytes, updatable: bool) -> bytes:
 
 
 XML = 0x0003
+TABLE = 0x0002
+TABLE_PACKAGE = 0x0200
+TABLE_PACKAGE_NAME_OFFSET = 12
+TABLE_PACKAGE_NAME_BYTES = 256
+TABLE_PACKAGE_MIN_HEADER = 284
 STRING_POOL = 0x0001
 RESOURCE_MAP = 0x0180
 START_ELEMENT = 0x0102
@@ -339,6 +345,7 @@ TYPE_STRING = 0x03
 TYPE_INTEGER = 0x10
 TYPE_BOOLEAN = 0x12
 ANDROID = "http://schemas.android.com/apk/res/android"
+ANDROID_PACKAGE_NAME = re.compile(r"[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+", re.ASCII)
 ANDROID_ATTRS = {
     "label": 0x01010001, "name": 0x01010003, "exported": 0x01010010, "screenOrientation": 0x0101001E,
 }
@@ -357,6 +364,72 @@ def chunk_header(data, offset: int = 0) -> tuple[int, int, int]:
     if not XML_HEADER.size <= header_size <= size <= len(data) - offset:
         raise ValueError("invalid binary XML chunk size")
     return kind, header_size, size
+
+
+def resource_chunk_header(data: bytes, offset: int, limit: int) -> tuple[int, int, int]:
+    remaining = limit - offset
+    if remaining < XML_HEADER.size:
+        raise ValueError("truncated resource table chunk header")
+    kind, header_size, size = XML_HEADER.unpack_from(data, offset)
+    if not XML_HEADER.size <= header_size <= size <= remaining or (header_size | size) % 4:
+        raise ValueError(f"invalid resource table chunk bounds at offset {offset}")
+    return kind, header_size, size
+
+
+def resource_chunks(data: bytes, start: int, end: int):
+    while start < end:
+        kind, header_size, size = resource_chunk_header(data, start, end)
+        yield start, kind, header_size, size
+        start += size
+
+
+def resource_package_name(data: bytes, offset: int, header_size: int, size: int) -> str:
+    if header_size < TABLE_PACKAGE_MIN_HEADER:
+        raise ValueError("truncated resource table package header")
+    name_start = offset + TABLE_PACKAGE_NAME_OFFSET
+    name_end = name_start + TABLE_PACKAGE_NAME_BYTES
+    field = data[name_start:name_end]
+    terminator = next((index for index in range(0, len(field), 2) if field[index:index + 2] == b"\0\0"), 0)
+    if terminator == 0:
+        raise ValueError("empty or unterminated resource table package name")
+    name = field[:terminator].decode("utf-16-le")
+    string_pools = {
+        child_offset - offset
+        for child_offset, child_kind, _, _ in resource_chunks(data, offset + header_size, offset + size)
+        if child_kind == STRING_POOL
+    }
+    type_strings, _, key_strings = struct.unpack_from("<III", data, name_end)
+    if any(relative and relative not in string_pools for relative in (type_strings, key_strings)):
+        raise ValueError(f"invalid string pool offset in resource table package {name!r}")
+    return name
+
+
+def rewrite_resource_table(data: bytes, original_package: str, package_name: str) -> bytes:
+    """Change only the matching ResTable_package name. Resource IDs remain valid."""
+    if (not ANDROID_PACKAGE_NAME.fullmatch(package_name)
+            or len(package_name) >= TABLE_PACKAGE_NAME_BYTES // 2):
+        raise ValueError(f"invalid resource table package name {package_name!r}")
+    if not original_package or original_package == package_name:
+        raise ValueError("resource table requires distinct original and standalone package names")
+    kind, header_size, size = resource_chunk_header(data, 0, len(data))
+    if kind != TABLE or header_size < 12 or size != len(data):
+        raise ValueError("expected a complete Android resource table")
+    expected_count = struct.unpack_from("<I", data, 8)[0]
+    packages = []
+    for offset, kind, package_header, package_size in resource_chunks(data, header_size, size):
+        if kind == TABLE_PACKAGE:
+            name = resource_package_name(data, offset, package_header, package_size)
+            packages.append((name, offset))
+    if len(packages) != expected_count:
+        raise ValueError("resource table package count disagrees with its header")
+    matches = [offset for name, offset in packages if name == original_package]
+    if len(matches) != 1:
+        raise ValueError(f"expected exactly one resource table package named {original_package!r}")
+    if any(name == package_name for name, _ in packages):
+        raise ValueError(f"resource table package already named {package_name!r}")
+    start = matches[0] + TABLE_PACKAGE_NAME_OFFSET
+    field = package_name.encode("utf-16-le").ljust(TABLE_PACKAGE_NAME_BYTES, b"\0")
+    return data[:start] + field + data[start + TABLE_PACKAGE_NAME_BYTES:]
 
 
 def read_string_length(data: bytes, offset: int, unit: int) -> tuple[int, int]:
@@ -470,6 +543,17 @@ class BinaryManifest:
             raise ValueError("binary XML string pool missing")
         self.pool = StringPool(self.chunks[0])
 
+    def package_name(self) -> str:
+        for node in self.chunks:
+            if chunk_header(node)[0] != START_ELEMENT:
+                continue
+            tag, attrs = self.fields(node)
+            offset = attrs.get((None, "package"))
+            if tag == "manifest" and offset is not None and (name := self.string_at(node, offset)):
+                return name
+            break
+        raise ValueError("original package missing from binary XML manifest")
+
     def encode(self) -> bytes:
         self.chunks[0] = self.pool.encode()
         if self.resources:
@@ -558,7 +642,7 @@ def rewrite_manifest(
     remove_permissions: set[str] | None = None,
 ) -> bytes:
     """Change standalone identity without rewriting original resource or class references."""
-    if not re.fullmatch(r"[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+", package_name, re.ASCII):
+    if not ANDROID_PACKAGE_NAME.fullmatch(package_name):
         raise ValueError(f"invalid Android package name {package_name!r}")
     if not label or "\0" in label:
         raise ValueError("invalid Android application label")
@@ -685,11 +769,16 @@ def main() -> None:
             if any(same_file(args.inventory, path) for path in inputs_outputs):
                 raise ValueError("inventory aliases an APK or payload")
         with zipfile.ZipFile(args.source) as source:
-            if MANIFEST in replacements:
-                raise ValueError("AndroidManifest.xml is managed by the package identity arguments")
+            if MANIFEST in replacements or RESOURCE_TABLE in replacements:
+                raise ValueError("AndroidManifest.xml and resources.arsc are managed by the package identity arguments")
+            manifest_data = source.read(MANIFEST)
+            original_package = BinaryManifest(manifest_data).package_name()
             replacements[MANIFEST] = rewrite_manifest(
-                source.read(MANIFEST), args.package_name, args.label, launcher_class=args.launcher_class,
+                manifest_data, args.package_name, args.label, launcher_class=args.launcher_class,
                 application_class=args.application_class, remove_permissions=set(args.remove_permission),
+            )
+            replacements[RESOURCE_TABLE] = rewrite_resource_table(
+                source.read(RESOURCE_TABLE), original_package, args.package_name,
             )
             if args.playerassets_updatable is not None:
                 if PLAYERASSETS in replacements:

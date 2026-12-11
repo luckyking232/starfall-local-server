@@ -1,6 +1,8 @@
 import hashlib
 import json
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 import warnings
@@ -318,6 +320,95 @@ class ManifestTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "binary XML"):
             rewrite_manifest(binary_xml(utf8=False)[:-7], NEW_PACKAGE, "Starfall")
+
+
+def resource_table(*packages):
+    def string_pool(text):
+        string = struct.pack("<H", len(text)) + text.encode("utf-16-le") + b"\0\0"
+        string += b"\0" * (-len(string) % 4)
+        return struct.pack("<HHI6I", 1, 28, 32 + len(string), 1, 0, 0, 32, 0, 0) + string
+
+    chunks = [string_pool(OLD_PACKAGE)]
+    package_offsets = []
+    for index, package in enumerate(packages):
+        types = string_pool("string")
+        keys = string_pool("game_view_content_description")
+        type_spec = struct.pack("<HHIBBHII", 0x0202, 16, 20, 1, 0, 0, 1, 0)
+        body = types + keys + type_spec
+        name = package.encode("utf-16-le").ljust(256, b"\0")
+        package_offsets.append(12 + sum(map(len, chunks)))
+        chunks.append(
+            struct.pack("<HHII", 0x0200, 288, 288 + len(body), 0x7F + index)
+            + name + struct.pack("<5I", 288, 0, 288 + len(types), 0, 0) + body
+        )
+    body = b"".join(chunks)
+    return struct.pack("<HHII", 2, 12, 12 + len(body), len(packages)) + body, package_offsets
+
+
+class ResourceTableTests(unittest.TestCase):
+    def test_only_the_matching_package_name_field_is_rewritten(self):
+        from tools.package_apk import rewrite_resource_table
+
+        data, (other, target) = resource_table("com.example.shared", OLD_PACKAGE)
+        changed = rewrite_resource_table(data, OLD_PACKAGE, NEW_PACKAGE)
+        field_offset = target + 12
+        self.assertEqual(changed[:field_offset], data[:field_offset])
+        self.assertEqual(changed[field_offset + 256:], data[field_offset + 256:])
+        self.assertEqual(changed[field_offset:field_offset + 256],
+                         NEW_PACKAGE.encode("utf-16-le").ljust(256, b"\0"))
+        self.assertEqual(changed[other + 12:other + 268], data[other + 12:other + 268])
+
+    def test_missing_or_ambiguous_package_is_rejected(self):
+        from tools.package_apk import rewrite_resource_table
+
+        for names in (("com.example.shared",), (OLD_PACKAGE, OLD_PACKAGE), (OLD_PACKAGE, NEW_PACKAGE)):
+            with self.subTest(names=names), self.assertRaisesRegex(ValueError, "package"):
+                data, _ = resource_table(*names)
+                rewrite_resource_table(data, OLD_PACKAGE, NEW_PACKAGE)
+
+    def test_malformed_table_package_chunks_and_oversized_name_are_rejected(self):
+        from tools.package_apk import rewrite_resource_table
+
+        data, (offset,) = resource_table(OLD_PACKAGE)
+        wrong_count = bytearray(data)
+        struct.pack_into("<I", wrong_count, 8, 2)
+        truncated_child = bytearray(data)
+        struct.pack_into("<I", truncated_child, offset + 288 + 4, len(data))
+        bad_pool_offset = bytearray(data)
+        struct.pack_into("<I", bad_pool_offset, offset + 268, 292)
+        small_package_header = bytearray(data)
+        struct.pack_into("<H", small_package_header, offset + 2, 256)
+        unnamed_package = bytearray(data)
+        unnamed_package[offset + 12:offset + 268] = b"x\x00" * 128
+        for corrupt in (data[:-1], wrong_count, truncated_child, bad_pool_offset, small_package_header, unnamed_package):
+            with self.assertRaises(ValueError):
+                rewrite_resource_table(bytes(corrupt), OLD_PACKAGE, NEW_PACKAGE)
+        multi_package, (first, second) = resource_table(OLD_PACKAGE, "com.example.shared")
+        out_of_parent = bytearray(multi_package)
+        child = first + 288
+        struct.pack_into("<I", out_of_parent, child + 4, second - child + 4)
+        with self.assertRaisesRegex(ValueError, "chunk bounds"):
+            rewrite_resource_table(bytes(out_of_parent), OLD_PACKAGE, NEW_PACKAGE)
+        with self.assertRaisesRegex(ValueError, "package"):
+            rewrite_resource_table(data, OLD_PACKAGE, "com." + "a" * 124)
+
+    def test_cli_changes_manifest_and_resource_table_together(self):
+        data, (offset,) = resource_table(OLD_PACKAGE)
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "original.apk"
+            output = Path(directory) / "changed.apk"
+            with zipfile.ZipFile(source, "w") as archive:
+                archive.writestr("AndroidManifest.xml", binary_xml(utf8=False))
+                archive.writestr("resources.arsc", data)
+            script = Path(__file__).resolve().parents[1] / "tools" / "package_apk.py"
+            command = [sys.executable, str(script), "--source", str(source), "--output", str(output)]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            with zipfile.ZipFile(output) as archive:
+                manifest = read_binary_elements(archive.read("AndroidManifest.xml"))
+                self.assertEqual(manifest[0][2]["package"], NEW_PACKAGE)
+                self.assertEqual(archive.read("resources.arsc")[offset + 12:offset + 268],
+                                 NEW_PACKAGE.encode("utf-16-le").ljust(256, b"\0"))
 
 
 if __name__ == "__main__":
