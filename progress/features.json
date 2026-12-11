@@ -112,9 +112,11 @@
       "owner": null,
       "issue": "https://github.com/luckyking232/starfall-local-server/issues/3",
       "pull_request": null,
-      "evidence": [],
-      "blocker": "已核原版安装；SDK游客和冷启动身份仍有渠道初始化依赖，公开本地身份入口及主页链尚未验证。",
-      "summary": "当前阶段必需目标：MuMu原版使用离线账户进入原主页。底座自检和正常拉起均不代表此项通过。"
+      "evidence": [
+        "https://github.com/luckyking232/starfall-local-server/issues/3"
+      ],
+      "blocker": "同核本地版本服务已实现并验证快照响应；原版HTTPS接入、响应采用、SDK及主页链尚未通过独立实机验收。",
+      "summary": "当前阶段必需目标：MuMu原版从冷启动起不依赖官方服务，以离线账户进入主页。底座自检与官方账号主页均不代表通过。"
     },
     {
       "id": "GAME-01",

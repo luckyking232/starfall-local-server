@@ -14,6 +14,8 @@ python tools/run_server.py --data-dir .local/server --slot demo --port 8801
 
 默认数据库在`.local/server/state.sqlite3`。新槽只创建一次夹具；材料耗尽后保留现有结果，测试新槽用明确的新`--slot`。不要把开发槽导入个人账号或用它替代原始归档。
 
+常驻CLI还启动同核本地更新HTTP服务，实际端口与就绪状态在启动JSON的`update`字段中。资源目录为`<data-dir>/resources`；原始清单及四份目录须匹配，不配置资源时返回503。`--demo`保留一次业务升级的原行为，不应覆盖正在运行的其他实例诊断。各常驻实例的诊断文件独立，Android平台桥的单实例文件另行管理。见[运行契约](contracts/runtime.md)。
+
 ## Android
 
 见[Android说明](android.md)。App把同一`core/`源码打入APK，并通过JSON桥接启动真实本地TCP服务。自检经过相同帧、protobuf、dispatcher和SQLite事务路径；没有另一份UI演示业务。

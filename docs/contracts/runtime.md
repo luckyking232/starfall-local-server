@@ -39,12 +39,26 @@ Minimum typed messages are the three initial requests/responses, their dependent
 
 `starfall_server.android_bridge` exports JSON-string functions (for Java/Kotlin):
 
-- `start(data_dir: str) -> str`: running, host, port, slot_id, client_access.
-- `status() -> str`: same keys, running reflects actual listener.
+- `start(data_dir: str) -> str`: running, host, port, slot_id, client_access, update.
+- `status() -> str`: same keys, top-level running reflects the TCP listener; update reports the independent HTTP listener.
 - `stop() -> str`: releases the service owned by this process.
 - `run_demo() -> str`: ok, before, after, details; exercises read→upgrade→read through an actual loopback connection to the running gateway. It does not reset the slot.
 
 client_access remains `not_verified`; it cannot become verified by the synthetic demo. Restart recovery is tested separately by retaining the private data directory, stopping and starting the service, then reading the state.
+
+## Local update/version listener
+
+`starfall_server.bootstrap.UpdateServer(resources: pathlib.Path, *, status_path: pathlib.Path | None = None)` exports `start()`, `stop()`, `running`, `port` and `status()`. It binds only127.0.0.1 with an actual dynamic port. No external HTTP client, DNS fallback or upstream relay is part of this service.
+
+The input directory contains original `versions.json` bytes and four catalog files named `arts_<md5>.json`, `data_<md5>.json`, `other_<md5>.json`, `video_<md5>.json`. Category names inside the manifest remain capitalized. Catalogs are opaque bytes; their suffix is not a promise of plaintext JSON. The timestamp and version integers are exact int64 values. Every catalog's declared length and MD5 must match before any snapshot response is ready.
+
+The local update JSON at `/Android/UpdateInfo/updateinfo.json` binds its timestamp, generated version filename, size and MD5 to the raw manifest. `downloadURL` points to this listener's loopback `/Android/Bundles` route. The manifest and four catalogs are returned byte-for-byte through that route. Client version limits currently target the fixed Android2.0.0 client; this is generated local metadata, not a copy of a current official response. Missing/damaged input gives503, never a fabricated ready snapshot.
+
+`update` contains running/host/port/ready/version/timestamp/problem, sanitized counts and last_event. A TCP connection, parsed HTTP request, written response body and original-client adoption are different observations. HEAD never proves a JSON body was sent. Diagnostic files are snapshots, while the live bridge is authoritative. The Android singleton uses `server/bootstrap-status.json`; independent CLI hosts must not overwrite another live instance's diagnostics.
+
+Only known update paths and approved HTTP proxy host forms are served. Unknown hosts/paths/methods reject locally. HTTPS CONNECT is a recorded local rejection, not TLS support or version acceptance. The original build23 URL uses HTTPS; actual unchanged-client adoption remains part of ACCESS-01 and cannot be inferred from a direct localhost GET200.
+
+The bridge starts/stops both listeners and preserves SQLite and resources across restarts. Resources load from `<data_dir>/resources` and reload only when the listener restarts. The HTTP deadline bounds network processing; diagnostic filesystem I/O is not a hard realtime guarantee.
 
 ## Android host (owned by Android implementer)
 
