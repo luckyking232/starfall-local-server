@@ -63,4 +63,10 @@
 - 标准Application小探针PID16781实际进入Boot，单文件资源自动准备并ready，后调用原UnityActivity但原引擎未完成启动（51s等待超时，仍停Android启动图）。不能当作原Unity成功；已记录真实准备文件/marker并停止本测试进程。
 - 当前两个隔离研究：`embedded_engine_probe`在`.local/engine-probe/`实现普通DexClassLoader+Resources宿主，内嵌完整原APK不改原DEX/库，通过其正常App attach初始化再加载原UnityPlayer；根独占设备。`local_version_selection`只读分析Updatable=false时冻结Bundles目录选择。此为正常嵌入式客户端接入，无原方法/原生校验补丁。
 - 最终方案仍需同一APK自动准备、本地身份、原主页/成员真实操作和断网冷启；尚无这些最终验收，不能交付Core-A为完成品。
+- 内嵌完整原APK探针`.local/engine-probe/probe.apk`已实际安装，PID17229自动复制/核对原APK及19ARM64库，原Anno构造/attach/onCreate均返回，原UnityPlayer构造返回并挂载View、IL2CPP JNI_OnLoad出现；随后Unity线程报`Error: /data/data/dev.fallstar.standalone.engineprobe/files/engine/arm64-v8a/libunity.so`并退出。尚无原Unity画面成功。正在仅对正常安装器nativeLibraryDir作对照，原库不改。
+- 冻结版本选择只读报告`.local/version-selection/REPORT.md`确认：Updatable=false不阻止读取persistent/Bundles/versions.json和4catalog，新timestamp优先；下载目录bundle存在/size匹配优先，否则原packed offset。后续沿用冻结资源和本地Lua映射，设备仍须看到A162.D415.O170.V6+o实际运行。
+- 清数据原六DEX小基线PID17541无INTERNET实际重过xasset/UpdatableFalse/OnComplete及语音选择，排除了旧缓存；普通D8合并classes6的probe仍在Boot前退出，不采用。
+- **NativeActivity正常宿主对照成功**：PID25238在原AnnoApplication之后进入自有NativeActivity库→复制asset插件DEX→普通DexClassLoader加载NativeBootstrap→自动准备单文件→启动原Unity，xasset成功、UpdatableFalse、OnComplete、原语音选择窗真实可见。原六根DEX、原库、原卷均原字节。证据`.local/device/native-activity-probe/complete-logcat.txt`及`screen.png`。采用此接入；无需内嵌引擎路径/Java根DEX变化。
+- 生产合同更新为原Anno+Framework NativeActivity+asset host.dex。Java存档桥由本应用FileObserver接原子请求文件，dispatch返回（含SQLite提交）后才发布ack，Lua等ack再读response，保持事务可见顺序；不使用网络。
+- 接下来：生产化NativeBootstrap/本地文件桥、Lua transport及Native构建器，独立复审，再原全量资源/原主页/成员/断网冷启验收。4.2GB纯原六DEX体积对照已签并安装进行中。
 
