@@ -33,11 +33,16 @@ STUB_SIZE = 193
 FROZEN_VERSIONS_MD5 = "7f339db6e8889d6f27d2eaaebeb78596"
 HASH = re.compile(r"[0-9a-f]{32}\Z")
 CATEGORIES = {"Arts", "Data", "Other", "Video"}
+REMOVE_PERMISSIONS = {"android.permission.INTERNET", "android.permission.READ_PHONE_STATE"}
 DEFAULT_OUTPUT = build.ROOT / ".local/packed-build"
 
 
 def md5_bytes(data: bytes) -> str:
     return hashlib.md5(data, usedforsecurity=False).hexdigest()
+
+
+def rewrite_packed_manifest(original: bytes) -> bytes:
+    return apk.rewrite_manifest(original, build.PACKAGE, build.LABEL, remove_permissions=REMOVE_PERMISSIONS)
 
 
 def extend_offsets(config: bytes, original_size: int, additions: dict[str, int]) -> tuple[bytes, int]:
@@ -379,8 +384,7 @@ def prepare(source_path: Path, stage_root: Path, output_dir: Path, runtime: byte
             old_versions = source.read(ASSETS + "versions.json")
             removals = {ASSETS + name for name in catalog_files(old_versions)} - additions.keys()
             replacements = {
-                apk.MANIFEST: apk.rewrite_manifest(original_manifest, build.PACKAGE, build.LABEL,
-                                                   remove_permissions={"android.permission.INTERNET"}),
+                apk.MANIFEST: rewrite_packed_manifest(original_manifest),
                 apk.RESOURCE_TABLE: apk.rewrite_resource_table(source.read(apk.RESOURCE_TABLE), original_package, build.PACKAGE),
                 apk.PLAYERASSETS: index,
                 ASSETS + "versions.json": frozen_bytes,

@@ -1,3 +1,4 @@
+from collections import Counter
 import hashlib
 import io
 import json
@@ -12,6 +13,59 @@ from tools import build_packed as packed
 
 
 ORIGINAL = packed.build.PRODUCTION_INPUTS.stage_root / packed.build.STUB_RESOURCE
+
+
+def test_packed_manifest_removes_only_the_two_offline_permissions(tmp_path):
+    from test_package_apk import read_binary_elements
+
+    official = packed.build.PRODUCTION_INPUTS.source
+    if not official.is_file():
+        pytest.skip("the original binary manifest is not available")
+    with zipfile.ZipFile(official) as source:
+        manifest = source.read(packed.apk.MANIFEST)
+        sdk_config = source.read(packed.build.SDK_CONFIG)
+    original = read_binary_elements(manifest)
+    original_package = next(attrs["package"] for _, tag, attrs in original if tag == "manifest")
+    original_app = next(attrs["name"] for _, tag, attrs in original if tag == "application")
+
+    def permission_nodes(nodes, package):
+        found = Counter()
+        for _, tag, attrs in nodes:
+            if tag in packed.apk.USES_PERMISSIONS:
+                name = attrs["name"]
+                if name.startswith(package + "."):
+                    name = "<package>" + name[len(package):]
+                found[tag, name] += 1
+        return found
+
+    def launchers(nodes):
+        return {parents for parents, tag, attrs in nodes
+                if tag == "category" and attrs["name"] == "android.intent.category.LAUNCHER"}
+
+    sample = tmp_path / "original.apk"
+    result = tmp_path / "packed.apk"
+    with zipfile.ZipFile(sample, "w") as source:
+        source.writestr(packed.apk.MANIFEST, manifest)
+        source.writestr(packed.build.SDK_CONFIG, sdk_config)
+        for name in sorted(packed.build.ORIGINAL_DEX):
+            source.writestr(name, name.encode(), compress_type=zipfile.ZIP_DEFLATED)
+    rewritten = packed.rewrite_packed_manifest(manifest)
+    packed.write_packed_zip(sample, result, b"return 42", {packed.apk.MANIFEST: rewritten}, {}, set())
+
+    with zipfile.ZipFile(result) as assembled:
+        updated = read_binary_elements(assembled.read(packed.apk.MANIFEST))
+        assert assembled.read(packed.build.SDK_CONFIG) == sdk_config
+        dex_names = {name for name in assembled.namelist() if name.endswith(".dex")}
+        assert dex_names == packed.build.ORIGINAL_DEX
+        assert all(assembled.read(name) == name.encode() for name in dex_names)
+
+    removed = Counter({("uses-permission", "android.permission.INTERNET"): 1,
+                       ("uses-permission", "android.permission.READ_PHONE_STATE"): 1})
+    before = permission_nodes(original, original_package)
+    assert before & removed == removed
+    assert permission_nodes(updated, packed.build.PACKAGE) == before - removed
+    assert next(attrs["name"] for _, tag, attrs in updated if tag == "application") == original_app
+    assert launchers(updated) == launchers(original)
 
 
 def config(rows):
