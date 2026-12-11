@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Check promotion branch
+      - name: Precheck main promotion source
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
