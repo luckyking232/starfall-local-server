@@ -33,6 +33,13 @@ def test_runtime(case, tmp_path):
     run_case(case, tmp_path)
 
 
+@pytest.mark.parametrize("case", ("encode-enter", "dispatch-before", "dispatch-after", "dispatch-after-deferred",
+                                  "last-initial-reply", "last-dispatch-after"))
+def test_failed_login_can_be_retried(case, tmp_path):
+    stage_runtime(tmp_path)
+    run_case(case, tmp_path)
+
+
 def test_home_after_lua_process_restart(tmp_path):
     stage_runtime(tmp_path)
     run_case("home", tmp_path)

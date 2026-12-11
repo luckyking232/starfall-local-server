@@ -130,11 +130,62 @@ function Bootstrap.install(store, trace)
   local loginWindow = require("LoginWindow")
   local waiter = require("MsgWaiter")
   local codes = ProtoEnum.RET_CODE
-  local replies, generation, skipAutoLogin = nil, 0, false
+  local replies, generation, starting, skipAutoLogin = nil, 0, false, false
 
   local function warn(reason)
     trace(reason)
     FloatTipsUtil.ShowWarnTips("单机版暂不可用：" .. reason)
+  end
+
+  local function discardAttempt()
+    generation = generation + 1
+    replies, starting = nil, false
+    net.isConnect = false
+  end
+
+  local function abortStartup(reason)
+    skipAutoLogin = true
+    discardAttempt()
+    ActorMgr.loadProgressTable, ActorMgr.msgCompleteCallBack = nil, nil
+    ActorMgr.necessaryInfoSuccess = false
+    net.reconnectEnable, net.resendEnable = false, false
+    net.isReconnect, net.isReconnectOk = false, false
+    UpdateManager.RemoveUpdateHandler(LoginMgr.HeartBeatCheckLoop)
+    waiter.Destroy()
+    local reopened, failure = xpcall(LoginMgr.ReturnToLogin, debug.traceback, true)
+    net.reconnectEnable = false
+    if not reopened then
+      trace("return-to-login-error " .. tostring(failure))
+      if not UIMgr:IsWindowOpen(WinResConfig.LoginWindow.name) then
+        OpenWindow(WinResConfig.LoginWindow.name, nil, true, true)
+      end
+    end
+    LoginMgr.canTouch = true
+    warn(reason)
+  end
+
+  local function dispatch(responseId, responseName, envelope, current)
+    local finish = starting and ActorMgr.msgCompleteCallBack
+    local ready = false
+    local function captureReady() ready = true end
+    -- The original waiter releases the callback before the last consumer runs.
+    -- Commit the original home transition only after dispatch returns intact.
+    if finish then ActorMgr.msgCompleteCallBack = captureReady end
+    local delivered, failure = xpcall(net.LuaMsgDispatcher, debug.traceback, responseId, envelope)
+    if current ~= generation then return end
+    if ActorMgr.msgCompleteCallBack == captureReady then ActorMgr.msgCompleteCallBack = finish end
+    if delivered and ready then
+      delivered, failure = xpcall(finish, debug.traceback)
+      if current ~= generation then return end
+    end
+    if not delivered then
+      trace("dispatch-error " .. responseName .. " " .. tostring(failure))
+      local reason = responseName .. " (客户端处理失败)"
+      if starting then abortStartup(reason) else warn(reason) end
+    elseif ready then
+      starting = false
+      trace("home-initialized")
+    end
   end
 
   local function refuse(name, id, sequence, code, reason, fallback)
@@ -171,27 +222,27 @@ function Bootstrap.install(store, trace)
       end
       local ok, envelope = pcall(function()
         local body = pb.encode(responseName, handler(request or {}))
-        return assert(pb.encode("Msg", {head = {cmd = responseId, sequence = sequence,
-          retCode = codes.RC_OK, resend = resend}, body = body}))
+        assert(type(body) == "string", "protobuf response encoding failed")
+        local packet = pb.encode("Msg", {head = {cmd = responseId, sequence = sequence,
+          retCode = codes.RC_OK, resend = resend}, body = body})
+        assert(type(packet) == "string", "protobuf envelope encoding failed")
+        return packet
       end)
       if not ok then
-        trace("encode-error " .. tostring(responseName))
-        if not ActorMgr.necessaryInfoSuccess then skipAutoLogin = true end
-        refuse(name, responseId, sequence, codes.RC_PB_ERROR, "本地数据格式错误", onError)
+        trace("encode-error " .. responseName)
+        if starting then
+          abortStartup(responseName .. " (本地数据格式错误)")
+        else
+          refuse(name, responseId, sequence, codes.RC_PB_ERROR, "本地数据格式错误", onError)
+        end
         return
       end
-      local wasReady = ActorMgr.necessaryInfoSuccess
-      local delivered, failure = xpcall(function() net.LuaMsgDispatcher(responseId, envelope) end, debug.traceback)
-      if not delivered then
-        trace("dispatch-error " .. tostring(responseName) .. " " .. tostring(failure))
-        warn(tostring(responseName) .. " (客户端处理失败)")
-      elseif not wasReady and ActorMgr.necessaryInfoSuccess then
-        trace("home-initialized")
-      end
+      dispatch(responseId, responseName, envelope, current)
     end)
   end
 
   local function failLogin(reason)
+    skipAutoLogin = true
     waiter.HideWaitingWindow()
     LoginMgr.canTouch = true
     warn(reason)
@@ -199,6 +250,7 @@ function Bootstrap.install(store, trace)
 
   local function startLogin()
     if net.IsConnect() then return end
+    skipAutoLogin = false
     local snapshot, failure = store:load()
     if not snapshot then return failLogin(failure) end
     if not validProfile(snapshot.profile) then return failLogin("INVALID_PROFILE") end
@@ -221,6 +273,8 @@ function Bootstrap.install(store, trace)
     if snapshot.revision ~= previousRevision + 1 then return failLogin("REVISION_CONFLICT") end
     if not validProfile(snapshot.profile) then return failLogin("INVALID_PROFILE") end
     replies = buildReplies(snapshot.profile, cards, fashions)
+    starting = true
+    net.reconnectEnable = true
     trace("local-session " .. tostring(snapshot.session))
     local timestamp = os.time()
     LoginData.ClearData()
@@ -233,14 +287,30 @@ function Bootstrap.install(store, trace)
     GuideMgr.jumpNewHand = true
     LoginMgr.InitLoginStatus()
     waiter.HideWaitingWindow()
-    net.OnConnected()
+    local connected, connectFailure = xpcall(net.OnConnected, debug.traceback)
+    if not connected then
+      trace("connect-error " .. tostring(connectFailure))
+      abortStartup("本地登录初始化失败")
+    end
+  end
+
+  local transitionIn = UIUtil.ChangeLoginScreenEffectIn
+  function UIUtil.ChangeLoginScreenEffectIn(callback, ...)
+    if not starting or not callback then return transitionIn(callback, ...) end
+    local current = generation
+    return transitionIn(function(...)
+      if current ~= generation then return end
+      local ok, failure = xpcall(callback, debug.traceback, ...)
+      if not ok then
+        trace("login-transition-error " .. tostring(failure))
+        abortStartup("本地登录画面初始化失败")
+      end
+    end, ...)
   end
 
   local originalClose = net.Close
   function net.Close(...)
-    generation = generation + 1
-    replies = nil
-    net.isConnect = false
+    discardAttempt()
     return originalClose(...)
   end
   net.standalone = true
@@ -256,11 +326,7 @@ function Bootstrap.install(store, trace)
   loginWindow.ClickEnterGame = startLogin
   loginWindow.OnShowAnimationEnd = function()
     LoginMgr.canTouch = true
-    if skipAutoLogin then
-      skipAutoLogin = false
-      return
-    end
-    startLogin()
+    if not skipAutoLogin then startLogin() end
   end
   trace("installed")
 end

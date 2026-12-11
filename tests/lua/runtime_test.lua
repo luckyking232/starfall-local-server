@@ -129,41 +129,55 @@ package.loaded.pb = pb
 package.loaded.Protoc = protoc
 Proto = require("Proto")
 
-local beginHome, queue, waiting = 0, {}, false
+local beginHome, queue, waiting, loginVisible = 0, {}, false, true
+local activeUpdates = {}
 local windows = {LoginWindow = {name = "LoginWindow"}, HomeWindow = {name = "HomeWindow"},
   NetCheckWindow = {name = "NetCheckWindow"}, AdventureWindow = {name = "AdventureWindow"},
-  MultipleWindow = {name = "MultipleWindow"}}
+  MultipleWindow = {name = "MultipleWindow"}, BattleUIWindow = {name = "BattleUIWindow"},
+  MiniGameBattleUIWindow = {name = "MiniGameBattleUIWindow"}}
 WinResConfig = windows
 UILayer = {MainUI = 1, NetCheck = 2}
 WindowMsgEnum = {Common = {E_MSG_ITEM_CHANGE = 1}, Adventure = {REFRESH_MAP = 2},
-  NetCheckWindow = {E_MSG_FORCE_SHOW = 1}, SignWindow = {UPDATE_MULTIPLE = 1}}
+  NetCheckWindow = {E_MSG_FORCE_SHOW = 1}, SignWindow = {UPDATE_MULTIPLE = 1}, HomeWindow = {START_GUIDE = 1}}
 function OpenWindow(name)
   if name == "NetCheckWindow" then waiting = true end
   if name == "HomeWindow" then beginHome = beginHome + 1 end
+  if name == "LoginWindow" then loginVisible = true end
 end
 UIMgr = {
-  IsWindowOpen = function(_, name) return name == "NetCheckWindow" and waiting end,
+  IsWindowOpen = function(_, name)
+    return name == "NetCheckWindow" and waiting or name == "LoginWindow" and loginVisible
+  end,
   IsWindowInList = function() return false end,
-  CloseWindow = function() end,
+  CloseWindow = function(_, name) if name == "LoginWindow" then loginVisible = false end end,
+  CloseAllWindow = function() waiting, loginVisible = false, false end,
+  ReloadPackages = function() end,
   HideWindow = function(_, name) if name == "NetCheckWindow" then waiting = false end end,
   GetLayerRoot = function() end,
   SendBroadcastMessage = function() end,
   SendWindowMessage = function() end,
 }
-UIUtil = {ChangeLoginScreenEffectIn = function(callback) callback() end}
+UIUtil = {ChangeLoginScreenEffectIn = function(callback)
+  if case == "dispatch-after-deferred" then
+    queue[#queue + 1] = callback
+  else
+    callback()
+  end
+end}
 Time = {realtimeSinceStartup = 0, timeScale = 1}
 Application, RuntimePlatform = {platform = 1}, {Android = 1, IPhonePlayer = 2}
 SystemInfo = {graphicsDeviceID = 0, graphicsDeviceVendorID = 0}
 LuaUtil = {GetDeviceId = function() return "host-fixture" end, GetChannel = function() return "host-fixture" end}
 LeanTween = {delayedCall = function(_, callback) queue[#queue + 1] = callback end}
 UpdateManager = {AddRegularUpdateWithParams = function() end, AddRegularUpdate = function() end,
-  AddUpdateHandler = function() end, RemoveUpdateHandler = function() end}
+  AddUpdateHandler = function(callback) activeUpdates[callback] = true end,
+  RemoveUpdateHandler = function(callback) activeUpdates[callback] = nil end}
 FloatTipsUtil = {ShowWarnTips = function(reason) userWarnings[#userWarnings + 1] = reason end}
 SettingUtil = {ParseSetting = function() end, UpdateFPS = function() end}
-RedDotData = {Init = function() end}
+RedDotData = {Init = function() end, Clear = function() end}
 RedDotMgr = {UpdateNode = function() end}
 RED_DOT_DATA_TYPE = {CARD = 1, ADVENTURE = 2}
-GuideMgr = {Init = function() end}
+GuideMgr = {Init = function() end, ClearData = function() end}
 function T(id) return tostring(id) end
 function PrintTable() end
 function printError() end
@@ -228,7 +242,62 @@ end
 
 dofile(persistent .. "/o")
 
-if case == "broken-storage" or case == "broken-seed" then
+local failedDispatch = case == "dispatch-before" or case == "dispatch-after" or case == "dispatch-after-deferred"
+    or case == "last-dispatch-after"
+local failedLogin = failedDispatch or case == "encode-enter" or case == "last-initial-reply"
+local didFault = false
+if case == "encode-enter" then
+  local encode = pb.encode
+  function pb.encode(name, body)
+    if not didFault and name == "EnterGameRsp" then
+      didFault = true
+      return nil, "fixture rejected the login body"
+    end
+    return encode(name, body)
+  end
+elseif failedDispatch then
+  local originalDispatch = Net.LuaMsgDispatcher
+  local id = case == "last-dispatch-after" and Proto.MsgIdByName.GetStoryMonsterListRsp or Proto.MsgIdByName.EnterGameRsp
+  function Net.LuaMsgDispatcher(message, data)
+    if didFault or message ~= id then return originalDispatch(message, data) end
+    didFault = true
+    if case == "dispatch-before" then error("fixture before the original dispatcher") end
+    originalDispatch(message, data)
+    error("fixture after the original dispatcher")
+  end
+elseif case == "last-initial-reply" then
+  local saveStoryId = StoryMgr.SaveStoryId
+  function StoryMgr.SaveStoryId(ids)
+    if not didFault and ActorMgr.necessaryInfoSuccess then
+      didFault = true
+      error("fixture in the final original consumer after waiter resolution")
+    end
+    return saveStoryId(ids)
+  end
+end
+
+local loginWindow = originalRequire("LoginWindow")
+if failedLogin then
+  loginWindow.OnShowAnimationEnd()
+  drain()
+  assert(didFault, "the startup response fault was not triggered")
+  assert(beginHome == 0, "failed startup opened the home window")
+  assert(not Net.IsConnect(), "failure left the connection active")
+  assert(not Net.reconnectEnable and not Net.resendEnable, "failure left retries active")
+  assert(next(activeUpdates) == nil, "failed startup left the heartbeat running")
+  assert(not waiting and #waiter.waitMsgTable == 0, "failed startup left a waiter")
+  assert(ActorMgr.loadProgressTable == nil and ActorMgr.msgCompleteCallBack == nil and not ActorMgr.necessaryInfoSuccess)
+  assert(ActorData.GetUin() == nil and loginVisible and LoginMgr.canTouch and #userWarnings > 0)
+  loginWindow.OnShowAnimationEnd()
+  loginWindow.OnShowAnimationEnd()
+  drain()
+  assert(session == 1 and beginHome == 0, "the rebuilt window automatically retried the failed login")
+  loginWindow.ClickEnterGame()
+  drain()
+  assert(session == 2 and beginHome == 1 and ActorMgr.necessaryInfoSuccess, "manual retry did not reach home")
+  assert(Net.IsConnect() and activeUpdates[LoginMgr.HeartBeatCheckLoop])
+  assert(not waiting and #waiter.waitMsgTable == 0 and ActorData.GetUin() == 10001)
+elseif case == "broken-storage" or case == "broken-seed" then
   local reason = "STORE_FAILURE"
   if case == "broken-storage" then
     storageError = reason
@@ -237,13 +306,13 @@ if case == "broken-storage" or case == "broken-seed" then
     stored.cards[1].cardId = -1
   end
   local calls = nativeCalls
-  originalRequire("LoginWindow").OnShowAnimationEnd()
+  loginWindow.OnShowAnimationEnd()
   drain()
   assert(beginHome == 0 and not Net.IsConnect() and not waiting)
   assert(nativeCalls == calls + 1 and session == 0 and revision == 1 and #userWarnings > 0)
   assert(read(persistent .. "/StarfallStandalone/diagnostics/lua.log"):find(reason, 1, true))
 else
-  originalRequire("LoginWindow").OnShowAnimationEnd()
+  loginWindow.OnShowAnimationEnd()
   assert(beginHome == 0 and #queue > 0, "delivery must follow waiter registration")
   drain()
   assert(beginHome == 1 and ActorMgr.necessaryInfoSuccess)
@@ -265,7 +334,7 @@ else
     local errors = 0
     for _, name in ipairs({"ChangeNameReq", "NeverDeclaredReq"}) do
       Net.Send(name, {name = "Cannot persist"}, function() error("unexpected success") end, function(code)
-        assert(code ~= ProtoEnum.RET_CODE.RC_OK)
+        assert(code == ProtoEnum.RET_CODE.RC_NO_MSG_HANDLER)
         errors = errors + 1
       end)
       drain()
