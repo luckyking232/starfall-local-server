@@ -4,6 +4,7 @@ import android.app.Application;
 import android.content.ComponentCallbacks;
 import android.content.res.Configuration;
 import android.os.FileObserver;
+import android.os.Process;
 import android.util.Log;
 
 import org.json.JSONException;
@@ -12,13 +13,17 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 final class BridgeObserver extends FileObserver implements ComponentCallbacks {
     private static BridgeObserver instance;
+    private static BridgeReadiness readiness;
 
     private final BridgeFileWorker worker;
+    private final CountDownLatch watching = new CountDownLatch(1);
     private final ExecutorService serial = Executors.newSingleThreadExecutor();
 
     @SuppressWarnings("deprecation")
@@ -27,10 +32,23 @@ final class BridgeObserver extends FileObserver implements ComponentCallbacks {
         this.worker = worker;
     }
 
-    static synchronized void start(Application application) throws IOException {
-        if (instance != null) return;
+    static synchronized void beginLaunch(File root) throws IOException {
+        if (readiness != null) return;
+        BridgeReadiness current = new BridgeReadiness(root, AndroidFiles::replace);
+        current.begin();
+        readiness = current;
+    }
 
+    static synchronized void start(Application application) throws IOException {
         File root = AndroidFiles.persistentRoot(application);
+        beginLaunch(root);
+        ProcessIdentity identity = ProcessIdentity.read(new File("/proc/self/stat"), Process.myPid());
+        readiness.publish(identity, () -> ensureObservation(application, root));
+        Log.i(NativeBootstrap.TAG, "Local profile bridge ready, pid=" + identity.pid);
+    }
+
+    private static void ensureObservation(Application application, File root) throws IOException {
+        if (instance != null) return;
         BridgeFileWorker worker = new BridgeFileWorker(root, AndroidFiles::replace,
                 new JsonCodec(), NativeBridge::dispatch);
         worker.start();
@@ -39,17 +57,41 @@ final class BridgeObserver extends FileObserver implements ComponentCallbacks {
         BridgeObserver observer = new BridgeObserver(directory, worker);
         observer.startWatching();
         try {
+            observer.verifyObservation(root);
             application.registerComponentCallbacks(observer);
-        } catch (RuntimeException failure) {
+        } catch (IOException | RuntimeException failure) {
             observer.stopWatching();
             throw failure;
         }
         instance = observer;
-        Log.i(NativeBootstrap.TAG, "Local profile bridge ready");
+    }
+
+    private void verifyObservation(File root) throws IOException {
+        File probe = AtomicFiles.containedFile(root, BridgeReadiness.WATCH);
+        File pending = AtomicFiles.containedFile(root, BridgeReadiness.WATCH_PENDING);
+        try {
+            AtomicFiles.removeFile(pending);
+            AtomicFiles.writeAndSync(pending, new byte[0]);
+            AndroidFiles.replace(pending, probe);
+            if (!watching.await(5, TimeUnit.SECONDS)) {
+                throw new IOException("local profile directory observer did not receive its test event");
+            }
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new IOException("local profile observation interrupted", error);
+        } finally {
+            AtomicFiles.removeFile(pending);
+            AtomicFiles.removeFile(probe);
+        }
     }
 
     @Override public void onEvent(int event, String path) {
-        if ((event & MOVED_TO) == 0 || !BridgeFileWorker.REQUEST_NAME.equals(path)) return;
+        if ((event & MOVED_TO) == 0) return;
+        if (BridgeReadiness.WATCH_NAME.equals(path)) {
+            watching.countDown();
+            return;
+        }
+        if (!BridgeFileWorker.REQUEST_NAME.equals(path)) return;
         serial.execute(() -> {
             try {
                 worker.processRequest();

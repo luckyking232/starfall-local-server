@@ -21,7 +21,8 @@ final class ResourcePreparer {
     private static final String[] RESERVED = {
         PREPARATION, "StarfallStandalone/diagnostics",
         BridgeFileWorker.REQUEST, BridgeFileWorker.REQUEST_PENDING, BridgeFileWorker.ACK, BridgeFileWorker.ACK_PENDING,
-        BridgeFileWorker.RESPONSE, BridgeFileWorker.RESPONSE_PENDING
+        BridgeFileWorker.RESPONSE, BridgeFileWorker.RESPONSE_PENDING,
+        BridgeReadiness.READY, BridgeReadiness.READY_PENDING, BridgeReadiness.WATCH, BridgeReadiness.WATCH_PENDING
     };
 
     interface Assets { InputStream open(String name) throws IOException; }

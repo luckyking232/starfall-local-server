@@ -19,6 +19,8 @@ Lua 每次发布一笔请求，将 `StarfallStandalone/bridge-request.pending` �
 
 每次进程首次启动存档桥时清理旧请求、应答、ACK 和临时文件。观察者由应用持有，启动页销毁后仍可接收请求。同一进程重复触发相同请求时复用完成状态，同 ID 不同内容返回 `BRIDGE_REQUEST_ID_CONFLICT`。单个应答槽已被后续请求使用时，旧 ID 重放返回 `BRIDGE_RESPONSE_EXPIRED`。派发抛出异常时 ACK 返回 `BRIDGE_DISPATCH_FAILED`。
 
+进程内第一次准备前撤销旧的 `StarfallStandalone/bridge-ready.json`。资源通过校验且 FileObserver 确认收到同目录的原子重命名测试事件后，宿主才发布新的就绪文件。文件保存当前 PID 与 `/proc/self/stat` 字段 22 的原始十进制字符串。若 Android 从最近任务在新进程直接恢复 Unity，Lua 会通过 `dev.fallstar.standalone://bootstrap` 启动宿主并等待当前进程的就绪文件。宿主完成恢复后关闭准备页，回到既有 Unity 界面。进程内再次启动准备页会沿用正在监听的观察者。
+
 ## 隔离的 Android 存档检查
 
 ```powershell
@@ -31,4 +33,4 @@ adb shell am start -n dev.fallstar.standalone.hosttest/dev.fallstar.standalone.B
 adb logcat -d -s StarfallHostTest
 ```
 
-首次运行需要空白的测试包数据。期望先见 `HOST_TEST_PASS initial`，再见 `HOST_TEST_PASS reopen`。测试 APK 使用专用包名、签名和测试种子。测试使用 Android FileObserver 和 SQLite，覆盖重复事件去重、期望版本冲突、应答发布失败回滚、强停重启后的存档与旧传输文件清理，以及 64 位整数保真。
+首次运行需要空白的测试包数据。期望先见 `HOST_TEST_PASS initial`，再见 `HOST_TEST_PASS reopen`。测试 APK 使用专用包名、签名和测试种子。测试使用 Android FileObserver 和 SQLite，覆盖重复事件去重、期望版本冲突、应答发布失败回滚、强停重启后的存档与旧传输文件清理、进程就绪标记，以及 64 位整数保真。

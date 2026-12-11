@@ -6,6 +6,7 @@ import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.AssetManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -26,6 +27,7 @@ public final class NativeBootstrap implements Application.ActivityLifecycleCallb
 
     private final Activity activity;
     private final Application application;
+    private final boolean recovery;
     private Dialog dialog;
     private TextView status;
     private ProgressBar progress;
@@ -36,6 +38,9 @@ public final class NativeBootstrap implements Application.ActivityLifecycleCallb
     private NativeBootstrap(Activity activity) {
         this.activity = activity;
         this.application = activity.getApplication();
+        Intent intent = activity.getIntent();
+        recovery = intent != null && Intent.ACTION_VIEW.equals(intent.getAction())
+                && Uri.parse(activity.getPackageName() + "://bootstrap").equals(intent.getData());
     }
 
     public static void start(Activity activity) {
@@ -102,6 +107,7 @@ public final class NativeBootstrap implements Application.ActivityLifecycleCallb
         try {
             AssetManager assets = application.getAssets();
             File root = AndroidFiles.persistentRoot(application);
+            BridgeObserver.beginLaunch(root);
             ResourcePreparer preparer = new ResourcePreparer(root,
                     name -> assets.open(name, AssetManager.ACCESS_STREAMING), File::getUsableSpace,
                     AndroidFiles::replace);
@@ -120,8 +126,8 @@ public final class NativeBootstrap implements Application.ActivityLifecycleCallb
         try {
             BridgeObserver.start(application);
         } catch (IOException | RuntimeException failure) {
-            Log.e(TAG, "Local profile bridge failed to start");
-            activity.runOnUiThread(() -> showFailure("无法启动本机存档，请重试。"));
+            Log.e(TAG, "Local profile bridge failed to start", failure);
+            activity.runOnUiThread(() -> showFailure("无法启动本机存档：" + detail(failure)));
             return;
         }
         activity.runOnUiThread(() -> {
@@ -152,6 +158,12 @@ public final class NativeBootstrap implements Application.ActivityLifecycleCallb
     private void launchUnityIfReady() {
         if (!ready || !resumed || !isOpen()) return;
         ready = false;
+        if (recovery) {
+            Log.i(TAG, "Returning to Unity after local profile recovery");
+            dialog.dismiss();
+            activity.finish();
+            return;
+        }
         try {
             status.setText("游戏资源已就绪，正在启动");
             Log.i(TAG, "Starting " + UNITY);

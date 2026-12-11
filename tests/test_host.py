@@ -14,6 +14,7 @@ PACKAGE = "dev/fallstar/standalone"
 SOURCE = ROOT / "host/src" / PACKAGE
 JAVA_TEST = ROOT / "host/tests/jvm" / PACKAGE / "ResourcePreparerTest.java"
 BRIDGE_TEST = JAVA_TEST.with_name("BridgeFileWorkerTest.java")
+READY_TEST = JAVA_TEST.with_name("BridgeReadinessTest.java")
 SDK = Path(os.environ.get("STARFALL_ANDROID_SDK", ROOT.parent / "starfall-offline/tools/vendor/android-sdk"))
 TOOLS = SDK / "build-tools/35.0.0"
 
@@ -28,7 +29,9 @@ def run(*args):
 
 @pytest.fixture(scope="module")
 def resource_classes(tmp_path_factory):
-    sources = [SOURCE / f"{name}.java" for name in ("ResourcePreparer", "AtomicFiles", "BridgeFileWorker")]
+    sources = [SOURCE / f"{name}.java" for name in (
+        "ResourcePreparer", "AtomicFiles", "BridgeFileWorker", "BridgeReadiness", "ProcessIdentity",
+    )]
     assert all(source.is_file() for source in sources), "The host resource preparer has not been implemented."
     classes = tmp_path_factory.mktemp("resource-classes")
     run("javac", "--release", "8", "-encoding", "UTF-8", "-d", str(classes), *map(str, sources), str(JAVA_TEST))
@@ -73,6 +76,23 @@ def test_bridge_file_transport(case, tmp_path, bridge_classes):
     outcome = run("java", "-cp", str(bridge_classes), "dev.fallstar.standalone.BridgeFileWorkerTest",
                   case, str(tmp_path))
     assert f"BRIDGE_OK {case}" in outcome
+
+
+@pytest.fixture(scope="module")
+def readiness_classes(tmp_path_factory):
+    sources = [SOURCE / f"{name}.java" for name in ("AtomicFiles", "BridgeReadiness", "ProcessIdentity")]
+    assert all(source.is_file() for source in sources), "The process readiness gate has not been implemented."
+    classes = tmp_path_factory.mktemp("readiness-classes")
+    run("javac", "--release", "8", "-encoding", "UTF-8", "-d", str(classes),
+        *map(str, sources), str(READY_TEST))
+    return classes
+
+
+@pytest.mark.parametrize("case", ("process-stat", "order", "failure", "reentry"))
+def test_host_readiness(case, tmp_path, readiness_classes):
+    outcome = run("java", "-cp", str(readiness_classes), "dev.fallstar.standalone.BridgeReadinessTest",
+                  case, str(tmp_path))
+    assert f"READY_OK {case}" in outcome
 
 
 def test_production_host_dex_and_isolated_bridge_test_apk(tmp_path):

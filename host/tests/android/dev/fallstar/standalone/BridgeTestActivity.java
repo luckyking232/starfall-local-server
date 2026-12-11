@@ -2,6 +2,7 @@ package dev.fallstar.standalone;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
 import android.widget.TextView;
@@ -32,8 +33,16 @@ public final class BridgeTestActivity extends Activity {
                 pending = new File(root, BridgeFileWorker.REQUEST_PENDING);
                 ack = new File(root, BridgeFileWorker.ACK);
                 response = new File(root, BridgeFileWorker.RESPONSE);
+                File ready = new File(root, BridgeReadiness.READY);
+                BridgeObserver.beginLaunch(root);
+                require(!ready.exists(), "previous readiness survived new process launch");
                 BridgeObserver.start(getApplication());
                 require(!request.exists() && !ack.exists() && !response.exists(), "startup retained stale files");
+                ProcessIdentity process = ProcessIdentity.read(new File("/proc/self/stat"), Process.myPid());
+                JSONObject marker = new JSONObject(AtomicFiles.readUtf8(ready));
+                require(marker.getInt("pid") == process.pid
+                                && marker.get("processStart").equals(process.processStart),
+                        "ready marker does not identify this process");
                 if ("reopen".equals(phase)) {
                     verifyReopen();
                 } else {
@@ -83,8 +92,14 @@ public final class BridgeTestActivity extends Activity {
         }
         verifyState(success("load", null, null), 3, 1, "Saved");
         verifyState(success("beginSession", null, null), 4, 2, "Saved");
+        File root = AndroidFiles.persistentRoot(this);
+        File ready = new File(root, BridgeReadiness.READY);
+        String marker = AtomicFiles.readUtf8(ready);
+        BridgeObserver.beginLaunch(root);
+        require(AtomicFiles.readUtf8(ready).equals(marker), "same-process launcher withdrew readiness");
         BridgeObserver.start(getApplication());
         require(request.isFile() && ack.isFile() && response.isFile(), "same-process start cleared live transport");
+        require(AtomicFiles.readUtf8(ready).equals(marker), "same-process start changed readiness");
     }
 
     private void verifyReopen() throws Exception {

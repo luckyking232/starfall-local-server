@@ -110,6 +110,11 @@ public final class ResourcePreparerTest {
         fails(() -> prepare("release-1", first, entry("second", READY, "second")), "path");
         fails(() -> prepare("release-1", first, entry("second", "StarfallStandalone/bridge-response.json", "second")),
                 "path");
+        for (String path : Arrays.asList("bridge-ready.json", "bridge-ready.pending", "bridge-watch.probe",
+                "bridge-watch.pending", "bridge-request.json", "bridge-request.pending", "bridge-ack.json",
+                "bridge-ack.pending", "bridge-response.pending")) {
+            fails(() -> prepare("release-1", first, entry("second", "StarfallStandalone/" + path, "second")), "path");
+        }
         require(opened.isEmpty(), "read assets before validating full manifest");
         try (java.util.stream.Stream<Path> contents = Files.list(root)) {
             require(!contents.findAny().isPresent(), "invalid manifest modified output");
