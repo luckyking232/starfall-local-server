@@ -13,31 +13,46 @@ else:
 NATIVE_ACTIVITY = "android.app.NativeActivity"
 NATIVE_LIBRARY = "starfall_bootstrap"
 REMOVE_PERMISSIONS = {"android.permission.INTERNET", "android.permission.READ_PHONE_STATE"}
-ANDROID_VALUE_ATTRIBUTE = 0x01010024
+EXTRA_ANDROID_ATTRS = {"value": 0x01010024, "scheme": 0x01010027, "host": 0x01010028}
 
 
 class NativeManifest(apk.BinaryManifest):
     def attr_index(self, name: str) -> int:
-        if name != "value":
+        if name not in EXTRA_ANDROID_ATTRS:
             return super().attr_index(name)
-        if ANDROID_VALUE_ATTRIBUTE in self.resources:
-            return self.resources.index(ANDROID_VALUE_ATTRIBUTE)
+        resource_id = EXTRA_ANDROID_ATTRS[name]
+        if resource_id in self.resources:
+            return self.resources.index(resource_id)
         index = self.pool.intern(name)
         if index < len(self.resources) and self.resources[index]:
-            raise ValueError("binary XML Android attribute 'value' has a conflicting resource ID")
+            raise ValueError(f"binary XML Android attribute {name!r} has a conflicting resource ID")
         self.resources.extend([0] * max(0, index + 1 - len(self.resources)))
-        self.resources[index] = ANDROID_VALUE_ATTRIBUTE
+        self.resources[index] = resource_id
         return index
 
-    def native_launcher(self) -> list[bytes]:
+    def element_with_extended_attributes(self, tag: str, **attributes: str) -> tuple[bytes, bytes]:
+        start, end = self.element(tag)
+        _, header_size, _ = apk.chunk_header(start)
+        resource_ids = apk.ANDROID_ATTRS | EXTRA_ANDROID_ATTRS
+        node = bytearray(start)
+        for name in sorted(attributes, key=resource_ids.__getitem__):
+            node.extend(self.android_attribute(name, attributes[name]))
+        struct.pack_into("<I", node, 4, len(node))
+        struct.pack_into("<H", node, header_size + 12, len(attributes))
+        return bytes(node), end
+
+    def recovery_filter(self, package_name: str) -> list[bytes]:
+        filter_, end_filter = self.element("intent-filter")
+        action = self.element("action", name="android.intent.action.VIEW")
+        default = self.element("category", name="android.intent.category.DEFAULT")
+        browsable = self.element("category", name="android.intent.category.BROWSABLE")
+        route = self.element_with_extended_attributes("data", scheme=package_name, host="bootstrap")
+        return [filter_, *action, *default, *browsable, *route, end_filter]
+
+    def native_launcher(self, package_name: str) -> list[bytes]:
         activity = self.launcher_chunks(NATIVE_ACTIVITY)
-        metadata, end_metadata = self.element("meta-data", name="android.app.lib_name")
-        # android:value follows android:name in resource-ID order.
-        metadata = bytearray(metadata + self.android_attribute("value", NATIVE_LIBRARY))
-        struct.pack_into("<I", metadata, 4, len(metadata))
-        _, header_size, _ = apk.chunk_header(metadata)
-        struct.pack_into("<H", metadata, header_size + 12, 2)
-        return [*activity[:-1], metadata, end_metadata, activity[-1]]
+        metadata = self.element_with_extended_attributes("meta-data", name="android.app.lib_name", value=NATIVE_LIBRARY)
+        return [*activity[:-1], *self.recovery_filter(package_name), *metadata, activity[-1]]
 
 
 def rewrite_native_manifest(original_bytes: bytes, package_name: str, label: str) -> bytes:
@@ -70,7 +85,7 @@ def rewrite_native_manifest(original_bytes: bytes, package_name: str, label: str
 
     if application_end is None or stack:
         raise ValueError("missing or unbalanced Android application")
-    launcher = manifest.native_launcher()
+    launcher = manifest.native_launcher(package_name)
     manifest.chunks = [
         chunk
         for index, node in enumerate(manifest.chunks) if index not in removed

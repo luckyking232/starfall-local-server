@@ -110,9 +110,11 @@ def test_native_launcher_is_installed_by_binary_manifest(original_archive, tmp_p
     assert provider[(apk.ANDROID, "authorities")] == PROBE_PACKAGE + ".provider"
     permissions = {stack[-1][1][name] for stack in manifest if stack[-1][0] in apk.USES_PERMISSIONS}
     assert permissions == {"android.permission.VIBRATE"}
-    categories = {stack[-1][1][name]: stack[-3][1][name] for stack in manifest if stack[-1][0] == "category"}
-    assert categories == {"android.intent.category.DEFAULT": "com.original.game.Launcher",
-                          "android.intent.category.LAUNCHER": "android.app.NativeActivity"}
+    categories = {(stack[-1][1][name], stack[-3][1][name]) for stack in manifest if stack[-1][0] == "category"}
+    assert ("android.intent.category.DEFAULT", "com.original.game.Launcher") in categories
+    assert {entry for entry in categories if entry[0] == "android.intent.category.LAUNCHER"} == {
+        ("android.intent.category.LAUNCHER", "android.app.NativeActivity")
+    }
     meta = next(stack for stack in manifest if stack[-1][0] == "meta-data")
     assert meta[-2][1][name] == "android.app.NativeActivity"
     assert {name: "android.app.lib_name", value: "starfall_bootstrap"}.items() <= meta[-1][1].items()
@@ -129,6 +131,42 @@ def test_native_launcher_is_installed_by_binary_manifest(original_archive, tmp_p
     badging = run(aapt, "dump", "badging", output)
     assert f"package: name='{PROBE_PACKAGE}'" in badging
     assert "launchable-activity: name='android.app.NativeActivity'" in badging
+
+
+@pytest.mark.parametrize("package_name", (PROBE_PACKAGE, PROBE_PACKAGE + ".fixture"))
+def test_bootstrap_uri_uses_a_separate_view_filter(original_archive, tmp_path, monkeypatch, package_name):
+    monkeypatch.syspath_prepend(str(ROOT / "tools"))
+    import package_apk as apk
+    from native_manifest import rewrite_native_manifest
+
+    original, aapt = original_archive
+    with zipfile.ZipFile(original) as archive:
+        candidate = rewrite_native_manifest(archive.read(apk.MANIFEST), package_name, PROBE_LABEL)
+
+    name = (apk.ANDROID, "name")
+    scheme = (apk.ANDROID, "scheme")
+    host = (apk.ANDROID, "host")
+    filters = []
+    for stack in elements(apk, candidate):
+        if len(stack) < 4 or stack[2][1].get(name) != "android.app.NativeActivity":
+            continue
+        if stack[-1][0] == "intent-filter":
+            filters.append([])
+        elif len(stack) == 5 and stack[-2][0] == "intent-filter":
+            filters[-1].append(stack[-1][:2])
+    assert len(filters) == 2
+    assert [("action", {name: "android.intent.action.MAIN"}),
+            ("category", {name: "android.intent.category.LAUNCHER"})] in filters
+    assert [("action", {name: "android.intent.action.VIEW"}),
+            ("category", {name: "android.intent.category.DEFAULT"}),
+            ("category", {name: "android.intent.category.BROWSABLE"}),
+            ("data", {scheme: package_name, host: "bootstrap"})] in filters
+
+    output = tmp_path / "routing.apk"
+    apk.rebuild_apk(original, output, replacements={apk.MANIFEST: candidate})
+    tree = run(aapt, "dump", "xmltree", "--file", apk.MANIFEST, output)
+    assert f'scheme(0x01010027)="{package_name}"' in tree
+    assert 'host(0x01010028)="bootstrap"' in tree
 
 
 def test_original_application_and_components_are_retained(monkeypatch):
