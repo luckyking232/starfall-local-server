@@ -15,6 +15,7 @@ from tools import package_apk as apk
 STUB = "Bundles/a3823a6ad7a5012068c80df2e86ebe11.bundle"
 VERSION = "134405862109014364"
 PRIVATE_PATH = r"E:\private\personal-archive.json"
+SDK_CONFIG = "assets/pnsdk/config.json"
 RUNTIME = {
     "entry.lua": b"return 'local entry'\n",
     "StandaloneBootstrap.lua": b"return 'bootstrap'\n",
@@ -84,6 +85,9 @@ class BuildInventoryTests(unittest.TestCase):
         self.player_versions = b'{  "version": 134405862109014364 }\r\n'
         self.bundle_versions = b'{"version":134405862109014364,   "a": []}\n\n'
         self.player_config = b'{ "updatable" : true, "large": 134405862109014364 }\r\n'
+        self.sdk_config = ('{\r\n  "nested": {"term_method":"luanch", "text":"本地 A } [ B"},\r\n'
+                           '  "term_method" : "luanch", "value": 0.123456789012345678901234567890,\r\n'
+                           '  "build": 134405862109014364, "literal": "\\\"term_method\\\":\\\"luanch\\\""\r\n}\r\n').encode("utf-8")
         self.payloads = {"PlayerAssets/versions.json": self.player_versions,
                          "PlayerAssets/playerassets.json": self.player_config,
                          "PlayerAssets/playerassets.assets": b"original native asset",
@@ -106,18 +110,26 @@ class BuildInventoryTests(unittest.TestCase):
                                     "source": PRIVATE_PATH, "method": "hardlink"})
         (self.stage / "Bundles/unlisted.bundle").write_bytes(b"skip unlisted file")
         self.write_stage_manifest()
+        self.write_source_apk()
 
+    def write_source_apk(self):
         original_xml = apk.BinaryManifest(binary_xml(utf8=False))
-        for chunk in original_xml.chunks:
+        for index, chunk in enumerate(original_xml.chunks):
             if apk.chunk_header(chunk)[0] == apk.START_ELEMENT:
                 tag, attrs = original_xml.fields(chunk)
                 if tag == "uses-permission":
                     original_xml.replace_string(chunk, attrs[(apk.ANDROID, "name")], "android.permission.INTERNET")
+                    break
+        original_xml.chunks[index + 2:index + 2] = [
+            *original_xml.element("uses-permission", name="android.permission.READ_PHONE_STATE"),
+            *original_xml.element("uses-permission", name="android.permission.VIBRATE"),
+        ]
         table, (self.package_offset,) = resource_table(OLD_PACKAGE)
         self.old_dex_files = ["classes.dex", *[f"classes{i}.dex" for i in range(2, 7)]]
         with zipfile.ZipFile(self.source, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr(apk.MANIFEST, original_xml.encode())
             archive.writestr(apk.RESOURCE_TABLE, table)
+            archive.writestr(SDK_CONFIG, self.sdk_config)
             archive.writestr("META-INF/OLD.SF", b"old signature")
             archive.writestr("lib/arm64-v8a/libunity.so", b"original native library")
             for name in self.old_dex_files:
@@ -285,6 +297,26 @@ class BuildInventoryTests(unittest.TestCase):
                         json.dumps({**seed, "actor": {**seed["actor"], "createStamp": 1 << 100}}).encode()):
             with self.subTest(data=invalid[:50]), self.assertRaisesRegex(ValueError, "seed"):
                 self.seed.write_bytes(invalid)
+                self.build(plan_only=True)
+
+    def test_apk_disables_sdk_terms_and_removes_unused_permissions(self):
+        self.build()
+        with zipfile.ZipFile(self.output) as archive:
+            elements = read_binary_elements(archive.read(apk.MANIFEST))
+            permissions = {attrs["name"] for _, tag, attrs in elements if tag == "uses-permission"}
+            with self.subTest(setting="permissions"):
+                self.assertEqual(permissions, {"android.permission.VIBRATE"})
+            expected = self.sdk_config.replace(b'\r\n  "term_method" : "luanch"', b'\r\n  "term_method" : "none"')
+            with self.subTest(setting="SDK config bytes"):
+                self.assertEqual(archive.read(SDK_CONFIG), expected)
+
+    def test_rejects_invalid_or_unexpected_official_sdk_config(self):
+        for config in (b'{"term_method":"none"}', b'{"nested":{"term_method":"luanch"}}',
+                       b'{"term_method":"luanch","\\u0074erm_method":"luanch"}',
+                       b'{"term_method":"luanch",}', b'{"term_method":"luanch","text":"\xff"}'):
+            with self.subTest(config=config), self.assertRaisesRegex(ValueError, "SDK config"):
+                self.sdk_config = config
+                self.write_source_apk()
                 self.build(plan_only=True)
 
     def test_real_zip_preserves_original_entries_and_matches_installer_manifest(self):

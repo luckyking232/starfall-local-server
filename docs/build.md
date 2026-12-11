@@ -25,7 +25,7 @@ python tools/build.py
 
 默认产物为 `.local/build/starfall-standalone-unsigned.apk`、`.local/build/manifest.json` 和 `.local/build/inventory.json`。可以分别用 `--output`、`--manifest` 和 `--inventory` 指定输出路径。APK 进入签名流程前需要对齐，签名后仍须复核 classic ZIP32 大小上限，构建明细中的 `estimatedHeadroomBytes` 表示 unsigned 阶段剩余的字节数。
 
-APK 使用独立包名 `dev.fallstar.standalone`、标签 `星落·单机版`、`BootActivity` 和 `StandaloneApplication`。构建器同步修正资源表包名，保留原生库、原绝对类名和原六个 DEX，移除 `android.permission.INTERNET`，并将 `playerassets.json` 的 `updatable` 写为 `false`。原 PlayerAssets 保留在原位置一次，原 PlayerAssets 和暂存 Bundles 的两个 `versions.json` 都保留输入字节。
+APK 使用独立包名 `dev.fallstar.standalone`、标签 `星落·单机版`、`BootActivity` 和 `StandaloneApplication`。构建器同步修正资源表包名，保留原生库、原绝对类名和原六个 DEX，移除 `android.permission.INTERNET` 和 `android.permission.READ_PHONE_STATE`，并将 `playerassets.json` 的 `updatable` 写为 `false`。`assets/pnsdk/config.json` 中顶层 `term_method` 改为 SDK 支持的 `none`，其余字节照原文件保留。原 PlayerAssets 保留在原位置一次，原 PlayerAssets 和暂存 Bundles 的两个 `versions.json` 都保留输入字节。
 
 `manifest.json` 与 APK 中的 `assets/offline/manifest.json` 字节相同。它列出 Bundles 和四个 Lua 文件的 APK 路径、安装路径、字节数和 SHA-256。`releaseId` 是资源版本和按安装路径排序的文件条目经规范化 JSON 编码后的 SHA-256。安装器据此校验和恢复资源准备。
 

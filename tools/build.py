@@ -29,8 +29,10 @@ LABEL = "星落·单机版"
 LAUNCHER = PACKAGE + ".BootActivity"
 APPLICATION = PACKAGE + ".StandaloneApplication"
 BRIDGE = PACKAGE + ".NativeBridge"
-REMOVE_PERMISSIONS = {"android.permission.INTERNET"}
+REMOVE_PERMISSIONS = {"android.permission.INTERNET", "android.permission.READ_PHONE_STATE"}
 PLAYERASSETS_UPDATABLE = False
+SDK_CONFIG = "assets/pnsdk/config.json"
+SDK_TERM_METHOD = "none"
 STUB_RESOURCE = "Bundles/a3823a6ad7a5012068c80df2e86ebe11.bundle"
 STAGE_MANIFEST = "staging-manifest.json"
 MANIFEST_ASSET = "assets/offline/manifest.json"
@@ -43,6 +45,8 @@ RUNTIME_PATHS = {
        ("StandaloneBootstrap.lua", "StandaloneStore.lua", "StandaloneJson.lua")},
 }
 STAGE_PATH = re.compile(r"(PlayerAssets|Bundles)/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+")
+JSON_STRUCTURE_TOKENS = re.compile(apk.JSON_STRING.pattern + rb"|[{}\[\]]")
+JSON_STRING_VALUE = re.compile(rb"[ \t\r\n]*:[ \t\r\n]*(" + apk.JSON_STRING.pattern + rb")")
 DEX_INDEX_WIDTHS = {0: 112, 1: 4, 2: 4, 3: 12, 4: 8, 5: 8, 6: 32, 7: 4, 8: 8}
 DEX_DATA_SECTIONS = {*range(0x1000, 0x1004), *range(0x2000, 0x2007), 0xF000}
 DEX_WORD_ALIGNED_SECTIONS = {*DEX_INDEX_WIDTHS, *range(0x1000, 0x1004), 0x2001, 0x2006, 0xF000}
@@ -323,6 +327,30 @@ def validate_dex(data: bytes) -> None:
         raise ValueError("expected production standalone host DEX with no external class definitions")
 
 
+def configure_sdk_terms(data: bytes) -> bytes:
+    try:
+        config = read_json(data.decode("utf-8-sig"))
+    except ValueError as error:
+        raise ValueError("invalid official SDK config UTF-8 JSON") from error
+    expected = "luanch"  # The SDK in this APK uses this spelling for launch-time terms.
+    if not isinstance(config, dict) or config.get("term_method") != expected:
+        raise ValueError("official SDK config lacks the expected top-level term_method")
+
+    depth = 0
+    for match in JSON_STRUCTURE_TOKENS.finditer(data):
+        token = match[0]
+        if token in (b"{", b"["):
+            depth += 1
+        elif token in (b"}", b"]"):
+            depth -= 1
+        elif depth == 1 and json.loads(token) == "term_method":
+            value = JSON_STRING_VALUE.match(data, match.end())
+            if value is not None and json.loads(value[1]) == expected:
+                start, end = value.span(1)
+                return data[:start] + json_bytes(SDK_TERM_METHOD) + data[end:]
+    raise ValueError("could not locate the top-level term_method token in the official SDK config")
+
+
 def replacements_for(archive: zipfile.ZipFile, stage: dict[str, StageEntry]) -> dict[str, bytes]:
     names = set()
     for info in archive.infolist():
@@ -353,6 +381,7 @@ def replacements_for(archive: zipfile.ZipFile, stage: dict[str, StageEntry]) -> 
                                            application_class=APPLICATION, remove_permissions=REMOVE_PERMISSIONS),
         apk.RESOURCE_TABLE: apk.rewrite_resource_table(archive.read(apk.RESOURCE_TABLE), original_package, PACKAGE),
         apk.PLAYERASSETS: apk.override_playerassets(archive.read(apk.PLAYERASSETS), PLAYERASSETS_UPDATABLE),
+        SDK_CONFIG: configure_sdk_terms(archive.read(SDK_CONFIG)),
     }
 
 
@@ -480,7 +509,7 @@ def plan_release(inputs: ReleaseInputs, identity: FixedInputs) -> PlannedRelease
         "manifest": {"apkPath": MANIFEST_ASSET, **descriptor(manifest)},
         "android": {"packageName": PACKAGE, "label": LABEL, "launcherClass": LAUNCHER,
                     "applicationClass": APPLICATION, "removedPermissions": sorted(REMOVE_PERMISSIONS),
-                    "playerAssetsUpdatable": PLAYERASSETS_UPDATABLE},
+                    "playerAssetsUpdatable": PLAYERASSETS_UPDATABLE, "sdkTermMethod": SDK_TERM_METHOD},
         "inputs": {
             "originalApk": {"file": source.name, "size": source_size, "sha256": source_sha256},
             "stage": {"manifest": STAGE_MANIFEST, **descriptor(stage_data),
