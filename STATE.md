@@ -4,7 +4,7 @@
 
 ## 协作迁移执行指针
 
-- 用户已经审阅书面规格并明确“按清单执行”；不再重复询问已确定选择。计划 `docs/superpowers/plans/2026-12-11-collaboration-migration.md`。Task1/2/3/4已独立复核，Task5本地复现完成，准备最终分支复核后切换主仓库。
+- 用户已批准完整清单。Task1/2/3/4/5本地验收及最终分支复核全部通过，最新审查c576760 Approved，无未决Critical/Important，开始主库切换。输出目录保护752c1cf已新增16回归，Source checks同步86cffd6；实际门禁Linux126/11，Windows125/11+1已Linux覆盖的权限skip。
 - 独立工作区 `E:/FallStar/starfall-standalone`，分支 `work/collaboration-migration`，从单机工程 `62b27db` 克隆；旧工程及其未提交工作保留。
 - 网络更正：普通沙箱端口查询空结果不代表代理未监听；受控查询已见 7688 监听、Windows curl 经代理返回200。Windows Git 连接失败，受控 WSL Git 经同一代理成功列出全部六个远端分支，后续网络 Git 使用该通路。WSL 普通沙箱 E_ACCESSDENIED 后已保留原命令受控重跑，没有更改 WSL 状态。
 - 旧仓库完整备份与恢复验证已完成，实际备份仍在 `E:/FallStar/starfall-single-apk/.local/collaboration-migration/backups/`。
@@ -13,11 +13,13 @@
 - Task4资源本地版本已完成：`E:/FallStar/starfall-standalone-assets` main=`5e1ef9fff951403e3626267459708f691744530f`，11个有界提交。独立审核 `/root/migration_assets_audit` Approved，无问题：7,563已提交输入 / 4,196,290,578B逐Git blob验证SHA256、7,528MD5匹配原目录，33已提交分段聚合SHA正确，全部filter禁用、无LFS。完整审计 `.local/collaboration-migration/tasks/task-4-review.md`。资源工作树干净。
 - 子模块resources/game固定5e1ef9f，最终HTTPS URL，已随35b817d提交。Task3文档/CI提交5135095+086890b，独立migration_docs_review PASS/Approved。明确维护者核对test来源和CI变更，Source checks来源预检不宣称不可绕过的安全边界；README精确列出移除INTERNET/READ_PHONE_STATE，保留网络状态查询权限。Linux空资源源码门禁110+11通过，Windows109+11+1权限skip，actionlint通过。
 - 公开资源仓库 `https://github.com/luckyking232/starfall-standalone-assets` 已完整上传11批，最终main=5e1ef9fff951403e3626267459708f691744530f，每批远端ref核对成功，匿名Git请求再验同SHA。会话58866已成功结束，不要重新上传。日志/状态 `.local/collaboration-migration/resource-upload-*`。实际普通Git输入4.196GB，已提前告知代理用量。
-- 隔离克隆 `E:/FallStar/starfall-collaboration-validation/main`（源码5135095、构建代码d80cbeb）没有旧同级工程或.local缓存，用本地Git对象避免重复4GB下载，标准SDK/Lua显式配置。默认prepare成功，197 tests/55subtests通过，1 Windows symlinkskip已Linux补验，实际构建4194644518B未签名APK。两工作区未签名SHA完全相同：3adafd68fd9377baff4e19ca9249b0f59f07e0170678fc3ca4953964ebb6079a。证据clean-clone-run.txt/clean-clone-validation.json。
+- 隔离克隆 `E:/FallStar/starfall-collaboration-validation/main` 没有旧同级工程或原.local缓存，用本地Git对象避免重复4GB下载，标准SDK/Lua显式配置。初验197/55+1skip及实际4194644518B APK；新增保护后快进675e5a6全量最终213 tests/55subtests通过，1Windows symlinkskip已Linux补验。两工作区未签名SHA完全相同3adafd68fd9377baff4e19ca9249b0f59f07e0170678fc3ca4953964ebb6079a。原证据clean-clone-run.txt/clean-clone-validation.json，最终完整结果另补final-clean-clone-run.txt；目录守卫不改生成字节。
 - 真实新APK已zipalign，Luaoffset128/29928B通过；与旧dist验收签名包0e499a...的1264个非签名非目录条目逐字节完全一致，0差异。证据apk-content-equivalence.json。未做新设备安装或新增MuMu验收。公开结果见docs/repository-migration-acceptance.md。
-- 当前主树85个常规跟踪文件完成私钥/GitHub令牌/AWS-ID字面模式和产物后缀检查，无匹配；范围仅发布材料检查，不等同完整安全审计。证据publication-scan.json。最终代码审查尚未开始。
+- 主树跟踪材料完成私钥/GitHub令牌/AWS-ID字面模式及产物后缀检查，无匹配；最终评审亦扫描47个源历史修订。此为发布材料检查，不等同完整安全审计。证据publication-scan.json和final-review.md。
 - main/test 分支保护已通过代理用 GitHub CLI 保存到 `.local/collaboration-migration/remote-before`，当前无未合并PR。WSL Git凭据助手已只输出布尔值验证可用，凭据未写入文件；助手脚本在忽略的.local中。
-- 主仓库仍旧名starfall-local-server，main/test及四个旧分支未变、保护未动。额外rulesets=[]，旧保护enforce_admins=true、Foundation checks、PR review_count0、无签名/线性/锁定限制。计划仅短暂关闭管理员强制遵循，普通fast-forward推送后finally恢复，再将必需check更新为实测Source checks。保留范围及既有设备验收边界。
+- 主库切换前仍旧名starfall-local-server，main/test和四个旧分支未改、保护未动。rulesets=[]。旧main/test均enforce_admins=true、strict=true、Foundation checks、PR0、conversation_resolution=true；main linear=false、test linear=true，无签名/锁定限制。两份已审REST目标payload在config/branch-protection-{main,test}.json：保留PR/管理员/会话及所有其他保护，Source checks绑定GitHub Actions15368，main strict=false以支持反复Merge晋级，test strict/linear均true。实际切换仅短暂关闭管理员强制遵循，普通FF推送后finally恢复；托管check/app验证后应用payload并读回。
+- 已受控WSL从公开旧主库fetch全部六个最新远端头到本机refs/migration/legacy/*，与原快照SHA相同，尚未生成迁移祖先合并提交。保留的五个独立旧tips为旧main与四个额外分支（旧test是旧main祖先）；最终迁移提交须再带当前新代码祖先，保证六头都可追溯。
+- 用户已明确回复“关闭旧展示站”。原Pages配置已存.local/collaboration-migration/remote-before/pages.json，执行DELETE成功，GET已404；未删除代码/标签/历史。主库改名后再核实has_pages=false。Pages事项已完成，不再等待答复。
 
 ## 协作仓库迁移：方案确认中
 
