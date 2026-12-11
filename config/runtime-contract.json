@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "packageName": "dev.fallstar.standalone",
-  "label": "星落·单机版",
+  "label": "星落单机版",
   "launcherClass": "dev.fallstar.standalone.BootActivity",
   "applicationClass": "dev.fallstar.standalone.StandaloneApplication",
   "applicationSuperclass": "com.ano.gshell.AnoApplication; preserve original attachBaseContext initialization; compile-only stubs must never enter production DEX",

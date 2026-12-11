@@ -51,3 +51,11 @@
 - 下一步：`updatable=false`及无INTERNET权限的原包启动门测试；Task4完整内容构建器实现中，实际默认资源清单应为7528增量+4本地Lua，不复制原卷。
 - 尚未满足：自含资源准备、原主页/成员实触、完整包断网冷启动与持久身份。
 
+## 全包接入与当前对照
+
+- 用户追加显示名：精确`星落单机版`（去中点），独立包名`dev.fallstar.standalone`不变，最终界面/文档/产物统一。
+- Task4构建及修复`c429864`/`3f42ac4`、SDK常规首启配置`f2c2c51`均独立复审Approved。整包Core-A为4199294542B，SHA256 `0fe8836d0801b082724fb1104cfb2ce0d837aba670963341b1a5a5a3df658eb0`，ZIP32对齐及v1/v2/v3签名通过，实核7532资源SHA全部一致/原6DEX及原卷压缩载荷保持；安装成功（107.79s）。Core-A未含后来去电话权限/SDK弹窗/用户新名称，不是最终交付。
+- 清本测试包数据后Core-A启动PID16051仅记child Application的pre-super attach日志，10.427s后Houdini SIGKILL，Boot尚未运行，资源未开始准备。根正用1.7GB小宿主/原Application对照分离变量，不能归因于原资源、子类或大包任一项。
+- 只读生命周期核查`.local/host-integration-research.md`：原native initialize接收Application对象；正常接入可保留原AnoApplication、由Boot绑定NativeBridge，必要时默认进程私有ContentProvider覆盖Unity直接恢复。没有修改保护/原生校验。
+- 小离线门PID6508确认无INTERNET、Updatable False、原CheckUpdateManager.OnComplete且原语音选择窗可见；纯离线前置版本门已经打通。
+
