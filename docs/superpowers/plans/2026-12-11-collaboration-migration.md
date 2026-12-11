@@ -34,7 +34,7 @@
 - CLI: `python -m tools.resource_chunks split --source PATH --output-dir DIR [--chunk-size BYTES]`; `restore --manifest PATH --output PATH`.
 - Manifest schema: integer `schema=1`, `name`, `size`, `sha256`, `chunkSize`, `parts` array of `{path,size,sha256}` in byte order. Parts use `part-00000.bin` onward. SHA values are lower-case hex; integer fields reject booleans and invalid ranges; part paths are unique simple relative filenames.
 
-- [ ] Write a failing real-file roundtrip test; use a source spanning several small chunk boundaries and assert restored bytes equal the source.
+- [x] Write a failing real-file roundtrip test; use a source spanning several small chunk boundaries and assert restored bytes equal the source.
 
 ```python
 def test_roundtrip(tmp_path):
@@ -48,11 +48,11 @@ def test_roundtrip(tmp_path):
 
 `load_chunks_module` first asserts the module exists, then imports it, so absence is an explicit assertion failure rather than an import collection error.
 
-- [ ] Run `python -X utf8 -B -m pytest -q tests/test_resource_chunks.py`; record RED.
-- [ ] Implement streaming split/restore using hashlib, JSON, pathlib, tempfile and os.replace. Bound input sizes, reject traversal/absolute/duplicate chunk paths and output aliases. A failed restore must preserve an existing output and remove the temporary file. Do not add network, compression or cryptographic transformations.
-- [ ] Add meaningful failure tests: missing/corrupt/truncated chunks, wrong full digest, path escapes, duplicate parts, invalid numeric fields and output aliases. Confirm existing valid output remains unchanged after failure.
-- [ ] Run the focused suite, inspect output, self-review, and commit only these files.
-- [ ] Write RED/GREEN commands and results to the task report. Root dispatches a separate spec/quality reviewer with the complete diff.
+- [x] Run `python -X utf8 -B -m pytest -q tests/test_resource_chunks.py`; record RED.
+- [x] Implement streaming split/restore using hashlib, JSON, pathlib, tempfile and os.replace. Bound input sizes, reject traversal/absolute/duplicate chunk paths and output aliases. A failed restore must preserve an existing output and remove the temporary file. Do not add network, compression or cryptographic transformations.
+- [x] Add meaningful failure tests: missing/corrupt/truncated chunks, wrong full digest, path escapes, duplicate parts, invalid numeric fields and output aliases. Confirm existing valid output remains unchanged after failure.
+- [x] Run the focused suite, inspect output, self-review, and commit only these files.
+- [x] Write RED/GREEN commands and results to the task report. Root dispatches a separate spec/quality reviewer with the complete diff.
 
 ### Task 2: Portable input preparation and production build closure
 

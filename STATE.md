@@ -8,7 +8,10 @@
 - 独立工作区 `E:/FallStar/starfall-standalone`，分支 `work/collaboration-migration`，从单机工程 `62b27db` 克隆；旧工程及其未提交工作保留。
 - 网络更正：普通沙箱端口查询空结果不代表代理未监听；受控查询已见 7688 监听、Windows curl 经代理返回200。Windows Git 连接失败，受控 WSL Git 经同一代理成功列出全部六个远端分支，后续网络 Git 使用该通路。WSL 普通沙箱 E_ACCESSDENIED 后已保留原命令受控重跑，没有更改 WSL 状态。
 - 旧仓库完整备份与恢复验证已完成，实际备份仍在 `E:/FallStar/starfall-single-apk/.local/collaboration-migration/backups/`。
-- 全部远端操作仍未开始；即将实现分段恢复、移植本地构建依赖并验证，再执行远端迁移。游戏功能范围和既有 MuMu 验收保持。
+- 实现计划已提交 `052ba93`。Task 1 已完成：提交 `bec5038` + `2eeb3d3`，独立评审 `/root/migration_chunks_review` Approved，无未解决发现；46聚焦测试/一项Windows symlink搭建跳过，WSL真实symlink补验通过。报告/评审在 `.local/collaboration-migration/tasks/`。真实底包还原验证正在开始；下一项Task 2构建闭包。
+- 资源工作区 `E:/FallStar/starfall-standalone-assets` 已建立普通 Git main，已复制7,528散文件 / 2,491,789,177B，全部对原MD5/size验证通过，新SHA256记录 `.local/collaboration-migration/frozen-inventory.json`。暂存清单已去本机 source/method。初始元数据提交 `71c22b4`，增量资源正按512MiB上限批次创建提交（会话84461），未上传。官方底包采用已审工具生成分段。
+- main/test 分支保护已通过代理用 GitHub CLI 保存到 `.local/collaboration-migration/remote-before`，当前无未合并PR。WSL Git凭据助手已只输出布尔值验证可用，凭据未写入文件；助手脚本在忽略的.local中。
+- 全部远端变更仍未开始；分段恢复和本地构建依赖验证后再执行远端迁移。游戏功能范围和既有 MuMu 验收保持。
 
 ## 协作仓库迁移：方案确认中
 
@@ -26,10 +29,10 @@
 - 用户已确认桥接采用 Git 子模块：主仓库固定资源仓库某次提交，支持一条命令拉齐。
 - 用户已确认保留旧远端提交历史，追加迁移提交覆盖当前文件；不替换成单机项目单独历史，也不重建初始提交。当前文件换为单机项目后，只保留 `test`、`main` 长期分支，额外四个远端分支按原授权清理。
 - 已从现有本地 `starfall-local-server` 仓库生成完整 Git bundle 备份，路径 `.local/collaboration-migration/backups/starfall-local-server-before-migration.bundle`，2,937,943B，SHA256 `3af8715b778ab200fd6b36ca98e98287ba00be76a02be4f39a20e92a5d9f5439`。GitHub 连接器已重新获取六个远端分支，均与本地 origin refs 一致；另包含本地尚未推送的 test 提交以保留旧工作。`git bundle verify` 返回 is okay / complete history，16 refs；恢复到隔离裸仓库后六个远端头全部匹配，`git fsck --full --no-dangling` 通过。包含旧 foundation tag，没有删除历史标签的授权。
-- 普通沙箱及受控重试均无法连接 127.0.0.1:7688。实际系统代理仍为此地址，端口查询无监听；未修改系统代理，正式大资源上传前需恢复可用代理。
+- 早期 Windows Git 无法连接代理；普通沙箱端口查询空结果不代表未监听，已更正。受控 WSL Git 和 Windows curl 均已验证代理可用，后续按此通路处理，不需要据错误判断关闭或重启代理。
 - 用户已确认今后协作流程：临时功能分支经 PR 到 test、验证后到 main，合并后删除临时分支；test/main 为仅有的长期分支。本次迁移仍按用户要求先 test 后 main。
 - 用户已确认不上传实机参考视频原文件（原目录64文件 / 5,219,583,278B），本次只留参考索引与公开来源。现有主仓库自有代码使用 MIT，原 NOTICE 另列协议研究引用及游戏素材归属，迁移时保留适用署名。
-- 已将所有逐项确认的选择整理为 `docs/superpowers/specs/2026-12-11-collaboration-migration-design.md`，完成范围与一致性自检，准备提交书面审阅。源码/资源实现尚未开始，远端尚未修改；下一步在用户审阅该清单后写实现计划并执行，代理未恢复不妨碍本地整理。
+- 所有逐项选择及书面规格已由用户确认，当前已进入实现计划执行；远端尚未修改。
 - 截至本轮没有修改远端内容、分支保护或仓库设置，没有大资源上传，也没有继续开发游戏功能。
 
 ## 当前执行指针

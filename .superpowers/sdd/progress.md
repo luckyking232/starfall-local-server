@@ -4,7 +4,8 @@
 
 - Approved design: docs/superpowers/specs/2026-12-11-collaboration-migration-design.md; implementation plan: docs/superpowers/plans/2026-12-11-collaboration-migration.md.
 - Isolation: E:/FallStar/starfall-standalone, work/collaboration-migration. Baseline 62b27db.
-- Task 1: pending, lossless chunk codec. Tasks 2–7 pending. No remote mutations yet.
+- Task 1: complete (commits 052ba93..2eeb3d3, review clean). One Important split preflight bound finding was fixed and independently re-reviewed. Report/review: .local/collaboration-migration/tasks/task-1-{report,review}.md. Native focused suite: 46 passed/one symlink setup skip; real WSL symlink passed.
+- Task 2: pending, portable build/preparation closure. Tasks 3–7 pending. No remote mutations yet.
 - Reviewer findings/decisions will be recorded below; do not redispatch historical APK tasks as migration tasks.
 
 ## Historical accepted APK work
