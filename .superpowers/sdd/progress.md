@@ -5,8 +5,13 @@
 - Approved design: docs/superpowers/specs/2026-12-11-collaboration-migration-design.md; implementation plan: docs/superpowers/plans/2026-12-11-collaboration-migration.md.
 - Isolation: E:/FallStar/starfall-standalone, work/collaboration-migration. Baseline 62b27db.
 - Task 1: complete (commits 052ba93..2eeb3d3, review clean). One Important split preflight bound finding was fixed and independently re-reviewed. Report/review: .local/collaboration-migration/tasks/task-1-{report,review}.md. Native focused suite: 46 passed/one symlink setup skip; real WSL symlink passed.
-- Task 2: pending, portable build/preparation closure. Tasks 3–7 pending. No remote mutations yet.
+- Task 2: complete (commits b392fbe..d80cbeb, review clean of Critical/Important). Independent migration_portable_review approved; initial three Minor fixed; final one Minor is conservative custom cache ancestor rejection. Task3 will document disjoint cache/reference roots, default flow unaffected; final reviewer gets this note. Full191/55subtests on3248, latest guarded preparation18/18 and real default prepare passed on d80.
+- Task 4: complete at resource 5e1ef9f; independent migration_assets_audit approved committed bytes/coverage/batches. Report .local/collaboration-migration/tasks/task-4-review.md. Source resource submodule is staged by root, not yet in a root integration commit.
+- Task 6 resource publication substep active: public asset repo created, controlled WSL upload session58866, 11 batches. Main repo mutation remains gated on source/build validation. Tasks3/5/7 pending.
+- Root integration evidence: real base 33 parts; byte-for-byte restore/SHA verified; frozen7,528 files match trusted MD5/size. Resource repo normal Git batches ongoing, no LFS/Release.
 - Reviewer findings/decisions will be recorded below; do not redispatch historical APK tasks as migration tasks.
+
+- Open Minor to disclose to final reviewer: Task2 prepare_resources.py:125-137 rejects a cache parent containing resource root although concrete APK filename could be outside it. Conservative disjoint-directory API retained; document allowed layout in Task3. No data corruption or default-flow failure.
 
 ## Historical accepted APK work
 

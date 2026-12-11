@@ -1,17 +1,20 @@
 # 星落单 APK 施工状态
 
-最后更新：2026-12-11。阶段：原主页APK及导航修复验收完成；当前按用户要求转入多人协作仓库迁移讨论，不继续玩法开发。
+最后更新：2026-12-11。阶段：原主页APK及导航修复验收完成；当前按用户已批准清单执行多人协作仓库迁移，不继续玩法开发。
 
 ## 协作迁移执行指针
 
-- 用户已经审阅书面规格并明确“按清单执行”；不再重复询问已确定选择。计划 `docs/superpowers/plans/2026-12-11-collaboration-migration.md`，当前执行 Task 1。
+- 用户已经审阅书面规格并明确“按清单执行”；不再重复询问已确定选择。计划 `docs/superpowers/plans/2026-12-11-collaboration-migration.md`，当前执行 Task 2，Task 1已通过复核。
 - 独立工作区 `E:/FallStar/starfall-standalone`，分支 `work/collaboration-migration`，从单机工程 `62b27db` 克隆；旧工程及其未提交工作保留。
 - 网络更正：普通沙箱端口查询空结果不代表代理未监听；受控查询已见 7688 监听、Windows curl 经代理返回200。Windows Git 连接失败，受控 WSL Git 经同一代理成功列出全部六个远端分支，后续网络 Git 使用该通路。WSL 普通沙箱 E_ACCESSDENIED 后已保留原命令受控重跑，没有更改 WSL 状态。
 - 旧仓库完整备份与恢复验证已完成，实际备份仍在 `E:/FallStar/starfall-single-apk/.local/collaboration-migration/backups/`。
-- 实现计划已提交 `052ba93`。Task 1 已完成：提交 `bec5038` + `2eeb3d3`，独立评审 `/root/migration_chunks_review` Approved，无未解决发现；46聚焦测试/一项Windows symlink搭建跳过，WSL真实symlink补验通过。报告/评审在 `.local/collaboration-migration/tasks/`。真实底包还原验证正在开始；下一项Task 2构建闭包。
-- 资源工作区 `E:/FallStar/starfall-standalone-assets` 已建立普通 Git main，已复制7,528散文件 / 2,491,789,177B，全部对原MD5/size验证通过，新SHA256记录 `.local/collaboration-migration/frozen-inventory.json`。暂存清单已去本机 source/method。初始元数据提交 `71c22b4`，增量资源正按512MiB上限批次创建提交（会话84461），未上传。官方底包采用已审工具生成分段。
+- 实现计划052ba93；Task1完成bec5038+2eeb3d3，独立Approved，不要重做。Task2完成3248c516+d80cbeb（基线b392fbe），独立复核migration_portable_review PASS/Approved，无Critical/Important；初三Minor已修。全191tests/55subtests在3248通过，最新默认pin/目录联接保护18/18及真实prepare在d80通过，Windows一个symlink缺权限已Task1用WSL补验。43参考与旧oracle566,018行（529,978非空）匹配；runtime/seed未变。Task2残余Minor：自定义cache父目录含资源子目录时保守拒绝，默认.local布局正常；Task3注明输出/输入目录需完全分离，最终评审带此记录。
+- 真实底包已33段分拆并还原至 `.local/inputs/mumu-official-2.0.0-build23.apk`，1,703,386,193B，SHA256与固定ab9a...相同；独立流式逐字节比较原文件和还原文件完全一致。证据 `.local/collaboration-migration/base-roundtrip.json`。资源根 inventory.json 已生成，7,563输入项，schema/接口在Task2上下文明确。
+- Task4资源本地版本已完成：`E:/FallStar/starfall-standalone-assets` main=`5e1ef9fff951403e3626267459708f691744530f`，11个有界提交。独立审核 `/root/migration_assets_audit` Approved，无问题：7,563已提交输入 / 4,196,290,578B逐Git blob验证SHA256、7,528MD5匹配原目录，33已提交分段聚合SHA正确，全部filter禁用、无LFS。完整审计 `.local/collaboration-migration/tasks/task-4-review.md`。资源工作树干净。
+- 子模块resources/game固定5e1ef9f，最终HTTPS URL，实际受控Git submodule status正确；ROOT将与本阶段状态一起提交，不与Task2源代码提交混入。默认prepare已成功。下一步Task3文档/CI，ROOT并行做完整packed构建验证。
+- 公开资源仓库已创建 `https://github.com/luckyking232/starfall-standalone-assets`。已告知用户首次约4.2GB代理用量。为与源码复核并行，先发布已独立完整审核的资源组件；主仓库更名/切换仍需源代码及构建验收。上传脚本 `.local/collaboration-migration/push-resources.py` 通过受控WSL按11前缀提交逐次普通推送并核对ref，不强推；会话58866运行中。状态JSON/进度日志同目录，已见batch1 verified、batch2传输中；不得另起重复上传，恢复时先查当前ref和脚本状态。
 - main/test 分支保护已通过代理用 GitHub CLI 保存到 `.local/collaboration-migration/remote-before`，当前无未合并PR。WSL Git凭据助手已只输出布尔值验证可用，凭据未写入文件；助手脚本在忽略的.local中。
-- 全部远端变更仍未开始；分段恢复和本地构建依赖验证后再执行远端迁移。游戏功能范围和既有 MuMu 验收保持。
+- 主仓库仍为旧名starfall-local-server，main/test及四个旧分支尚未变更、保护未动。只有资源仓库已新建并开始上传。保留游戏功能范围与既有MuMu验收，不宣称迁移构建已经设备实测。
 
 ## 协作仓库迁移：方案确认中
 
