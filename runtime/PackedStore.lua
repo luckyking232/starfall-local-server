@@ -6,23 +6,27 @@ local function isCounter(value)
   return math.type(value) == "integer" and value >= 0
 end
 
-local function decodeSnapshot(json, content)
+local function decodeSnapshot(json, content, validateProfile)
   local ok, envelope = pcall(json.decode, content)
   if not ok or not json.isObject(envelope) or math.type(envelope.schema) ~= "integer"
       or envelope.schema ~= schema or not isCounter(envelope.revision)
       or not isCounter(envelope.session) or not json.isObject(envelope.profile) then
     return nil
   end
+  if validateProfile ~= nil then
+    local checked, valid = pcall(validateProfile, envelope.profile)
+    if not checked or valid ~= true then return nil end
+  end
   return {revision = envelope.revision, session = envelope.session, profile = envelope.profile}
 end
 
-local function readSnapshot(json, path)
+local function readSnapshot(json, path, validateProfile)
   local file, _, errno = io.open(path, "rb")
   if not file then return nil, errno == missingFile and "missing" or "io" end
   local content = file:read("a")
   local closed = file:close()
   if not content or not closed then return nil, "io" end
-  local snapshot = decodeSnapshot(json, content)
+  local snapshot = decodeSnapshot(json, content, validateProfile)
   if not snapshot then return nil, "invalid" end
   return snapshot, nil, content
 end
@@ -39,7 +43,7 @@ local function publish(path, content)
   return os.rename(pending, path)
 end
 
-function PackedStore.new(root, json, seed, makeDirectory)
+function PackedStore.new(root, json, seed, makeDirectory, validateProfile)
   json = json or require("StandaloneJson")
   local store = {}
   local directory = root .. "/StarfallStandalone"
@@ -47,10 +51,10 @@ function PackedStore.new(root, json, seed, makeDirectory)
   local backupPath = directory .. "/profile.backup.json"
 
   local function readCurrent()
-    local current, mainFailure, mainBytes = readSnapshot(json, mainPath)
+    local current, mainFailure, mainBytes = readSnapshot(json, mainPath, validateProfile)
     if current then return current, nil, mainBytes end
     if mainFailure == "io" then return nil, "STORAGE_ERROR" end
-    local backup, backupFailure = readSnapshot(json, backupPath)
+    local backup, backupFailure = readSnapshot(json, backupPath, validateProfile)
     if backup then return backup end
     if backupFailure == "io" then return nil, "STORAGE_ERROR" end
     if mainFailure == "missing" and backupFailure == "missing" then
@@ -61,7 +65,7 @@ function PackedStore.new(root, json, seed, makeDirectory)
 
   local function commit(revision, session, profile, previousMain, invalidCode, initialize)
     local ok, content = pcall(json.encode, {schema = schema, revision = revision, session = session, profile = profile})
-    local snapshot = ok and decodeSnapshot(json, content)
+    local snapshot = ok and decodeSnapshot(json, content, validateProfile)
     if not snapshot then return nil, invalidCode end
     if initialize and makeDirectory then
       local made, available = pcall(makeDirectory, directory)

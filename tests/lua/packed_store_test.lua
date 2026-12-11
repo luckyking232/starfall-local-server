@@ -33,8 +33,12 @@ local function expectError(expected, result, reason)
   assert(result == nil and reason == expected, tostring(reason) .. " (expected " .. expected .. ")")
 end
 
+local function validateActor(profile)
+  return type(profile.actor) == "table" and math.type(profile.actor.createStamp) == "integer"
+end
+
 local function store()
-  return PackedStore.new(root, json, seed)
+  return PackedStore.new(root, json, seed, nil, validateActor)
 end
 
 local function saved()
@@ -116,6 +120,37 @@ tests["invalid-storage"] = function()
   end
   assert(os.remove(backup))
   expectError("STORAGE_INVALID_PROFILE", current:load())
+end
+
+tests["business-invalid-storage"] = function()
+  local current = saved()
+  local unusable = '{"schema":1,"revision":3,"session":1,"profile":{"actor":{"createStamp":"wrong"}}}'
+  write(main, unusable)
+  local recovered = assert(current:load())
+  assert(recovered.revision == 2 and recovered.session == 0 and recovered.profile.actor.createStamp == 111)
+  write(backup, unusable)
+  expectError("STORAGE_INVALID_PROFILE", current:load())
+  assert(read(main) == unusable and read(backup) == unusable)
+end
+
+tests["business-invalid-save"] = function()
+  saved()
+  local mainBefore, backupBefore = read(main), read(backup)
+  local current = PackedStore.new(root, json, seed, nil, function(profile)
+    if profile.actor == "raise" then error("validator failure") end
+    if profile.actor == "truthy" then return "true" end
+    return validateActor(profile)
+  end)
+  for _, invalid in ipairs({{}, {actor = "raise"}, {actor = "truthy"}}) do
+    expectError("INVALID_PROFILE", current:save(invalid, 3))
+    assert(read(main) == mainBefore and read(backup) == backupBefore)
+  end
+end
+
+tests["business-invalid-seed"] = function()
+  local current = PackedStore.new(root, json, {}, nil, validateActor)
+  expectError("SEED_INVALID", current:load())
+  assert(not io.open(main, "rb") and not io.open(backup, "rb"))
 end
 
 tests["counter-exhausted"] = function()

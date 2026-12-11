@@ -43,7 +43,8 @@ def test_recovery_survives_interruption_and_a_fresh_process(store_root):
 @pytest.mark.parametrize("case", (
     "compare-and-swap", "invalid-profile", "invalid-storage", "counter-exhausted",
     "main-missing", "backup-rename-failure", "write-failure", "flush-failure",
-    "close-failure", "main-open-failure", "read-failure",
+    "close-failure", "main-open-failure", "read-failure", "business-invalid-storage",
+    "business-invalid-save", "business-invalid-seed",
 ))
 def test_store_contract(case, store_root):
     run_lua(case, store_root)

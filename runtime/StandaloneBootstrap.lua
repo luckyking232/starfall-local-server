@@ -17,6 +17,7 @@ local function validProfile(profile)
     and type(profile.scenes) == "table" and type(profile.scenes[1]) == "table"
     and profile.scenes[1].sceneType == ProtoEnum.SCENE_TYPE.MAIN_LINE
 end
+Bootstrap.validProfile = validProfile
 
 local function makeCards(profile)
   local cards, fashions, seen = {}, {}, {}
