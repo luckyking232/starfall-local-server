@@ -25,6 +25,7 @@ python -m tools.build_packed --build --runtime-source-file .local/packed-build/s
 
 ## 协作与验收
 
+- 本次仓库改名、资源上传、干净克隆构建和远端门禁的结果见 [协作工程迁移与复现验收](docs/repository-migration-acceptance.md)。
 - 从 `test` 创建临时分支，经 PR 合入 `test`。验证后再从 `test` 提 PR 到 `main`。操作和功能验收要求见 [协作手册](docs/collaboration.md)。
 - 正式打包与运行结构见 [运行合同](config/runtime-contract.json)。已有 MuMu 验收对应的历史签名包及验证范围见 [原主页验收](docs/standalone-home-acceptance.md)。近期进度见 [STATE.md](STATE.md)。
 - 公开录像来源见 [研究视频索引](docs/research-videos.md)。自有代码采用 [MIT 许可](LICENSE)，署名和游戏素材归属见 [NOTICE](NOTICE)。
