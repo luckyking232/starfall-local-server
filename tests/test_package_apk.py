@@ -270,10 +270,12 @@ class ManifestTests(unittest.TestCase):
 
         for utf8 in (True, False):
             with self.subTest(utf8=utf8):
-                elements = read_binary_elements(rewrite_manifest(binary_xml(utf8=utf8), NEW_PACKAGE, "星落·单机版🌟"))
+                elements = read_binary_elements(
+                    rewrite_manifest(binary_xml(utf8=utf8), NEW_PACKAGE, "星落单机版🌟")
+                )
                 by_tag = {tag: attrs for _, tag, attrs in elements}
                 self.assertEqual(by_tag["manifest"]["package"], NEW_PACKAGE)
-                self.assertEqual(by_tag["application"]["label"], "星落·单机版🌟")
+                self.assertEqual(by_tag["application"]["label"], "星落单机版🌟")
                 self.assertEqual(by_tag["application"]["name"], "com.ano.gshell.AnoApplication")
                 self.assertEqual(by_tag["activity"]["name"], OLD_PACKAGE + ".Splash")
                 self.assertEqual(by_tag["activity"]["taskAffinity"], NEW_PACKAGE)
@@ -407,6 +409,8 @@ class ResourceTableTests(unittest.TestCase):
             with zipfile.ZipFile(output) as archive:
                 manifest = read_binary_elements(archive.read("AndroidManifest.xml"))
                 self.assertEqual(manifest[0][2]["package"], NEW_PACKAGE)
+                application = next(attrs for _, tag, attrs in manifest if tag == "application")
+                self.assertEqual(application["label"], "星落单机版")
                 self.assertEqual(archive.read("resources.arsc")[offset + 12:offset + 268],
                                  NEW_PACKAGE.encode("utf-16-le").ljust(256, b"\0"))
 

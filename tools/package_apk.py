@@ -752,7 +752,7 @@ def main() -> None:
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--package-name", default="dev.fallstar.standalone")
-    parser.add_argument("--label", default="星落·单机版")
+    parser.add_argument("--label", default="星落单机版")
     parser.add_argument("--launcher-class")
     parser.add_argument("--application-class")
     parser.add_argument("--remove-permission", action="append", default=[])
