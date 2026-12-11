@@ -35,3 +35,11 @@
 - 旧260MB探针缺1.442GB原资源卷且重编译6DEX，其失败不能当作完整原包最小改动失败。只读证据`.local/bootstrap-research/REPORT.md`。
 - 下一步：完成构建器评审，安装完整最小探针验证原Unity/xasset启动；再接入自含资源、宿主与本地Lua。
 
+## 实施进展（续）
+
+- Task1 JSON精度/ZIP32边界/压缩载荷断言已修复`af361c9`并经独立复审批准；实际最小探针安装成功，新旧包并存。首启PID2614的精确故障为`UnityPlayer.GetGlViewContentDescription -> getString(0)`，因Manifest新包名与resources.arsc旧包名不一致。正在补资源表包名重写，不能将这次Java异常误报成原生保护终止。
+- Task2宿主`8d20824`，7项桌面检查；MuMu隔离测试包PID2343 `HOST_TEST_PASS initial`、强停后PID2483 `HOST_TEST_PASS reopen`。评审发现前置校验/清单读取失败残留旧ready marker，修复中。
+- Task3实现随`8cf665c`入库（根提交未加--only误收当时暂存8文件，内容已与实现者核对，不改历史）；以后各方提交使用`git commit --only`指定归属。7项Lua行为测试已绿；评审发现登录协议失败未完整释放连接和等待，修复中。
+- 冻结暂存7539文件共4079831747B，全部MD5/size复核一致，逐SHA记录`.local/inputs/staging-sha256.json`。官方MuMu包仍完整，缺卷的是旧260MB试验重包。
+- 尚未满足：新游戏包Unity成功、完整自含资源首次准备、原主页及成员实触、全包断网冷启。不得据组件测试宣称交付完成。
+
