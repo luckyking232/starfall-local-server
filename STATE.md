@@ -1,6 +1,28 @@
 # 星落单 APK 施工状态
 
-最后更新：2026-12-11。阶段：本轮原主页APK及导航修复验收完成；全游戏系统仍在后续范围。
+最后更新：2026-12-11。阶段：原主页APK及导航修复验收完成；当前按用户要求转入多人协作仓库迁移讨论，不继续玩法开发。
+
+## 协作仓库迁移：方案确认中
+
+- 用户要求把当前成果替换发布到 `luckyking232/starfall-local-server`，先 `test` 后 `main`，清理其他远端分支；计划单独建立资源仓库并桥接到主仓库，同时讨论改名。用户明确要求多轮交流敲定，当前先核对和澄清，不执行远端改名、覆盖或删除。
+- 当前成果源码基线为本仓库 `4c4ed44` / `work/standalone-home`；本仓库尚无 remote。旧 `starfall-offline` 仍有未提交工作，迁移不能把未验收功能、账号凭据或个人存档混入发布内容。
+- 远端当前公开、默认分支 `main`。`main`、`test` 均受保护：强制管理员遵守、要求 PR 和 `Foundation checks`、禁止 force push。连接器不能读取保护详情，已用本机已登录 GitHub CLI 只读核实。
+- 额外远端分支为 `archive/legacy-offline-20261211`、`docs/foundation-handoff`、`feature/foundation`、`feature/local-update-bootstrap`。执行清理前保存现有 refs 的本地备份；还未删除任何分支。
+- 可复现缺口：`tools/build.py`、`tools/build_packed.py`、`tools/patch_packed_login.py` 与部分测试仍从兄弟目录 `starfall-offline` 读取工具源码、冻结原包/资源、原版 Lua 和 Android SDK；只推当前跟踪文件加 AB 资源不能让新开发者直接构建。迁移范围须补齐必需依赖并验证干净克隆构建。
+- 资源分类：官方原 APK 1,703,386,193B；暂存目录 7,539 文件 / 4,079,831,747B，其中 PlayerAssets 1,588,042,570B 已在原 APK 中，Bundles 2,491,789,177B。资源仓库应保存去重后的固定构建输入，避免同时提交原卷、展开卷及最终 APK。
+- 资源仓库实际核对：Bundles 7,528 文件，最大 16,902,362B，无超过 50MiB/100MiB 的单文件，可按原文件走普通 Git；原 APK 需单独方案。GitHub 官方文档当前 Free/Pro 含 10GiB LFS 存储及每月 10GiB 下载流量，所有下载计入仓库所有者；全输入约 3.907GiB。
+- 用户已确认名称 `starfall-standalone` 与 `starfall-standalone-assets`，两个仓库均公开，资源全部放 GitHub、优先免费；AB 资源不打包，按原始散文件建立普通 Git 仓库并上传。
+- 原 APK 内仍有 `assets/PlayerAssets/playerassets.assets` 单文件 1,442,004,298B，直接解压也不能令全部文件低于普通 Git 限制。原 APK 整体需无损分段，不能直接作为单个普通 Git 文件上传。GitHub 当前单次 push 上限 2GB，首次资源上传需按依赖顺序分批提交并推送。
+- 官方 APK 是构建输入，当前脚本先校验固定 size/SHA，再读取并保留原六 DEX、38 库和原资源前缀，叠加冻结增量 AB、自有 Lua、身份/权限调整后输出新单机 APK。运行时安装最终单机 APK 即可，不要求官方 App 或原 APK 另行存在。
+- 用户已确认底包采用无损分段、构建前自动还原，沿用现有打包流程；AB 保持散文件。两类输入均使用普通 Git，不使用 LFS 或 Release。现有构建依赖完整底包 SHA 及原压缩载荷，分段方案须在实现后证明还原 size/SHA 与原包相同，并完成构建验证；当前仅讨论，未实施。解包目录方式未采用。
+- 用户已确认桥接采用 Git 子模块：主仓库固定资源仓库某次提交，支持一条命令拉齐。
+- 用户已确认保留旧远端提交历史，追加迁移提交覆盖当前文件；不替换成单机项目单独历史，也不重建初始提交。当前文件换为单机项目后，只保留 `test`、`main` 长期分支，额外四个远端分支按原授权清理。
+- 已从现有本地 `starfall-local-server` 仓库生成完整 Git bundle 备份，路径 `.local/collaboration-migration/backups/starfall-local-server-before-migration.bundle`，2,937,943B，SHA256 `3af8715b778ab200fd6b36ca98e98287ba00be76a02be4f39a20e92a5d9f5439`。GitHub 连接器已重新获取六个远端分支，均与本地 origin refs 一致；另包含本地尚未推送的 test 提交以保留旧工作。`git bundle verify` 返回 is okay / complete history，16 refs；恢复到隔离裸仓库后六个远端头全部匹配，`git fsck --full --no-dangling` 通过。包含旧 foundation tag，没有删除历史标签的授权。
+- 普通沙箱及受控重试均无法连接 127.0.0.1:7688。实际系统代理仍为此地址，端口查询无监听；未修改系统代理，正式大资源上传前需恢复可用代理。
+- 用户已确认今后协作流程：临时功能分支经 PR 到 test、验证后到 main，合并后删除临时分支；test/main 为仅有的长期分支。本次迁移仍按用户要求先 test 后 main。
+- 用户已确认不上传实机参考视频原文件（原目录64文件 / 5,219,583,278B），本次只留参考索引与公开来源。现有主仓库自有代码使用 MIT，原 NOTICE 另列协议研究引用及游戏素材归属，迁移时保留适用署名。
+- 已将所有逐项确认的选择整理为 `docs/superpowers/specs/2026-12-11-collaboration-migration-design.md`，完成范围与一致性自检，准备提交书面审阅。源码/资源实现尚未开始，远端尚未修改；下一步在用户审阅该清单后写实现计划并执行，代理未恢复不妨碍本地整理。
+- 截至本轮没有修改远端内容、分支保护或仓库设置，没有大资源上传，也没有继续开发游戏功能。
 
 ## 当前执行指针
 
