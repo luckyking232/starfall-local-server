@@ -51,8 +51,8 @@
     {
       "path": "VERIFICATION.md",
       "origin": "Public reproduction, full source overlay, or documentation addition",
-      "bytes": 6061,
-      "sha256": "3cfc4cda73f5e4f79429d1ea4d4c051e786b1168afd03a71d7508e8244332529",
+      "bytes": 7218,
+      "sha256": "cf940bd0f43286a64af239f6c23a8b3b3184996383ad301aac2b484fd5d36bda",
       "public_adaptation": false
     },
     {
@@ -120,8 +120,8 @@
     {
       "path": "evidence/cleanroom-verification.json",
       "origin": "Public reproduction, full source overlay, or documentation addition",
-      "bytes": 3750,
-      "sha256": "e28b291e2e0c674785c206d05b2ce54cb287a9020674b282c117d0d861157f1c",
+      "bytes": 4635,
+      "sha256": "e96766e48315feff40d9f066633b26b931835f593e77eb91f7acc17ed9bfee33",
       "public_adaptation": false
     },
     {
@@ -166,8 +166,8 @@
     {
       "path": "reproduction/IMPLEMENTATION.md",
       "origin": "Public reproduction, full source overlay, or documentation addition",
-      "bytes": 16801,
-      "sha256": "1b90b305715fd16a1a73e61947f01ddd89f46679d0f3b7377822b2957f467f11",
+      "bytes": 18273,
+      "sha256": "92d187613d14ddb12d9df8e039eee2f8c183c6ebfa0d8bad0b28abf78dfca8e7",
       "public_adaptation": false
     },
     {
@@ -222,8 +222,8 @@
     {
       "path": "reproduction/reproduce.py",
       "origin": "Public reproduction, full source overlay, or documentation addition",
-      "bytes": 59064,
-      "sha256": "f129ae20c27b1427441741a8029321d3419ceedbcf3c802180b6020fe08d9cae",
+      "bytes": 59063,
+      "sha256": "439771dbea7d9cb575e7c44908a6b39ec5dc98580be14c024fd12feabe6ba56f",
       "public_adaptation": false
     },
     {
@@ -257,8 +257,8 @@
     {
       "path": "reproduction/test_reproduce.py",
       "origin": "Public reproduction, full source overlay, or documentation addition",
-      "bytes": 26326,
-      "sha256": "59353cd09c59ee167c3edbc80cfeab0e7012b0007eecc3c5bea372e50f6a89b9",
+      "bytes": 30495,
+      "sha256": "4ad4243ea1b9c57130dc5f196a555d3ffd5c93e043b3976203f2b0476435625c",
       "public_adaptation": false
     },
     {
@@ -6115,11 +6115,11 @@
       "path": "source/tools/fetch-android-sdk.sh",
       "origin": "committed baseline 6f9bb4d700343a020c208ca7493402beece48c61",
       "source_sha256": "5d345435f093cffcbe07b721fb75169e52a9ac20d1a6e6221c21a36fd577981a",
-      "sha256": "5d345435f093cffcbe07b721fb75169e52a9ac20d1a6e6221c21a36fd577981a",
-      "bytes": 2134,
+      "sha256": "b2882c2386770d74c59b637c8f9c21d53a9e1589b51f9230cdec7ef032e74b02",
+      "bytes": 2234,
       "sanitized": false,
       "source_git_blob": "80e01b39619f6497e95cacf65531a7db887fe888",
-      "public_adaptation": false
+      "public_adaptation": true
     },
     {
       "path": "source/tools/lua_bundle.py",

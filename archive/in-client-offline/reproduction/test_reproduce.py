@@ -2,10 +2,12 @@ import errno
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
 
@@ -69,6 +71,94 @@ def test_stage_requires_validated_work_inputs(tmp_path):
     assert result.returncode != 0
     assert 'run full prepare before staging' in result.stderr
     assert not (work / 'build/device-payload').exists()
+
+
+@pytest.fixture
+def sdk_without_unzip(tmp_path):
+    if sys.platform != 'win32':
+        pytest.skip('requires the frozen Windows JDK and Git Bash')
+    bash = Path(os.environ.get('GIT_BASH', Path(os.environ['ProgramFiles']) / 'Git/bin/bash.exe'))
+    jar = shutil.which('jar')
+    assert bash.is_file() and jar, 'install the locked Git Bash and JDK for the Windows SDK tests'
+    jdk = Path(jar).resolve().parent.parent
+    workspace = tmp_path / 'SDK work with spaces'
+    workspace.mkdir()
+    args = reproduce.parser().parse_args([
+        '--work', str(workspace), '--git-bash', str(bash), '--jdk', str(jdk), 'build-bridge', '--offline',
+    ])
+    work = reproduce.Work(args)
+    allowed = ('uname', 'cygpath', 'dirname', 'mkdir', 'stat', 'sha1sum', 'sha256sum',
+               'awk', 'rm', 'find', 'head', 'mv', 'touch')
+    startup = tmp_path / 'restricted-bash-env.sh'
+    startup.write_text('PATH=/frozen-sdk-test-no-tools\n'
+                       + ''.join(f'hash -p /usr/bin/{tool}.exe {tool}\n' for tool in allowed),
+                       encoding='ascii', newline='\n')
+    work.env['BASH_ENV'] = startup.as_posix()
+    system = work.run(bash, '-c', 'uname -s && command -v cygpath && ! command -v unzip', capture=True)
+    assert b'MINGW' in system or b'MSYS' in system
+    return work, Path(jar).resolve()
+
+
+def test_windows_tool_probe_accepts_git_bash_without_unzip(sdk_without_unzip):
+    work, jar = sdk_without_unzip
+    work.windows_tools(bridge=True)
+    assert work.tools['jar'] == jar
+
+
+@pytest.fixture
+def synthetic_sdk(sdk_without_unzip):
+    work, jar = sdk_without_unzip
+    script = ROOT.parent / 'source/tools/fetch-android-sdk.sh'
+    source = script.read_text(encoding='utf-8')
+    vendor = work.root / 'tools/vendor/android-sdk'
+    archives = vendor / 'archives'
+    archives.mkdir(parents=True)
+    components = {
+        'build-tools_r35_windows.zip': ('android-15/lib/d8.jar', 'build-tools/35.0.0/lib/d8.jar', b'synthetic D8'),
+        'platform-35_r02.zip': ('android-35/android.jar', 'platforms/android-35/android.jar', b'synthetic SDK'),
+    }
+    expected = {}
+    for name, (entry, target, data) in components.items():
+        archive = archives / name
+        with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as output:
+            output.writestr(entry, data)
+        sha1 = reproduce.digest(archive, 'sha1')
+        source, count = re.subn(rf'(\|{re.escape(name)}\|)\d+\|[0-9a-f]{{40}}(\|)',
+                                rf'\g<1>{archive.stat().st_size}|{sha1}\g<2>', source)
+        assert count == 1
+        expected[vendor / target] = data
+    (work.root / 'tools' / script.name).write_text(source, encoding='utf-8', newline='\n')
+    command = (work.args.git_bash, 'tools/fetch-android-sdk.sh', jar)
+    return work, vendor, archives, command, expected
+
+
+def test_sdk_extracts_and_reuses_verified_zip_without_unzip(synthetic_sdk):
+    work, vendor, _, command, expected = synthetic_sdk
+    work.run(*command)
+    assert {path: path.read_bytes() for path in expected} == expected
+    assert not (vendor / '.extract-tmp').exists()
+    marker_paths = list(vendor.glob('*/*/.extracted-*'))
+    assert len(marker_paths) == 2
+    marker_times = {path: path.stat().st_mtime_ns for path in marker_paths}
+    work.run(*command)
+    assert {path: path.stat().st_mtime_ns for path in marker_paths} == marker_times
+
+
+def test_sdk_rejects_wrong_hash_before_extracting_or_replacing_target(synthetic_sdk):
+    work, vendor, archives, command, _ = synthetic_sdk
+    bad = archives / 'build-tools_r35_windows.zip'
+    payload = bytearray(bad.read_bytes())
+    payload[-1] ^= 1
+    bad.write_bytes(payload)
+    existing = vendor / 'build-tools/35.0.0/keep.txt'
+    existing.parent.mkdir(parents=True)
+    existing.write_bytes(b'existing output')
+    with pytest.raises(subprocess.CalledProcessError) as raised:
+        work.run(*command, capture=True)
+    assert '校验失败' in raised.value.output.decode('utf-8')
+    assert existing.read_bytes() == b'existing output'
+    assert not (vendor / '.extract-tmp').exists()
+    assert not list(vendor.glob('*/*/.extracted-*'))
 
 
 def make_capture(tmp_path):

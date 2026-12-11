@@ -496,7 +496,7 @@ class Work:
                     'javac must report 17.0.18')
             self.bash = executable(args.git_bash or os.environ.get('GIT_BASH'),
                                    Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Git/bin/bash.exe')
-            system = self.run(self.bash, '-c', 'uname -s && command -v cygpath && command -v unzip', capture=True)
+            system = self.run(self.bash, '-c', 'uname -s && command -v cygpath', capture=True)
             require(b'MINGW' in system or b'MSYS' in system, 'choose Git for Windows Bash using --git-bash')
             self.env['GIT_BASH'] = str(self.bash)
         if llvm:
@@ -569,7 +569,7 @@ class Work:
             fetch(destination, row['url'], sources, offline=self.args.offline, size=row['size'],
                   sha256=row['sha256'], proxy=True)
         self.check_removal_targets(*SDK_REMOVALS)
-        self.run(self.bash, 'tools/fetch-android-sdk.sh')
+        self.run(self.bash, 'tools/fetch-android-sdk.sh', self.tools['jar'])
         self.checked('companion/app/src/main/assets/bridge_tls.p12')
         self.checked('tools/vendor/keystore/bridge.keystore')
         self.run(self.bash, 'tools/make-bridge-cert.sh')

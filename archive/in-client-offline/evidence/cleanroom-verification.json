@@ -117,5 +117,31 @@
     "Arena candidate and WorldBoss WIP full suites not rerun",
     "First non-root import and no-network cold start remain unverified",
     "Full game implementation is incomplete; missing original rules remain suspended"
-  ]
+  ],
+  "subsequent_sdk_portability": {
+    "cause": "Hosted Git for Windows 2.56.1 omitted unzip; uname and cygpath succeeded.",
+    "diagnostic_ci_run": 48704856313,
+    "selected_tool": "Pinned JDK jar; absolute executable passed by reproduce.py",
+    "reproduction_entry_sha256": "439771dbea7d9cb575e7c44908a6b39ec5dc98580be14c024fd12feabe6ba56f",
+    "sdk_script_sha256": "b2882c2386770d74c59b637c8f9c21d53a9e1589b51f9230cdec7ef032e74b02",
+    "focused_regression": {
+      "red_failed": 2,
+      "red_passed": 1,
+      "green_passed": 3
+    },
+    "root_full_entry_regression": {
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 39.69
+    },
+    "fresh_no_unzip_build": {
+      "exit_code": 0,
+      "bridge_sha256": "a3f24ef4c56379b7b3ec274c1e5968472fb0890d22f83da7e7649edc558c9e67",
+      "build_tools_files_verified": 169,
+      "platform_files_verified": 11162,
+      "input_zip_hashes_unchanged": true
+    },
+    "game_lua_java_host_tests_and_overlays_unchanged": true
+  }
 }

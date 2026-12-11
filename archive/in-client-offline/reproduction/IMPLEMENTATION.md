@@ -1,6 +1,6 @@
 # 旧工程复现
 
-复现入口使用 Windows x64、Python 3.13.5、Lua/luac 5.4.8、Git for Windows Bash、JDK 17.0.18 和 llvm-mingw 20261020。下载地址、版本和 SHA-256 见 [toolchain.json](toolchain.json)。Google Android SDK ZIP 按旧工程 [vendor-manifest.json](../source/tools/vendor-manifest.json) 固定。此次用 Microsoft OpenJDK 17.0.18+8 验证，工具锁另提供同版 Temurin 的官方 ZIP。Linux、macOS 和 WSL 的伴侣构建未验证。
+复现入口使用 Windows x64、Python 3.13.5、Lua/luac 5.4.8、Git for Windows Bash、JDK 17.0.18 和 llvm-mingw 20261020。下载地址、版本和 SHA-256 见 [toolchain.json](toolchain.json)。Google Android SDK ZIP 按旧工程 [vendor-manifest.json](../source/tools/vendor-manifest.json) 固定，校验后由同一套 JDK 的 `jar` 解包。此次用 Microsoft OpenJDK 17.0.18+8 验证，工具锁另提供同版 Temurin 的官方 ZIP。Linux、macOS 和 WSL 的伴侣构建未验证。
 
 ## 从干净克隆执行
 
@@ -72,6 +72,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Device material preparation failed' }
 - 复审剩余两项用 `& 'build/repro-locked-python/Scripts/python.exe' -X utf8 -B -m pytest -q -p no:cacheprovider --basetemp=build/repro-rereview-red archive/in-client-offline/reproduction/test_reproduce.py -k 'keeps_documented_nested or preserves_capture_in_bootstrap or copy_fallback' --tb=short` 重现，4 项失败、1 项通过。失败证据包括 `headless_compat.lua` 名下的合成采集体被引导过程覆写，以及原生 `ctypes.WinError(1)` 和 `ctypes.WinError(50)` 未回退。修复后以 `--basetemp=build/repro-rereview-green` 重跑同一筛选，5 项通过。普通 `EINVAL` 抛出，既有目标仍由独占创建保护。
 - 使用复审测试创建的 work 根，再直接调用 `& 'build/repro-locked-python/Scripts/python.exe' -X utf8 -B archive/in-client-offline/reproduction/reproduce.py --work build/repro-rereview-green/test_archive_import_preserves_0/work import-existing-archive --archive build/repro-rereview-green/test_archive_import_preserves_0/work/build/repro-support --output build/private-import-probe/StarfallOffline/archive`。退出 0，三份导出均逐 SHA-256 匹配原采集体。其中 `headless_compat.lua` 的前后 SHA-256 均为 `17bff11f88f4e0d66ed580e847a2b1f3b88da9eb7a0a2df03bd84b8efa7493b6`。
 - 受控权限执行 `& 'build/repro-locked-python/Scripts/python.exe' -X utf8 -B -m pytest -q -p no:cacheprovider --basetemp=build/repro-rereview-full archive/in-client-offline/reproduction/test_reproduce.py --tb=short`，完整入口回归 57 项通过，0 项跳过，35.15 秒。
+- GitHub Windows 镜像的 Git for Windows 2.56.1 诊断输出了 MINGW 和 `/usr/bin/cygpath`，查找 `unzip` 时退出 1。用本机真实 Git Bash 和不含 `unzip` 的受限 PATH 执行 `& 'build/repro-locked-python/Scripts/python.exe' -X utf8 -B -m pytest -q -p no:cacheprovider --basetemp=build/repro-sdk-ci-red archive/in-client-offline/reproduction/test_reproduce.py -k 'without_unzip or wrong_hash_before_extracting' --tb=short`，工具探针和合成 ZIP 解包分别退出 1、127，故意篡改 ZIP 的校验测试通过。修复后用 `--basetemp=build/repro-sdk-ci-green` 重跑同一筛选，3 项通过。以 `--basetemp=build/repro-sdk-ci-full` 运行该文件全部用例，60 项通过，0 项跳过，40.49 秒。
+- 本机再用只包含所需 Bash 工具和同一套 JDK 的 PATH，运行 `reproduce.py --work "build/repro SDK CI bridge" --git-bash "C:/Program Files/Git/bin/bash.exe" --jdk "C:/Program Files/Microsoft/jdk-17.0.18.8-hotspot" --sdk-cache "build/portable legacy/tools/vendor/android-sdk/archives" build-bridge --offline`。工作根首次按发布清单物化，读取已有缓存，生成新的本地签名并构建成功。两份输入 ZIP 的 SHA-256 前后一致，实际提取的 Build Tools 169 项与 Android 平台 11,162 项逐字节匹配 ZIP。伴侣包名为 `dev.fallstar.offline.bridge`，APK SHA-256 为 `a3f24ef4c56379b7b3ec274c1e5968472fb0890d22f83da7e7649edc558c9e67`。
 - 实机初装、VPN 自检、原 UI 冷启、刚生成的合成种子和历史内置离线功能在当前设备上的交互需要各自的设备证据。本次任务未启动 ADB，未读真实私档。
 
 ## 变更文件

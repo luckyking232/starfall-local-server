@@ -8,6 +8,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VENDOR="$ROOT/tools/vendor/android-sdk"
 ARCHIVES="$VENDOR/archives"
 BASE_URL="https://dl.google.com/android/repository"
+sdk_jar=jar
+if (( $# )); then
+  sdk_jar="$(cygpath -au "$1")"
+fi
 
 # name|url-file|size|sha1|dest-dir
 COMPONENTS=(
@@ -42,7 +46,10 @@ for entry in "${COMPONENTS[@]}"; do
   tmp_extract="$VENDOR/.extract-tmp"
   rm -rf "$tmp_extract"
   mkdir -p "$tmp_extract"
-  unzip -q "$archive" -d "$tmp_extract"
+  (
+    cd "$tmp_extract"
+    "$sdk_jar" xf "$(cygpath -w "$archive")"
+  )
   # 压缩包内只有一个顶层目录（如 android-15），将其移动到目标位置
   top="$(find "$tmp_extract" -mindepth 1 -maxdepth 1 | head -1)"
   rm -rf "$target"
