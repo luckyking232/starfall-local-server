@@ -131,7 +131,7 @@ function Bootstrap.install(store, trace)
   local waiter = require("MsgWaiter")
   local codes = ProtoEnum.RET_CODE
   local replies, generation, starting, skipAutoLogin = nil, 0, false, false
-  local loginWorker
+  local loginWorker, retryGeneration
 
   local function warn(reason)
     trace(reason)
@@ -141,6 +141,7 @@ function Bootstrap.install(store, trace)
   local function discardAttempt()
     generation = generation + 1
     replies, starting = nil, false
+    retryGeneration = nil
     net.isConnect = false
   end
 
@@ -250,7 +251,7 @@ function Bootstrap.install(store, trace)
   end
 
   local function beginLogin(current)
-    local snapshot, failure = store:load()
+    local snapshot, failure = store:load(function() return current == generation end)
     if current ~= generation then return end
     if not snapshot then return failLogin(failure) end
     if not validProfile(snapshot.profile) then return failLogin("INVALID_PROFILE") end
@@ -296,29 +297,41 @@ function Bootstrap.install(store, trace)
     end
   end
 
-  local function startLogin()
-    if loginWorker or net.IsConnect() then return end
+  local function startLogin(manual)
+    if net.IsConnect() then return end
+    if loginWorker then
+      if manual == true and loginWorker.generation ~= generation then retryGeneration = generation end
+      return
+    end
     skipAutoLogin = false
     waiter.ShowWaitingWindow()
     local current = generation
     local worker = coroutine.create(function() beginLogin(current) end)
-    loginWorker = worker
+    local active = {thread = worker, generation = current}
+    loginWorker = active
     local function advance()
-      if loginWorker ~= worker then return end
-      local ok, delay = coroutine.resume(worker)
+      if loginWorker ~= active then return end
+      local ok, delay = coroutine.resume(active.thread)
+      if ok and coroutine.status(active.thread) ~= "dead" then
+        LeanTween.delayedCall(delay, advance):setIgnoreTimeScale(true)
+        return
+      end
+      loginWorker = nil
       if not ok then
-        loginWorker = nil
-        trace("login-worker-error " .. debug.traceback(worker, tostring(delay)))
+        trace("login-worker-error " .. debug.traceback(active.thread, tostring(delay)))
         if current == generation then
           if starting then abortStartup("本地登录初始化失败") else failLogin("本地档案读取失败") end
         end
-      elseif coroutine.status(worker) == "dead" then
-        loginWorker = nil
-      else
-        LeanTween.delayedCall(delay, advance):setIgnoreTimeScale(true)
       end
+      local shouldRetry = retryGeneration == generation
+      retryGeneration = nil
+      if shouldRetry then startLogin(true) end
     end
     advance()
+  end
+
+  local function manualLogin()
+    startLogin(true)
   end
 
   local transitionIn = UIUtil.ChangeLoginScreenEffectIn
@@ -349,8 +362,8 @@ function Bootstrap.install(store, trace)
   LoginMgr.Register = function() warn("单机版已内置本地账号") end
   LoginMgr.OpenBugReport = function() warn("单机版无在线反馈服务") end
   LoginMgr.OpenUserCenter = function() warn("单机版无在线用户中心") end
-  loginWindow.UpdateLogin = startLogin
-  loginWindow.ClickEnterGame = startLogin
+  loginWindow.UpdateLogin = manualLogin
+  loginWindow.ClickEnterGame = manualLogin
   loginWindow.OnShowAnimationEnd = function()
     LoginMgr.canTouch = true
     if not skipAutoLogin then startLogin() end

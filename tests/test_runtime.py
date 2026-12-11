@@ -34,8 +34,8 @@ def test_runtime(case, tmp_path):
 
 
 @pytest.mark.parametrize("case", ("store-commit", "store-ack-error", "store-ack-timeout", "store-ack-mismatch",
-                                  "store-late-ack", "store-ack-io", "store-response-mismatch", "store-request-io",
-                                  "store-in-flight"))
+                                  "store-late-ack", "store-ack-read-crossed", "store-ack-io",
+                                  "store-response-mismatch", "store-request-io", "store-in-flight"))
 def test_file_bridge(case, tmp_path):
     stage_runtime(tmp_path)
     if case == "store-request-io":
@@ -61,3 +61,10 @@ def test_home_after_lua_process_restart(tmp_path):
 def test_cancelled_store_wait_cannot_finish_old_login(tmp_path):
     stage_runtime(tmp_path)
     run_case("cancel-bridge", tmp_path)
+
+
+@pytest.mark.parametrize("case", ("recovery-missing", "recovery-old-pid", "recovery-old-start", "recovery-float-pid",
+                                  "recovery-timeout", "recovery-cancel"))
+def test_bridge_recovery_before_first_request(case, tmp_path):
+    stage_runtime(tmp_path)
+    run_case(case, tmp_path)

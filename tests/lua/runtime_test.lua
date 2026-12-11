@@ -42,8 +42,27 @@ local stored = Json.decode(Json.encode(seed))
 local bridgePath = persistent .. "/StarfallStandalone/"
 local requestPath = bridgePath .. "bridge-request.json"
 local ackPath = bridgePath .. "bridge-ack.json"
+local readyPath = bridgePath .. "bridge-ready.json"
 local responsePath = bridgePath .. "bridge-response.json"
+local processStatPath = persistent .. "/fixture-proc-self-stat"
 local fixtureState = persistent .. "/fixture-state.json"
+local inRecovery = case:match("^recovery%-") ~= nil
+local process = {pid = case == "restart" and 18347 or 18346, processStart = "9007199254740993"}
+-- Linux's comm can include spaces and several unmatched parentheses.
+write(processStatPath, process.pid .. " (Unity ) ( render) thread) S " .. string.rep("0 ", 18)
+  .. process.processStart .. " 0\n")
+local function publishReady(pid, start)
+  write(readyPath, Json.encode({pid = pid or process.pid, processStart = start or process.processStart}))
+end
+if case == "recovery-old-pid" then
+  publishReady(process.pid - 1)
+elseif case == "recovery-old-start" then
+  publishReady(nil, "9007199254740992")
+elseif case == "recovery-float-pid" then
+  write(readyPath, ('{"pid":%d.0,"processStart":"%s"}'):format(process.pid, process.processStart))
+elseif not inRecovery then
+  publishReady()
+end
 local previousCreateStamp, previousRequestId
 if case == "restart" then
   local saved = Json.decode(read(fixtureState))
@@ -75,11 +94,41 @@ local function dispatch(req)
 end
 
 local clock, ticks, lastRequestId, pending = 0, 0, previousRequestId, nil
+local bootstrapOpens, readyScheduled = 0, false
+local realOpen = io.open
+local crossedAckDeadline = false
+function io.open(path, mode)
+  local file, failure, code = realOpen(path == "/proc/self/stat" and processStatPath or path, mode)
+  if file and case == "store-ack-read-crossed" and path == ackPath and mode == "rb" and not crossedAckDeadline then
+    return {
+      read = function(_, format)
+        local data = file:read(format)
+        clock = clock + 6
+        crossedAckDeadline = true
+        return data
+      end,
+      close = function() return file:close() end,
+    }
+  end
+  return file, failure, code
+end
 local firstNonce
 local function hostTick(delay)
   assert(delay > 0, "the bridge must wait between polls")
   clock, ticks = clock + delay, ticks + 1
-  if pending then
+  if inRecovery and not readyScheduled then
+    assert(not io.open(requestPath, "rb"), "the bridge published a request before current-process readiness")
+    assert(not io.open(bridgePath .. "bridge-request.pending", "rb"), "the bridge staged a request before readiness")
+    if case == "recovery-timeout" then
+      clock = clock + 30
+    elseif case == "recovery-missing" and ticks == 1 then
+      clock = clock + 100
+    elseif bootstrapOpens == 1 and ticks >= 4 then
+      publishReady()
+      readyScheduled = true
+    end
+  end
+  if pending and (case ~= "cancel-bridge" or #dispatches > 1 or ticks >= 5) then
     local id = pending.id
     if case == "store-commit" then write(responsePath, Json.encode(pending)) end
     if case == "store-ack-error" then
@@ -117,7 +166,11 @@ end
 local userWarnings = {}
 CS = {
   UnityEngine = {
-    Application = {persistentDataPath = persistent},
+    Application = {persistentDataPath = persistent, OpenURL = function(uri)
+      assert(uri == "dev.fallstar.standalone://bootstrap")
+      bootstrapOpens = bootstrapOpens + 1
+      assert(bootstrapOpens == 1, "the same process opened the bootstrap again")
+    end},
     Time = setmetatable({}, {__index = function(_, name)
       assert(name == "realtimeSinceStartup")
       return clock
@@ -171,10 +224,10 @@ elseif case:match("^store%-") then
     local result, err = guarded:load()
     assert(result and result.profile.actor.uin == 10001, tostring(err))
     assert(#dispatches == 1 and ticks == 2)
-  elseif case == "store-late-ack" then
+  elseif case == "store-late-ack" or case == "store-ack-read-crossed" then
     local late = startStore(function(delay)
       hostTick(delay)
-      if ticks == 2 then clock = clock + 6 end
+      if case == "store-late-ack" and ticks == 2 then clock = clock + 6 end
     end)
     local result, err = late:load()
     assert(Json.decode(read(ackPath)).id == lastRequestId, "the late acknowledgment was not published")
@@ -367,11 +420,35 @@ if case == "cancel-bridge" then
   table.remove(queue, 1)()
   assert(#dispatches == 1 and dispatches[1] == "load")
   LoginMgr.StopGame()
-  drain()
   assert(session == 0 and #dispatches == 1 and beginHome == 0 and not waiting and not Net.IsConnect())
   loginWindow.ClickEnterGame()
+  LoginMgr.StopGame()
+  loginWindow.ClickEnterGame()
+  loginWindow.ClickEnterGame()
+  assert(#dispatches == 1 and session == 0, "the new attempt published before the old request completed")
   drain()
   assert(session == 1 and beginHome == 1 and not waiting and ActorData.GetUin() == 10001)
+  assert(table.concat(dispatches, ",") == "load,load,save,beginSession", "manual retry did not run exactly once")
+elseif inRecovery then
+  loginWindow.OnShowAnimationEnd()
+  assert(bootstrapOpens == 1, "original Unity recovery must start NativeActivity when its marker is missing or stale")
+  assert(not io.open(requestPath, "rb"))
+  if case == "recovery-cancel" then
+    table.remove(queue, 1)()
+    LoginMgr.StopGame()
+    drain()
+    assert(session == 0 and #dispatches == 0 and beginHome == 0 and not waiting)
+    loginWindow.ClickEnterGame()
+  end
+  drain()
+  assert(bootstrapOpens == 1)
+  if case == "recovery-timeout" then
+    assert(clock >= 120 and session == 0 and #dispatches == 0 and beginHome == 0 and not waiting and not Net.IsConnect())
+    assert(read(bridgePath .. "diagnostics/lua.log"):find("BRIDGE_READY_TIMEOUT", 1, true))
+  else
+    assert(session == 1 and beginHome == 1 and not waiting and ActorData.GetUin() == 10001)
+    assert(table.concat(dispatches, ",") == "load,save,beginSession")
+  end
 elseif failedLogin then
   loginWindow.OnShowAnimationEnd()
   drain()
@@ -424,6 +501,7 @@ else
   CardMgr.InitData(card.cardId)
   assert(CardMgr.cardInfoData == card and CardMgr.CardGradeUpData and CardMgr.cardLevelUpCostData and CardMgr.cardQualityUpData)
   assert(CS.SDKManager.Instance.UseSDK == false and CS.xasset.Assets.Updatable == false)
+  assert(bootstrapOpens == 0, "same-process readiness should skip the recovery URI")
   assert(session == (case == "restart" and 2 or 1))
   if case == "refusal" then
     local errors = 0
