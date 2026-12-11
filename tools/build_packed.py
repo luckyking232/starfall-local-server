@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -95,6 +96,18 @@ def login_stub(runtime_size: int) -> bytes:
     if len(source) > STUB_SIZE:
         raise ValueError("APK Lua loader exceeds the original TextAsset slot")
     return source.ljust(STUB_SIZE, b" ")
+
+
+def validated_login_bundle(original: bytes, runtime_size: int, override: Path | None) -> bytes:
+    if __package__:
+        from .patch_packed_login import encode_packed_login
+    else:
+        from patch_packed_login import encode_packed_login
+
+    expected, _ = encode_packed_login(original, login_stub(runtime_size))
+    if override is not None and override.read_bytes() != expected:
+        raise ValueError("external override must match the canonical patched Lua bundle byte for byte")
+    return expected
 
 
 def runtime_extra() -> bytes:
@@ -229,32 +242,6 @@ print(json.dumps(rows))
 """
 
 
-LEGACY_PATCH = """
-import sys
-from pathlib import Path
-from tools.original_lua_bundle import patch_login_bundle
-from tools.lz4opt import fit_to_size
-source, output, stub = map(Path, sys.argv[1:])
-patch_login_bundle(source.read_bytes(), stub.read_bytes(), output=output, compressor=fit_to_size)
-"""
-
-
-VERIFY_STUB = """
-import sys
-from pathlib import Path
-from tools.lua_bundle import _find_text_asset, _script_hashes, load_environment, script_from_value
-original, revised, stub = map(Path, sys.argv[1:])
-source, target = [load_environment(path.read_bytes()) for path in (original, revised)]
-name = 'LoginScriptList.lua'
-if script_from_value(_find_text_asset(target, name)[1].m_Script) != stub.read_bytes():
-    raise ValueError('patched LoginScriptList does not match the generated stub')
-if _script_hashes(source, excluded={name}) != _script_hashes(target, excluded={name}):
-    raise ValueError('patched bundle changed another Lua asset')
-if source.file.dataflags != target.file.dataflags:
-    raise ValueError('patched bundle changed UnityFS data flags')
-"""
-
-
 def catalog_files(version_bytes: bytes) -> dict[str, tuple[int, str]]:
     version = build.read_json(version_bytes)
     entries = {}
@@ -271,7 +258,7 @@ def catalog_files(version_bytes: bytes) -> dict[str, tuple[int, str]]:
 
 
 def pack_contents(source: zipfile.ZipFile, path: Path, original_md5: str, stage_root: Path,
-                  staged: dict, sizes: dict, patched: Path) -> tuple[dict, list[dict]]:
+                  staged: dict, sizes: dict, patched: bytes) -> tuple[dict, list[dict]]:
     sha = hashlib.sha256()
 
     class PackWriter:
@@ -292,11 +279,14 @@ def pack_contents(source: zipfile.ZipFile, path: Path, original_md5: str, stage_
         for key, size in sorted(sizes.items()):
             name = f"Bundles/{key}.bundle"
             original_size, original_md5 = staged[name]
-            bundle_path = patched if key == stub_key else build.input_path(stage_root / name, name, within=stage_root)
             offset = stream.tell() + UNITYFS_OFFSET
             try:
-                with bundle_path.open("rb") as raw:
-                    payload = copy_payload(raw, output, size, None if key == stub_key else original_md5, unityfs=True)
+                if key == stub_key:
+                    payload = copy_payload(io.BytesIO(patched), output, size, None, unityfs=True)
+                else:
+                    bundle_path = build.input_path(stage_root / name, name, within=stage_root)
+                    with bundle_path.open("rb") as raw:
+                        payload = copy_payload(raw, output, size, original_md5, unityfs=True)
             except ValueError as error:
                 raise ValueError(f"{name}: {error}") from error
             resource_inventory.append({"key": key, "offset": offset, "originalSize": original_size,
@@ -356,34 +346,18 @@ def prepare(source_path: Path, stage_root: Path, output_dir: Path, runtime: byte
 
         stub_key = Path(build.STUB_RESOURCE).stem
         official_lua = build.input_path(stage_root / build.STUB_RESOURCE, "original frozen Lua bundle", within=stage_root)
-        lua_size, _, lua_md5, _ = build.hash_file(official_lua, with_md5_crc=True)
-        if lua_size != required[stub_key] or lua_md5 != stub_key:
+        official_lua_bytes = official_lua.read_bytes()
+        if len(official_lua_bytes) != required[stub_key] or md5_bytes(official_lua_bytes) != stub_key:
             raise ValueError("original frozen Lua bundle failed size or MD5 verification")
-        with tempfile.TemporaryDirectory(dir=output_dir) as scratch:
-            stub_path = Path(scratch) / "login-stub.lua"
-            stub_path.write_bytes(login_stub(len(runtime)))
-            if patched_bundle is None:
-                patched_bundle = Path(scratch) / "packed-lua.bundle"
-                try:
-                    old_tool(LEGACY_PATCH, str(official_lua), str(patched_bundle), str(stub_path))
-                except ValueError as original_error:
-                    try:
-                        if __package__:
-                            from .patch_packed_login import patch_packed_login
-                        else:
-                            from patch_packed_login import patch_packed_login
-                    except ModuleNotFoundError:
-                        raise original_error from None
-                    patch_packed_login(official_lua.read_bytes(), stub_path.read_bytes().rstrip(b" "), output=patched_bundle)
-            old_tool(VERIFY_STUB, str(official_lua), str(patched_bundle), str(stub_path))
-            required[stub_key] = patched_bundle.stat().st_size
-            original_size = source.getinfo(PACK_ASSET).file_size
-            original_expected, original_md5 = rows["PlayerAssets/playerassets.assets"]
-            if original_size != original_expected:
-                raise ValueError("source APK original pack size differs from the staged manifest")
-            index, expected_pack_size = extend_offsets(config, original_size, required)
-            pack_path = output_dir / "playerassets.assets"
-            pack, resource_inventory = pack_contents(source, pack_path, original_md5, stage_root, staged, required, patched_bundle)
+        patched_bytes = validated_login_bundle(official_lua_bytes, len(runtime), patched_bundle)
+        required[stub_key] = len(patched_bytes)
+        original_size = source.getinfo(PACK_ASSET).file_size
+        original_expected, original_md5 = rows["PlayerAssets/playerassets.assets"]
+        if original_size != original_expected:
+            raise ValueError("source APK original pack size differs from the staged manifest")
+        index, expected_pack_size = extend_offsets(config, original_size, required)
+        pack_path = output_dir / "playerassets.assets"
+        pack, resource_inventory = pack_contents(source, pack_path, original_md5, stage_root, staged, required, patched_bytes)
         if pack["size"] != expected_pack_size:
             raise ValueError("packed output size differs from offset table")
         with atomic_output(output_dir / "playerassets.json") as index_output:
@@ -453,7 +427,7 @@ def main() -> None:
     parser.add_argument("--source", type=Path, default=build.PRODUCTION_INPUTS.source)
     parser.add_argument("--stage-root", type=Path, default=build.PRODUCTION_INPUTS.stage_root)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--patched-lua-bundle", type=Path)
+    parser.add_argument("--patched-lua-bundle", type=Path, help="require an external bundle to match the generated bytes")
     args = parser.parse_args()
     try:
         runtime = args.runtime_source_file.read_bytes()

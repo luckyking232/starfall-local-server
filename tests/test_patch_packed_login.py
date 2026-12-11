@@ -1,5 +1,7 @@
 import hashlib
 import struct
+import subprocess
+import sys
 from pathlib import Path
 
 import lz4.block
@@ -104,3 +106,19 @@ def test_round_trip_frozen_bundle_with_longer_compressed_block(tmp_path):
     assert result["patched_bytes"] == len(patched)
     assert result["patched_sha256"] == hashlib.sha256(patched).hexdigest()
     assert result["unchanged_assets"] == 13718
+
+
+@pytest.mark.skipif(not ORIGINAL.is_file(), reason="the frozen source bundle is not present")
+def test_direct_patcher_script_works_outside_the_repository(tmp_path):
+    pytest.importorskip("UnityPy")
+    script = Path(__file__).resolve().parents[1] / "tools/patch_packed_login.py"
+    stub = tmp_path / "stub.lua"
+    stub.write_bytes(SOURCE)
+    output = tmp_path / "candidate.bundle"
+
+    result = subprocess.run([sys.executable, "-B", str(script), "--input", str(ORIGINAL),
+                             "--stub", str(stub), "--output", str(output)],
+                            cwd=tmp_path, capture_output=True, text=True, check=False)
+
+    assert result.returncode == 0, result.stderr
+    assert output.read_bytes()[:32] == ORIGINAL.read_bytes()[:32]

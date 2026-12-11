@@ -3,11 +3,15 @@ import io
 import json
 import shutil
 import subprocess
+import sys
 import zipfile
 
 import pytest
 
 from tools import build_packed as packed
+
+
+ORIGINAL = packed.build.PRODUCTION_INPUTS.stage_root / packed.build.STUB_RESOURCE
 
 
 def config(rows):
@@ -120,3 +124,75 @@ def test_runtime_position_survives_android_zipalign_and_signing(tmp_path):
         "--v2-signing-enabled", "true", "--v3-signing-enabled", "true", "--out", str(signed), str(aligned))
     run(java, "-jar", str(signer), "verify", "--min-sdk-version", "23", str(signed))
     assert packed.verify_runtime_entry(signed, runtime) == 128
+
+
+@pytest.fixture(scope="module")
+def login_bundle_fixture(tmp_path_factory):
+    from tools.patch_packed_login import patch_packed_login
+
+    if not ORIGINAL.is_file():
+        pytest.skip("the frozen source bundle is not present")
+    pytest.importorskip("UnityPy")
+    original = ORIGINAL.read_bytes()
+    runtime_size = 28945
+    path = tmp_path_factory.mktemp("canonical-login") / "canonical.bundle"
+    patch_packed_login(original, packed.login_stub(runtime_size), output=path)
+    return original, runtime_size, path.read_bytes()
+
+
+@pytest.mark.parametrize("position", [0, 84, -1])
+def test_external_login_override_must_match_the_entire_expected_bundle(position, login_bundle_fixture, tmp_path):
+    original, runtime_size, canonical = login_bundle_fixture
+    alternative = bytearray(canonical)
+    alternative[position] ^= 1
+    source = tmp_path / "override.bundle"
+    source.write_bytes(alternative)
+
+    with pytest.raises(ValueError, match="canonical patched Lua bundle"):
+        packed.validated_login_bundle(original, runtime_size, source)
+
+
+def test_verified_override_is_packed_even_if_source_is_swapped(login_bundle_fixture, tmp_path):
+    original, runtime_size, canonical = login_bundle_fixture
+    source = tmp_path / "override.bundle"
+    source.write_bytes(canonical)
+
+    class SwappedSource:
+        def read_bytes(self):
+            before = source.read_bytes()
+            source.write_bytes(b"unverified replacement")
+            return before
+
+    pinned = packed.validated_login_bundle(original, runtime_size, SwappedSource())
+    assert pinned == canonical
+    apk_path = tmp_path / "input.apk"
+    prefix = b"x" * 32 + b"UnityFS\x00stub"
+    with zipfile.ZipFile(apk_path, "w") as archive:
+        archive.writestr(packed.PACK_ASSET, prefix)
+    key = ORIGINAL.stem
+    output = tmp_path / "playerassets.assets"
+    with zipfile.ZipFile(apk_path) as archive:
+        pack, inventory = packed.pack_contents(archive, output, hashlib.md5(prefix).hexdigest(), tmp_path,
+                                               {packed.build.STUB_RESOURCE: (len(original), key)},
+                                               {key: len(pinned)}, pinned)
+
+    assert source.read_bytes() == b"unverified replacement"
+    assert output.read_bytes() == prefix + canonical
+    assert pack["size"] == len(prefix) + len(canonical)
+    assert inventory[0]["sha256"] == hashlib.sha256(canonical).hexdigest()
+
+
+def test_direct_builder_import_can_encode_the_frozen_bundle(tmp_path, login_bundle_fixture):
+    _, runtime_size, canonical = login_bundle_fixture
+    code = """
+import hashlib, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from build_packed import validated_login_bundle
+print(hashlib.sha256(validated_login_bundle(Path(sys.argv[2]).read_bytes(), int(sys.argv[3]), None)).hexdigest())
+"""
+    result = subprocess.run([sys.executable, "-P", "-B", "-c", code,
+                             str(packed.build.ROOT / "tools"), str(ORIGINAL), str(runtime_size)],
+                            cwd=tmp_path, capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == hashlib.sha256(canonical).hexdigest()

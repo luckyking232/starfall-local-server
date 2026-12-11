@@ -8,6 +8,7 @@ import importlib
 import json
 import os
 import struct
+import sys
 import tempfile
 from pathlib import Path
 
@@ -25,10 +26,13 @@ LOGIN_ASSET = "LoginScriptList.lua"
 
 
 def _reference_tools():
+    project = Path(__file__).resolve().parents[1]
+    if not __package__ and str(project) not in sys.path:
+        sys.path.insert(0, str(project))
     from tools import __path__ as tools_path
 
     # Use the sibling checkout's existing resource reader and UnityCN encoder.
-    reference_path = str(Path(__file__).resolve().parents[2] / "starfall-offline" / "tools")
+    reference_path = str(project.parent / "starfall-offline" / "tools")
     if reference_path not in tools_path:
         tools_path.append(reference_path)
     return importlib.import_module("tools.original_lua_bundle")
@@ -106,8 +110,8 @@ def _write_output(output: Path, data: bytes) -> None:
             pending.unlink(missing_ok=True)
 
 
-def patch_packed_login(original: bytes, source: bytes, *, output: Path) -> dict:
-    """Store a Lua source snippet in the original slot and publish a verified bundle."""
+def encode_packed_login(original: bytes, source: bytes) -> tuple[bytes, dict]:
+    """Return a verified UnityFS bundle with a Lua snippet in the original slot."""
     if not source.strip() or len(source) > 193 or b"\0" in source or source.startswith(b"\x1bLua"):
         raise ValueError("login loader must be plain Lua source within 193 bytes")
     source.decode("utf-8")
@@ -147,8 +151,7 @@ def patch_packed_login(original: bytes, source: bytes, *, output: Path) -> dict:
     if new_login != (old_login[0], stub):
         raise ValueError("login script does not match the source after UnityPy readback")
 
-    _write_output(Path(output), patched)
-    return {
+    return patched, {
         "original_sha256": original_sha,
         "patched_sha256": hashlib.sha256(patched).hexdigest(),
         "original_bytes": len(original),
@@ -160,6 +163,13 @@ def patch_packed_login(original: bytes, source: bytes, *, output: Path) -> dict:
         "script": LOGIN_ASSET,
         "script_bytes": len(stub),
     }
+
+
+def patch_packed_login(original: bytes, source: bytes, *, output: Path) -> dict:
+    """Publish the verified login bundle atomically."""
+    patched, report = encode_packed_login(original, source)
+    _write_output(Path(output), patched)
+    return report
 
 
 def main() -> int:
