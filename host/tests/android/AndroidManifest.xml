@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.fallstar.standalone.hosttest" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="31" />
+    <application android:name="dev.fallstar.standalone.StandaloneApplication"
+        android:label="Starfall host test" android:allowBackup="false">
+        <activity android:name="dev.fallstar.standalone.BridgeTestActivity" android:exported="true" />
+    </application>
+</manifest>

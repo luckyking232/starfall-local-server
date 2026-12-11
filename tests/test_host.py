@@ -1,0 +1,81 @@
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import zipfile
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = "dev/fallstar/standalone"
+SOURCE = ROOT / "host/src" / PACKAGE
+JAVA_TEST = ROOT / "host/tests/jvm" / PACKAGE / "ResourcePreparerTest.java"
+SDK = Path(os.environ.get("STARFALL_ANDROID_SDK", ROOT.parent / "starfall-offline/tools/vendor/android-sdk"))
+TOOLS = SDK / "build-tools/35.0.0"
+
+
+def run(*args):
+    result = subprocess.run(
+        args, cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace", check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    return result.stdout + result.stderr
+
+
+@pytest.fixture(scope="module")
+def resource_classes(tmp_path_factory):
+    sources = [SOURCE / f"{name}.java" for name in ("ResourcePreparer", "AtomicFiles")]
+    assert all(source.is_file() for source in sources), "The host resource preparer has not been implemented."
+    classes = tmp_path_factory.mktemp("resource-classes")
+    run("javac", "--release", "8", "-encoding", "UTF-8", "-d", str(classes), *map(str, sources), str(JAVA_TEST))
+    return classes
+
+
+@pytest.mark.parametrize("case", ("resume", "repair", "version", "paths", "space", "length"))
+def test_resource_preparation(case, tmp_path, resource_classes):
+    source = tmp_path / "input.apk"
+    with zipfile.ZipFile(source, "w", compression=zipfile.ZIP_DEFLATED) as asset_zip:
+        asset_zip.writestr("assets/offline/first", b"first")
+        asset_zip.writestr("assets/offline/second", b"second")
+        asset_zip.writestr("assets/offline/new", b"second-v2")
+        asset_zip.writestr("assets/offline/wrong", b"incorrect")
+    output = run("java", "-cp", str(resource_classes), "dev.fallstar.standalone.ResourcePreparerTest",
+                 case, str(source), str(tmp_path / "persistent"))
+    assert f"RESOURCE_OK {case}" in output
+
+
+def test_production_host_dex_and_isolated_bridge_test_apk(tmp_path):
+    builder = ROOT / "tools/build_host.py"
+    assert builder.is_file(), "The Android host and SQLite test APK build is missing."
+    dex = tmp_path / "host.dex"
+    apk = tmp_path / "host-test.apk"
+    build_log = run(sys.executable, str(builder), "--sdk", str(SDK),
+                    "--output", str(dex), "--test-output", str(apk))
+    assert "header mismatch" not in build_log.lower(), build_log
+
+    disassembler = TOOLS / ("dexdump.exe" if os.name == "nt" else "dexdump")
+    dump = run(str(disassembler), "-d", str(dex))
+    classes = set(re.findall(r"Class descriptor\s*:\s*'([^']+)'", dump))
+    assert classes
+    assert all(klass.startswith(f"L{PACKAGE}/") for klass in classes)
+    assert f"L{PACKAGE}/StandaloneApplication;" in classes
+    assert f"L{PACKAGE}/NativeBridge;" in classes
+    assert f"L{PACKAGE}/BootActivity;" in classes
+    assert f"L{PACKAGE}/BridgeTestActivity;" not in classes
+    application = re.search(r"Class descriptor\s*:\s*'Ldev/fallstar/standalone/StandaloneApplication;'.*?"
+                            r"Superclass\s*:\s*'([^']+)'", dump, re.S)
+    assert application and application[1] == "Lcom/ano/gshell/AnoApplication;"
+    dispatch = re.search(r"name\s*:\s*'dispatch'\s+type\s*:\s*'([^']+)'\s+access\s*:\s*([^\n]+)", dump)
+    assert dispatch and dispatch[1] == "(Ljava/lang/String;)V"
+    assert all(flag in dispatch[2] for flag in ("PUBLIC", "STATIC", "SYNCHRONIZED"))
+
+    aapt2 = TOOLS / ("aapt2.exe" if os.name == "nt" else "aapt2")
+    assert "package: name='dev.fallstar.standalone.hosttest'" in run(str(aapt2), "dump", "badging", str(apk))
+    with zipfile.ZipFile(apk) as archive:
+        assert archive.testzip() is None
+        assert "assets/offline/local-seed.json" in archive.namelist()
+        executable = archive.read("classes.dex")
+        assert b"Ldev/fallstar/standalone/BridgeTestActivity;" in executable
+        assert b"Lcom/ano/gshell/AnoApplication;" in executable
