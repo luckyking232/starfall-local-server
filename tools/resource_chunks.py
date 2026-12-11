@@ -12,6 +12,8 @@ import tempfile
 
 MAX_CHUNK_SIZE = 50 * 1024 * 1024
 MAX_MANIFEST_SIZE = 16 * 1024 * 1024
+# An indented part entry uses at least 145 bytes including its separator.
+MIN_PART_MANIFEST_BYTES = 145
 BUFFER_SIZE = 1024 * 1024
 INVALID_FILENAME_CHARACTERS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 WINDOWS_DEVICE_NAME = re.compile(r"CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³]", re.I)
@@ -31,9 +33,24 @@ def split_file(source: Path, output_dir: Path, chunk_size: int = MAX_CHUNK_SIZE)
     manifest_path = output_dir / "manifest.json"
     full_digest = hashlib.sha256()
     parts = []
+    manifest = {
+        "schema": 1,
+        "name": source.name,
+        "size": 0,
+        "sha256": "0" * 64,
+        "chunkSize": chunk_size,
+        "parts": parts,
+    }
+    # The empty manifest with size zero gives a lower bound on header length.
+    header_bytes = len(json.dumps(manifest, indent=2)) + 1
+    part_limit = (MAX_MANIFEST_SIZE - header_bytes) // MIN_PART_MANIFEST_BYTES
     created = []
     total_size = 0
     with source.open("rb") as original:
+        source_size = os.fstat(original.fileno()).st_size
+        expected_parts = (source_size + chunk_size - 1) // chunk_size
+        if expected_parts > part_limit:
+            raise ValueError("manifest exceeds the size limit")
         output_dir.mkdir(parents=True, exist_ok=True)
         try:
             # Reserve the manifest name before writing any parts so parallel splits cannot mix files.
@@ -41,6 +58,8 @@ def split_file(source: Path, output_dir: Path, chunk_size: int = MAX_CHUNK_SIZE)
                 created.append(manifest_path)
                 read_size = min(BUFFER_SIZE, chunk_size)
                 while block := original.read(read_size):
+                    if len(parts) >= part_limit:
+                        raise ValueError("manifest exceeds the size limit")
                     part_path = output_dir / f"part-{len(parts):05d}.bin"
                     part_digest = hashlib.sha256()
                     part_size = 0
@@ -57,14 +76,8 @@ def split_file(source: Path, output_dir: Path, chunk_size: int = MAX_CHUNK_SIZE)
                             block = original.read(min(BUFFER_SIZE, remaining))
                     total_size += part_size
                     parts.append({"path": part_path.name, "size": part_size, "sha256": part_digest.hexdigest()})
-                manifest = {
-                    "schema": 1,
-                    "name": source.name,
-                    "size": total_size,
-                    "sha256": full_digest.hexdigest(),
-                    "chunkSize": chunk_size,
-                    "parts": parts,
-                }
+                manifest["size"] = total_size
+                manifest["sha256"] = full_digest.hexdigest()
                 contents = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
                 if len(contents) > MAX_MANIFEST_SIZE:
                     raise ValueError("manifest exceeds the size limit")

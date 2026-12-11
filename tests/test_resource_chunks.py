@@ -255,6 +255,40 @@ def test_split_preserves_preexisting_part_on_collision(tmp_path):
     assert occupied.read_bytes() == b"existing part"
 
 
+@pytest.mark.parametrize("source_grows", [False, True], ids=["preflight", "streaming"])
+def test_split_stops_writing_before_manifest_limit(tmp_path, monkeypatch, source_grows):
+    module = load_chunks_module()
+    monkeypatch.setattr(module, "MAX_MANIFEST_SIZE", 512)
+    source = tmp_path / "base.apk"
+    data = bytes(range(20))
+    source.write_bytes(data[:1] if source_grows else data)
+    output_dir = tmp_path / "parts"
+    manifest_path = output_dir / "manifest.json"
+    original_open = Path.open
+    opened_parts = []
+
+    def observe_open(path, *args, **kwargs):
+        if source_grows and path == manifest_path:
+            # Grow the real source file after split has completed its preflight.
+            with original_open(source, "ab") as original:
+                original.write(data[1:])
+        if path.parent == output_dir and path.suffix == ".bin":
+            opened_parts.append(path)
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", observe_open)
+
+    with pytest.raises(ValueError, match="manifest exceeds the size limit"):
+        module.split_file(source, output_dir, chunk_size=1)
+
+    if source_grows:
+        assert 0 < len(opened_parts) <= 3
+        assert not list(output_dir.iterdir())
+    else:
+        assert not opened_parts
+        assert not output_dir.exists()
+
+
 def test_cli_roundtrip_with_nested_output(tmp_path):
     load_chunks_module()
     source = tmp_path / "base.apk"
