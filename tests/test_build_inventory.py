@@ -1,0 +1,282 @@
+import hashlib
+import json
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+import zipfile
+import zlib
+
+from test_package_apk import (NEW_PACKAGE, OLD_PACKAGE, binary_xml, compressed_payload,
+                              read_binary_elements, resource_table)
+from tools import package_apk as apk
+
+
+STUB = "Bundles/a3823a6ad7a5012068c80df2e86ebe11.bundle"
+VERSION = "134405862109014364"
+PRIVATE_PATH = r"E:\private\personal-archive.json"
+RUNTIME = {
+    "entry.lua": b"return 'local entry'\n",
+    "StandaloneBootstrap.lua": b"return 'bootstrap'\n",
+    "StandaloneStore.lua": b"return 'store'\n",
+    "StandaloneJson.lua": b"return 'json'\n",
+}
+HOST_CLASSES = ("Ldev/fallstar/standalone/BootActivity;", "Ldev/fallstar/standalone/NativeBridge;",
+                "Ldev/fallstar/standalone/StandaloneApplication;")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def host_dex(*classes):
+    descriptors = sorted(classes)
+    size = len(descriptors)
+    string_ids = 112
+    type_ids = string_ids + size * 4
+    class_defs = type_ids + size * 4
+    data_start = class_defs + size * 32
+    strings = bytearray()
+    offsets = []
+    for descriptor in descriptors:
+        offsets.append(data_start + len(strings))
+        strings.extend(bytes([len(descriptor)]) + descriptor.encode("ascii") + b"\0")
+    strings.extend(bytes(-len(strings) % 4))
+    map_offset = data_start + len(strings)
+    map_items = [(0, 1, 0), (1, size, string_ids), (2, size, type_ids), (6, size, class_defs),
+                 (0x2002, size, data_start), (0x1000, 1, map_offset)]
+    data = strings + struct.pack("<I", len(map_items))
+    for kind, count, offset in map_items:
+        data += struct.pack("<HHII", kind, 0, count, offset)
+    code = bytearray(112)
+    code[:8] = b"dex\n035\0"
+    struct.pack_into("<20I", code, 32, data_start + len(data), 112, 0x12345678, 0, 0, map_offset,
+                     size, string_ids, size, type_ids, 0, 0, 0, 0, 0, 0, size, class_defs,
+                     len(data), data_start)
+    code.extend(struct.pack(f"<{size}I", *offsets))
+    code.extend(struct.pack(f"<{size}I", *range(size)))
+    for index in range(size):
+        code.extend(struct.pack("<8I", index, 1, 0xFFFFFFFF, 0, 0xFFFFFFFF, 0, 0, 0))
+    code.extend(data)
+    code[12:32] = hashlib.sha1(code[32:]).digest()
+    struct.pack_into("<I", code, 8, zlib.adler32(code[12:]))
+    return bytes(code)
+
+
+class BuildInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.project = self.root / "project"
+        self.stage = self.root / "stage"
+        self.stub = self.root / "replacement.bundle"
+        self.source = self.root / "official.apk"
+        self.dex = self.root / "host.dex"
+        self.seed = self.project / "config/local-seed.json"
+        self.output = self.root / "standalone.apk"
+        self.inventory = self.root / "inventory.json"
+        self.manifest = self.root / "manifest.json"
+        self.player_versions = b'{  "version": 134405862109014364 }\r\n'
+        self.bundle_versions = b'{"version":134405862109014364,   "a": []}\n\n'
+        self.player_config = b'{ "updatable" : true, "large": 134405862109014364 }\r\n'
+        self.payloads = {"PlayerAssets/versions.json": self.player_versions,
+                         "PlayerAssets/playerassets.json": self.player_config,
+                         "PlayerAssets/playerassets.assets": b"original native asset",
+                         "Bundles/versions.json": self.bundle_versions,
+                         "Bundles/a.bundle": b"an incremental bundle",
+                         STUB: b"original live-data bundle"}
+        self.stub.write_bytes(b"offline stub bundle")
+        self.dex.write_bytes(host_dex(*HOST_CLASSES))
+        self.seed.parent.mkdir(parents=True)
+        self.seed.write_bytes((Path(__file__).resolve().parents[1] / "config/local-seed.json").read_bytes())
+        (self.project / "runtime").mkdir()
+        for name, data in RUNTIME.items():
+            (self.project / "runtime" / name).write_bytes(data)
+        self.stage_rows = []
+        for name, data in self.payloads.items():
+            target = self.stage / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            self.stage_rows.append({"path": name, "size": len(data), "md5": hashlib.md5(data).hexdigest(),
+                                    "source": PRIVATE_PATH, "method": "hardlink"})
+        (self.stage / "Bundles/unlisted.bundle").write_bytes(b"skip unlisted file")
+        self.write_stage_manifest()
+
+        original_xml = apk.BinaryManifest(binary_xml(utf8=False))
+        for chunk in original_xml.chunks:
+            if apk.chunk_header(chunk)[0] == apk.START_ELEMENT:
+                tag, attrs = original_xml.fields(chunk)
+                if tag == "uses-permission":
+                    original_xml.replace_string(chunk, attrs[(apk.ANDROID, "name")], "android.permission.INTERNET")
+        table, (self.package_offset,) = resource_table(OLD_PACKAGE)
+        self.old_dex_files = ["classes.dex", *[f"classes{i}.dex" for i in range(2, 7)]]
+        with zipfile.ZipFile(self.source, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(apk.MANIFEST, original_xml.encode())
+            archive.writestr(apk.RESOURCE_TABLE, table)
+            archive.writestr("META-INF/OLD.SF", b"old signature")
+            archive.writestr("lib/arm64-v8a/libunity.so", b"original native library")
+            for name in self.old_dex_files:
+                archive.writestr(name, (name.encode() + b"\x12\x34") * 100)
+            for name, data in self.payloads.items():
+                if name.startswith("PlayerAssets/"):
+                    archive.writestr(f"assets/{name}", data)
+
+    def write_stage_manifest(self):
+        data = {"version": 1, "snapshot_timestamp": int(VERSION), "files": self.stage_rows}
+        (self.stage / "staging-manifest.json").write_text(json.dumps(data), encoding="utf-8")
+
+    def build(self, *, plan_only=False, output=None, identity_options=None):
+        try:
+            from tools import build
+        except ImportError:
+            self.fail("standalone resource builder is missing")
+        stats = {"source_bytes": self.source.stat().st_size, "source_sha256": digest(self.source.read_bytes()),
+                 "player_files": 3, "player_bytes": sum(len(d) for k, d in self.payloads.items()
+                                                       if k.startswith("PlayerAssets/")),
+                 "bundle_files": 3, "bundle_bytes": sum(len(d) for k, d in self.payloads.items()
+                                                         if k.startswith("Bundles/")),
+                 "stub_bytes": self.stub.stat().st_size}
+        stats.update(identity_options or {})
+        inputs = build.ReleaseInputs(self.project, self.source, self.stage, self.stub, self.dex)
+        return build.write_release(inputs, build.FixedInputs(**stats), output or self.output,
+                                   self.inventory, self.manifest, plan_only=plan_only)
+
+    def test_plan_uses_only_listed_bundles_and_maps_actual_stub_and_runtime(self):
+        self.build(plan_only=True)
+        self.assertFalse(self.output.exists())
+        manifest = json.loads(self.manifest.read_bytes())
+        self.assertEqual(set(manifest), {"schema", "resourceVersion", "releaseId", "files"})
+        self.assertEqual(manifest["schema"], 1)
+        self.assertEqual(manifest["resourceVersion"], VERSION)
+        rows = {item["path"]: item for item in manifest["files"]}
+        expected = {"Bundles/versions.json": self.bundle_versions, "Bundles/a.bundle": self.payloads["Bundles/a.bundle"],
+                    STUB: self.stub.read_bytes(), "o": RUNTIME["entry.lua"],
+                    **{f"StarfallStandalone/lua/{name}": data for name, data in RUNTIME.items() if name != "entry.lua"}}
+        self.assertEqual(len(rows), len(manifest["files"]))
+        self.assertEqual(len({item["asset"] for item in rows.values()}), len(rows))
+        self.assertEqual(list(rows), sorted(expected))
+        for name, data in expected.items():
+            asset = f"offline/{name}" if name.startswith("Bundles/") else f"offline/runtime/{name.split('/')[-1]}"
+            self.assertEqual(rows[name], {"path": name, "asset": asset, "sha256": digest(data), "size": len(data)})
+
+    def test_reordering_stage_rows_keeps_release_id_while_actual_payload_change_updates_it(self):
+        self.build(plan_only=True)
+        initial = self.manifest.read_bytes()
+        self.stage_rows.reverse()
+        self.write_stage_manifest()
+        self.build(plan_only=True)
+        self.assertEqual(initial, self.manifest.read_bytes())
+        self.stub.write_bytes(b"changed offline stub")
+        self.build(plan_only=True)
+        self.assertNotEqual(json.loads(initial)["releaseId"], json.loads(self.manifest.read_bytes())["releaseId"])
+
+    def test_rejects_invalid_or_duplicate_stage_paths_before_payload_access(self):
+        initial = self.stage_rows[-1].copy()
+        for name in ("Bundles/../PlayerAssets/versions.json", "Bundles/../outside.bundle", "C:/outside.bundle",
+                     "Bundles\\a.bundle", "Other/a.bundle", "Bundles/a.bundle", "Bundles/A.bundle"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "stage path|stage entry"):
+                self.stage_rows[-1] = {**initial, "path": name}
+                self.write_stage_manifest()
+                self.build(plan_only=True)
+
+    def test_rejects_missing_stage_payload_and_size_or_md5_disagreement(self):
+        self.stage_rows[-1]["size"] += 1
+        self.write_stage_manifest()
+        with self.assertRaisesRegex(ValueError, "size"):
+            self.build(plan_only=True)
+        self.stage_rows[-1]["size"] -= 1
+        self.stage_rows[-1]["md5"] = "0" * 32
+        self.write_stage_manifest()
+        with self.assertRaisesRegex(ValueError, "MD5"):
+            self.build(plan_only=True)
+        (self.stage / STUB).unlink()
+        with self.assertRaisesRegex(ValueError, "missing|file"):
+            self.build(plan_only=True)
+
+    def test_rejects_invalid_source_identity_and_apk_output_alias(self):
+        original = self.source.read_bytes()
+        with self.assertRaisesRegex(ValueError, "source APK.*SHA-256"):
+            self.build(identity_options={"source_sha256": "0" * 64})
+        self.assertFalse(self.output.exists())
+        with self.assertRaisesRegex(ValueError, "alias"):
+            self.build(output=self.source)
+        self.assertEqual(original, self.source.read_bytes())
+
+    def test_reports_cannot_be_written_under_the_apk_file_path(self):
+        self.inventory = self.output / "inventory.json"
+        with self.assertRaisesRegex(ValueError, "output"):
+            self.build()
+        self.assertFalse(self.output.exists())
+
+    def test_rejects_non_production_or_corrupt_dex(self):
+        valid = self.dex.read_bytes()
+        for non_host in (b"not-a-dex", valid[:-1] + b"X", host_dex(HOST_CLASSES[0]),
+                         host_dex(*HOST_CLASSES, "Lcom/ano/gshell/AnoApplication;")):
+            with self.subTest(size=len(non_host)), self.assertRaisesRegex(ValueError, "DEX"):
+                self.dex.write_bytes(non_host)
+                self.build(plan_only=True)
+
+    def test_rejects_seed_without_local_identity_or_valid_schema(self):
+        seed = json.loads(self.seed.read_bytes())
+        for invalid in (b"{", b'{"schema":1,"schema":1}', b'[]', json.dumps({**seed, "schema": True}).encode(),
+                        json.dumps({**seed, "actor": {**seed["actor"], "openId": "copied-profile"}}).encode()):
+            with self.subTest(data=invalid[:50]), self.assertRaisesRegex(ValueError, "seed"):
+                self.seed.write_bytes(invalid)
+                self.build(plan_only=True)
+
+    def test_rejects_seed_encoding_and_fields_the_lua_consumer_cannot_use(self):
+        seed = json.loads(self.seed.read_bytes())
+        for invalid in (json.dumps(seed).encode("utf-16"), json.dumps({**seed, "cards": []}).encode(),
+                        json.dumps({**seed, "scenes": [{}]}).encode(),
+                        json.dumps({**seed, "actor": {**seed["actor"], "createStamp": 1 << 100}}).encode()):
+            with self.subTest(data=invalid[:50]), self.assertRaisesRegex(ValueError, "seed"):
+                self.seed.write_bytes(invalid)
+                self.build(plan_only=True)
+
+    def test_real_zip_preserves_original_entries_and_matches_installer_manifest(self):
+        self.build()
+        inventory = json.loads(self.inventory.read_bytes())
+        self.assertEqual(inventory["zip32"]["actualBytes"], self.output.stat().st_size)
+        self.assertEqual(inventory["zip32"]["estimatedBytes"], self.output.stat().st_size)
+        self.assertEqual(inventory["inputs"]["originalApk"]["sha256"], digest(self.source.read_bytes()))
+        self.assertEqual(inventory["inputs"]["hostDex"]["sha256"], digest(self.dex.read_bytes()))
+        self.assertEqual(inventory["inputs"]["seed"]["sha256"], digest(self.seed.read_bytes()))
+        for report in (self.inventory, self.manifest):
+            self.assertNotIn("personal-archive", report.read_text(encoding="utf-8"))
+            self.assertNotIn(self.root.as_posix(), report.read_text(encoding="utf-8"))
+        with zipfile.ZipFile(self.output) as archive, zipfile.ZipFile(self.source) as official:
+            manifest = archive.read("assets/offline/manifest.json")
+            self.assertEqual(manifest, self.manifest.read_bytes())
+            for item in json.loads(manifest)["files"]:
+                actual = archive.read(f'assets/{item["asset"]}')
+                self.assertEqual(len(actual), item["size"])
+                self.assertEqual(digest(actual), item["sha256"])
+            self.assertCountEqual([entry["path"] for entry in inventory["apkEntries"]], archive.namelist())
+            self.assertEqual(len(set(archive.namelist())), len(archive.namelist()))
+            self.assertFalse(any("offline/PlayerAssets/" in path for path in archive.namelist()))
+            self.assertNotIn("assets/offline/Bundles/unlisted.bundle", archive.namelist())
+            self.assertNotIn("META-INF/OLD.SF", archive.namelist())
+            self.assertEqual(archive.read("assets/PlayerAssets/versions.json"), self.player_versions)
+            self.assertEqual(archive.read("assets/offline/Bundles/versions.json"), self.bundle_versions)
+            self.assertEqual(archive.read("assets/offline/local-seed.json"), self.seed.read_bytes())
+            self.assertEqual(archive.read("classes7.dex"), self.dex.read_bytes())
+            self.assertEqual(archive.read(apk.PLAYERASSETS), self.player_config.replace(b"true", b"false"))
+            preserved = self.old_dex_files + ["lib/arm64-v8a/libunity.so", "assets/PlayerAssets/versions.json",
+                                              "assets/PlayerAssets/playerassets.assets"]
+            for name in preserved:
+                self.assertEqual(compressed_payload(self.source, official.getinfo(name)),
+                                 compressed_payload(self.output, archive.getinfo(name)))
+            elements = read_binary_elements(archive.read(apk.MANIFEST))
+            self.assertIn(((), "manifest", {"package": NEW_PACKAGE}), elements)
+            app = next(attrs for _, tag, attrs in elements if tag == "application")
+            self.assertEqual(app, {"label": "星落·单机版", "name": NEW_PACKAGE + ".StandaloneApplication"})
+            self.assertIn(NEW_PACKAGE + ".BootActivity", [a["name"] for _, tag, a in elements if tag == "activity"])
+            self.assertFalse(any(a.get("name") == "android.permission.INTERNET" for _, _, a in elements))
+            table = archive.read(apk.RESOURCE_TABLE)
+            self.assertEqual(table[self.package_offset + 12:self.package_offset + 268].decode("utf-16-le").strip("\0"),
+                             NEW_PACKAGE)
+
+
+if __name__ == "__main__":
+    unittest.main()
