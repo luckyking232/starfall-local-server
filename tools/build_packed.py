@@ -432,7 +432,14 @@ def main() -> None:
             print(f"Verified {RUNTIME_ASSET} at byte {offset} with {len(runtime)} bytes")
             return
         output_dir = args.output_dir.resolve()
-        output_dir.mkdir(parents=True, exist_ok=True)
+        resource_roots = {inputs.stage_root.parent.resolve()}
+        if args.stage_root != inputs.stage_root:
+            # An alternate published checkout has an inventory next to its frozen stage.
+            for stage in (args.stage_root, args.stage_root.resolve()):
+                if stage.name == inputs.stage_root.name and (stage.parent / "inventory.json").is_file():
+                    resource_roots.add(stage.parent.resolve())
+        if any(output_dir.is_relative_to(root) for root in resource_roots):
+            raise ValueError("packed build outputs must be outside the immutable resource tree")
         if args.emit_stub:
             path = output_dir / "login-stub.lua"
             if apk.same_file(path, args.runtime_source_file):
@@ -452,6 +459,7 @@ def main() -> None:
         stage_root = args.stage_root.resolve(strict=True)
         if any(path.resolve().is_relative_to(stage_root) for path in output_paths):
             raise ValueError("packed build outputs must be outside the staged source tree")
+        output_dir.mkdir(parents=True, exist_ok=True)
         inventory = prepare(args.source.resolve(strict=True), stage_root, output_dir, runtime, patched, args.build)
         with atomic_output(output_dir / "inventory.json") as output:
             output.write(build.json_bytes(inventory) + b"\n")

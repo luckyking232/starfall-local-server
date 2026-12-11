@@ -145,6 +145,75 @@ def test_login_stub_stays_in_the_textasset_slot():
         packed.login_stub(0)
 
 
+@pytest.mark.parametrize("mode", ["--prepare", "--build", "--emit-stub"])
+@pytest.mark.parametrize(("stage_layout", "placement"), [
+    ("configured", "root"),
+    ("configured", "nested"),
+    ("configured", "redirected"),
+    ("explicit", "root"),
+    ("explicit", "nested"),
+])
+def test_packed_cli_keeps_outputs_outside_fixed_resources(
+        tmp_path, monkeypatch, capsys, mode, stage_layout, placement):
+    from test_prepare_resources import link_directory
+
+    configured = tmp_path / "configured"
+    monkeypatch.setenv("STARFALL_RESOURCE_ROOT", str(configured))
+    resources = configured if stage_layout == "configured" else tmp_path / "alternate"
+    stage = resources / "frozen"
+    stage.mkdir(parents=True)
+    inventory = resources / "inventory.json"
+    original = b'{"kind":"fixed resource inventory"}\n'
+    inventory.write_bytes(original)
+    runtime = tmp_path / "runtime.lua"
+    runtime.write_bytes(b"return 42\n")
+    source = tmp_path / "fixture.apk"
+    source.touch()
+    output = resources
+    if placement == "nested":
+        output = resources / "generated" / "nested"
+    elif placement == "redirected":
+        redirect = tmp_path / "redirect"
+        link_directory(resources, redirect)
+        output = redirect / "generated"
+
+    prepare_calls = []
+
+    def prepare(*args):
+        prepare_calls.append(args)
+        return {"resources": [], "packedVolume": {"size": 0}, "unsignedApk": {"path": "fixture.apk", "size": 0}}
+
+    monkeypatch.setattr(packed, "prepare", prepare)
+    arguments = ["build_packed", mode, "--source", str(source), "--runtime-source-file", str(runtime),
+                 "--output-dir", str(output)]
+    if stage_layout == "explicit":
+        arguments.extend(["--stage-root", str(stage)])
+    monkeypatch.setattr(sys, "argv", arguments)
+
+    with pytest.raises(SystemExit, match="^1$"):
+        packed.main()
+
+    assert "outside the immutable resource" in capsys.readouterr().err
+    assert not prepare_calls
+    assert inventory.read_bytes() == original
+    assert set(resources.rglob("*")) == {stage, inventory}
+
+
+def test_packed_cli_emits_stub_in_output_parent_of_resources(tmp_path, monkeypatch):
+    resources = tmp_path / "resources"
+    resources.mkdir()
+    monkeypatch.setenv("STARFALL_RESOURCE_ROOT", str(resources))
+    runtime = tmp_path / "runtime.lua"
+    runtime.write_bytes(b"return 42\n")
+    monkeypatch.setattr(sys, "argv", ["build_packed", "--emit-stub", "--runtime-source-file", str(runtime),
+                                     "--output-dir", str(tmp_path)])
+
+    packed.main()
+
+    assert (tmp_path / "login-stub.lua").read_bytes() == packed.login_stub(len(runtime.read_bytes()))
+    assert not list(resources.iterdir())
+
+
 def test_runtime_position_survives_android_zipalign_and_signing(tmp_path):
     from test_package_apk import binary_xml
     from tools.build_host import android_sdk, sdk_executable
