@@ -39,6 +39,16 @@ end
 local seed = Json.decode(read(root .. "/config/local-seed.json"))
 local revision, session, storageError, dispatches = 1, 0, nil, {}
 local stored = Json.decode(Json.encode(seed))
+local navigation = case:match("^navigation%-") ~= nil
+local restart = case == "restart" or case == "navigation-restart"
+if navigation and case ~= "navigation-first" and not restart then
+  stored.actor.createStamp, stored.actor.exp = 1796983346, 7
+  stored.actor.level = case == "navigation-higher" and 5 or 1
+  stored.settings = '{"localOption":true}'
+  stored.extra = {keep = "profile extension", id = 9007199254740993}
+  if case == "navigation-invalid-schema" then stored.schema = 2 end
+end
+local preLoginProfile = Json.encode(stored)
 local bridgePath = persistent .. "/StarfallStandalone/"
 local requestPath = bridgePath .. "bridge-request.json"
 local ackPath = bridgePath .. "bridge-ack.json"
@@ -47,7 +57,7 @@ local responsePath = bridgePath .. "bridge-response.json"
 local processStatPath = persistent .. "/fixture-proc-self-stat"
 local fixtureState = persistent .. "/fixture-state.json"
 local inRecovery = case:match("^recovery%-") ~= nil
-local process = {pid = case == "restart" and 18347 or 18346, processStart = "9007199254740993"}
+local process = {pid = restart and 18347 or 18346, processStart = "9007199254740993"}
 -- Linux's comm can include spaces and several unmatched parentheses.
 write(processStatPath, process.pid .. " (Unity ) ( render) thread) S " .. string.rep("0 ", 18)
   .. process.processStart .. " 0\n")
@@ -64,7 +74,7 @@ elseif not inRecovery then
   publishReady()
 end
 local previousCreateStamp, previousRequestId
-if case == "restart" then
+if restart then
   local saved = Json.decode(read(fixtureState))
   revision, session, stored = saved.revision, saved.session, saved.profile
   assert(session == 1)
@@ -74,6 +84,7 @@ end
 local function dispatch(req)
   dispatches[#dispatches + 1] = req.op
   local failure = storageError
+  if case == "navigation-conflict" and req.op == "save" then failure = "REVISION_CONFLICT" end
   if not failure then
     if req.op == "beginSession" then
       revision, session = revision + 1, session + 1
@@ -262,6 +273,7 @@ Proto = require("Proto")
 
 local beginHome, queue, waiting, loginVisible = 0, {}, false, true
 local activeUpdates = {}
+local closedWindow, closedToWindow
 local windows = {LoginWindow = {name = "LoginWindow"}, HomeWindow = {name = "HomeWindow"},
   NetCheckWindow = {name = "NetCheckWindow"}, AdventureWindow = {name = "AdventureWindow"},
   MultipleWindow = {name = "MultipleWindow"}, BattleUIWindow = {name = "BattleUIWindow"},
@@ -279,8 +291,12 @@ UIMgr = {
   IsWindowOpen = function(_, name)
     return name == "NetCheckWindow" and waiting or name == "LoginWindow" and loginVisible
   end,
-  IsWindowInList = function() return false end,
-  CloseWindow = function(_, name) if name == "LoginWindow" then loginVisible = false end end,
+  IsWindowInList = function(_, name) return navigation and name == "HomeWindow" and beginHome ~= 0 end,
+  CloseWindow = function(_, name)
+    if name == "LoginWindow" then loginVisible = false end
+    closedWindow = name
+  end,
+  CloseToWindow = function(_, name) closedToWindow = name end,
   CloseAllWindow = function() waiting, loginVisible = false, false end,
   ReloadPackages = function() end,
   HideWindow = function(_, name) if name == "NetCheckWindow" then waiting = false end end,
@@ -345,13 +361,16 @@ function table.contain(list, value)
   for _, candidate in pairs(list) do if candidate == value then return true end end
   return false
 end
-FEATURE_ENUM = {DAILY_TASK = -1, ADVENTURE_RAID = -2, HOME_EXPLORE = -3,
-  TIME_LIMITED_TOWER = -4, HOME_STORY = -5}
+local originalConstants = setmetatable({}, {__index = _G})
+assert(loadfile(reference .. "/outputs/game-source-134405/GlobalConst.lua", "t", originalConstants))()
+local originalFeatures = originalConstants.FEATURE_ENUM
+FEATURE_ENUM = {DAILY_TASK = originalFeatures.DAILY_TASK, ADVENTURE_RAID = -2, HOME_EXPLORE = -3,
+  TIME_LIMITED_TOWER = -4, HOME_STORY = originalFeatures.HOME_STORY, JUMP_HOME = originalFeatures.JUMP_HOME,
+  JUMP_DETAIL = originalFeatures.JUMP_DETAIL, JUMP_BACK = originalFeatures.JUMP_BACK}
 OprRecordUtil = {Clear = function() end}
 FriendData = {InitFriendData = function() end}
 AbyssExploreData = {SetManorInfo = function() end}
 DailyTaskData = {InitTaskData = function() end}
-MusicPlaybackData = {Clear = function() end}
 SealData = {UpdateSealInfo = function() end}
 function ld(_, callback) if callback then callback() end end
 for _, name in ipairs({"LoadSensitiveWord", "Land_LandByName", "Land_LandTestByName"}) do
@@ -364,6 +383,8 @@ for _, name in ipairs({"ActorData", "ActorService", "ActorMgr", "AdventureData",
     "CardService", "CardMgr", "PlotPlayData", "PlotPlayService", "SignData", "SignService", "StoryMgr", "StoryService"}) do
   originalRequire(name)
 end
+MusicPlaybackData = originalRequire("MusicPlaybackData")
+MusicPlaybackService = originalRequire("MusicPlaybackService")
 DailySupplyData = originalRequire("DailySupplyData")
 DailySupplyService = originalRequire("DailySupplyService")
 DailySupplyService.Init()
@@ -376,6 +397,31 @@ local function drain()
     assert(step <= 100, "response loop did not settle")
     table.remove(queue, 1)()
   end
+end
+
+local function checkOriginalNavigation()
+  local environment = setmetatable({FEATURE_ENUM = originalFeatures,
+    SOUND_EVENT_ENUM = {COMMON_BACK = "back"}, GuideData = {CanShowCaption = function() return false end}},
+    {__index = _G})
+  local toolbar = assert(loadfile(reference .. "/outputs/game-source-134405/CurrencyReturnWindow.lua", "t", environment))()
+  local function button()
+    return {visible = true, onClick = {Set = function(self, fn) self.click = fn end}}
+  end
+  local function bind(window, feature, back)
+    local ui = {ReturnBtn = button(), FunctionMainBtn = button(), FunctionJumpBtn = button(),
+      FunctionDetailsBtn = button(), CurrencyIndex2 = {root = {visible = false}}}
+    toolbar.SetCurrencyReturn(window, ui, feature, back)
+    assert(ui.ReturnBtn.visible and ui.FunctionMainBtn.visible and ui.FunctionJumpBtn.visible,
+      "original navigation is hidden in " .. window .. " at account level " .. ActorData.GetLevel())
+    return ui
+  end
+  local detailBack = false
+  local list = bind("CardListWindow", originalFeatures.CARD_LIST)
+  local detail = bind("CardDetailsWindow", originalFeatures.CARD_DETAILS, function() detailBack = true end)
+  list.ReturnBtn.onClick.click()
+  detail.ReturnBtn.onClick.click()
+  detail.FunctionMainBtn.onClick.click()
+  assert(closedWindow == "CardListWindow" and detailBack and closedToWindow == "HomeWindow")
 end
 
 dofile(persistent .. "/o")
@@ -469,6 +515,15 @@ elseif failedLogin then
   assert(session == 2 and beginHome == 1 and ActorMgr.necessaryInfoSuccess, "manual retry did not reach home")
   assert(Net.IsConnect() and activeUpdates[LoginMgr.HeartBeatCheckLoop])
   assert(not waiting and #waiter.waitMsgTable == 0 and ActorData.GetUin() == 10001)
+elseif case == "navigation-conflict" or case == "navigation-invalid-schema" then
+  local conflict = case == "navigation-conflict"
+  loginWindow.OnShowAnimationEnd()
+  drain()
+  assert(beginHome == 0 and not Net.IsConnect() and not waiting and session == 0,
+    "failed navigation migration must stop before login and session increment")
+  assert(revision == 1 and Json.encode(stored) == preLoginProfile)
+  assert(table.concat(dispatches, ",") == (conflict and "load,save" or "load"))
+  assert(read(bridgePath .. "diagnostics/lua.log"):find(conflict and "REVISION_CONFLICT" or "INVALID_PROFILE", 1, true))
 elseif case == "broken-storage" or case == "broken-seed" then
   local reason = "STORE_FAILURE"
   if case == "broken-storage" then
@@ -502,7 +557,21 @@ else
   assert(CardMgr.cardInfoData == card and CardMgr.CardGradeUpData and CardMgr.cardLevelUpCostData and CardMgr.cardQualityUpData)
   assert(CS.SDKManager.Instance.UseSDK == false and CS.xasset.Assets.Updatable == false)
   assert(bootstrapOpens == 0, "same-process readiness should skip the recovery URI")
-  assert(session == (case == "restart" and 2 or 1))
+  assert(session == (restart and 2 or 1))
+  if navigation then
+    checkOriginalNavigation()
+    assert(ActorData.GetLevel() == (case == "navigation-higher" and 5 or 3))
+    assert(type(MusicPlaybackData.GetPlaylist()) == "table" and type(MusicPlaybackData.GetFavorites()) == "table")
+    local saves = case == "navigation-first" or case == "navigation-legacy"
+    assert(table.concat(dispatches, ",") == (saves and "load,save,beginSession" or "load,beginSession"))
+    if case == "navigation-first" then
+      assert(seed.actor.level == 3, "new local accounts must start with the original navigation unlocked")
+    elseif not restart then
+      local expected = Json.decode(preLoginProfile)
+      expected.actor.level = ActorData.GetLevel()
+      assert(Json.encode(stored) == Json.encode(expected), "migration changed other profile data")
+    end
+  end
   if case == "refusal" then
     local errors = 0
     for _, name in ipairs({"ChangeNameReq", "NeverDeclaredReq"}) do
@@ -520,7 +589,7 @@ else
     assert(saved.profile.actor.uin == ActorData.GetUin())
     assert(stored.actor.name == "单机玩家")
     assert(stored.actor.createStamp > 0 and stored.actor.createStamp == ActorData.GetCreateStamp())
-    if case == "restart" then
+    if restart then
       assert(stored.actor.createStamp == previousCreateStamp)
       assert(table.concat(dispatches, ",") == "load,beginSession")
     else

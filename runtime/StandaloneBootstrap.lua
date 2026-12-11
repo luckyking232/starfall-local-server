@@ -19,6 +19,20 @@ local function validProfile(profile)
 end
 Bootstrap.validProfile = validProfile
 
+local function navigationStartLevel()
+  local level = 1
+  for _, name in ipairs({"JUMP_HOME", "JUMP_DETAIL", "JUMP_BACK"}) do
+    local id = FEATURE_ENUM[name]
+    local feature = id and TableData.GetConfig(id, "BaseFeature", true)
+    if not feature or math.type(feature.level) ~= "integer" or feature.level < 1
+        or feature.stageId or feature.quality then
+      return nil
+    end
+    level = math.max(level, feature.level)
+  end
+  return level
+end
+
 local function makeCards(profile)
   local cards, fashions, seen = {}, {}, {}
   local attributeConfig = TableData.GetTable("BaseAttribute")
@@ -256,19 +270,29 @@ function Bootstrap.install(store, trace)
     if current ~= generation then return end
     if not snapshot then return failLogin(failure) end
     if not validProfile(snapshot.profile) then return failLogin("INVALID_PROFILE") end
-    local firstLogin = snapshot.profile.actor.createStamp == 0
+    local actor = snapshot.profile.actor
+    local firstLogin = actor.createStamp == 0
+    -- Direct entry skips the tutorial that ordinarily unlocks the navigation bar.
+    local startLevel = navigationStartLevel()
+    if not startLevel then return failLogin("INVALID_NAVIGATION_CONFIG") end
+    local needsNavigationMigration = actor.level < startLevel
+    if needsNavigationMigration then
+      actor.level = startLevel
+    end
     if firstLogin then
-      snapshot.profile.actor.createStamp = os.time()
+      actor.createStamp = os.time()
     end
     local configured, cards, fashions = pcall(makeCards, snapshot.profile)
     if not configured then
       trace("card-config-error " .. tostring(cards))
       return failLogin("INVALID_CARD_CONFIG")
     end
-    if firstLogin then
-      snapshot, failure = store:save(snapshot.profile, snapshot.revision)
+    if firstLogin or needsNavigationMigration then
+      local expectedRevision = snapshot.revision
+      snapshot, failure = store:save(snapshot.profile, expectedRevision)
       if current ~= generation then return end
       if not snapshot then return failLogin(failure) end
+      if snapshot.revision ~= expectedRevision + 1 then return failLogin("REVISION_CONFLICT") end
     end
     local previousRevision = snapshot.revision
     snapshot, failure = store:beginSession()

@@ -58,6 +58,15 @@ def test_home_after_lua_process_restart(tmp_path):
     run_case("restart", tmp_path)
 
 
+@pytest.mark.parametrize("case", ("navigation-first", "navigation-legacy", "navigation-conflict",
+                                  "navigation-invalid-schema", "navigation-higher"))
+def test_original_navigation_from_local_login(case, tmp_path):
+    stage_runtime(tmp_path)
+    run_case(case, tmp_path)
+    if case == "navigation-legacy":
+        run_case("navigation-restart", tmp_path)
+
+
 def test_cancelled_store_wait_cannot_finish_old_login(tmp_path):
     stage_runtime(tmp_path)
     run_case("cancel-bridge", tmp_path)
