@@ -1,0 +1,3 @@
+[submodule "game"]
+	path = resources/game
+	url = https://github.com/luckyking232/starfall-standalone-assets.git

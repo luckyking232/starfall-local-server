@@ -1,0 +1,57 @@
+name: Standalone checks
+
+on:
+  pull_request:
+    branches: [test, main]
+  push:
+    branches: [test, main]
+
+permissions:
+  contents: read
+
+jobs:
+  source-checks:
+    name: Source checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Precheck main promotion source
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ "$HEAD_BRANCH" != test || "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+            echo "Open promotion PRs to main from this repository's test branch."
+            exit 1
+          fi
+
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Install Lua and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends lua5.4
+          python -m pip install -r requirements.txt
+
+      - name: Run source regressions
+        run: >-
+          python -m pytest -q -rs --tb=short
+          tests/test_package_apk.py tests/test_resource_chunks.py tests/test_prepare_resources.py
+          tests/test_packed_runtime.py tests/test_packed_store.py
+          tests/test_build_packed.py::test_large_offsets_keep_exact_integers_and_the_original_video_entry
+          tests/test_build_packed.py::test_duplicate_packed_key_is_rejected
+          tests/test_build_packed.py::test_append_verifies_unityfs_prefix_and_the_input_digest
+          tests/test_build_packed.py::test_first_entry_is_stored_at_128_and_preserves_original_payloads
+          tests/test_build_packed.py::test_login_stub_stays_in_the_textasset_slot
+          tests/test_build_packed.py::test_packed_cli_keeps_outputs_outside_fixed_resources
+          tests/test_build_packed.py::test_packed_cli_emits_stub_in_output_parent_of_resources

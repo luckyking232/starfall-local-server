@@ -1,0 +1,328 @@
+from collections import Counter
+import hashlib
+import io
+import json
+import subprocess
+import sys
+import zipfile
+
+import pytest
+
+from tools import build_packed as packed
+
+
+ORIGINAL = packed.build.PRODUCTION_INPUTS.stage_root / packed.build.STUB_RESOURCE
+
+
+def test_packed_manifest_removes_only_the_two_offline_permissions(tmp_path):
+    from test_package_apk import read_binary_elements
+
+    official = packed.build.PRODUCTION_INPUTS.source
+    if not official.is_file():
+        pytest.skip("the original binary manifest is not available")
+    with zipfile.ZipFile(official) as source:
+        manifest = source.read(packed.apk.MANIFEST)
+        sdk_config = source.read(packed.build.SDK_CONFIG)
+    original = read_binary_elements(manifest)
+    original_package = next(attrs["package"] for _, tag, attrs in original if tag == "manifest")
+    original_app = next(attrs["name"] for _, tag, attrs in original if tag == "application")
+
+    def permission_nodes(nodes, package):
+        found = Counter()
+        for _, tag, attrs in nodes:
+            if tag in packed.apk.USES_PERMISSIONS:
+                name = attrs["name"]
+                if name.startswith(package + "."):
+                    name = "<package>" + name[len(package):]
+                found[tag, name] += 1
+        return found
+
+    def launchers(nodes):
+        return {parents for parents, tag, attrs in nodes
+                if tag == "category" and attrs["name"] == "android.intent.category.LAUNCHER"}
+
+    sample = tmp_path / "original.apk"
+    result = tmp_path / "packed.apk"
+    with zipfile.ZipFile(sample, "w") as source:
+        source.writestr(packed.apk.MANIFEST, manifest)
+        source.writestr(packed.build.SDK_CONFIG, sdk_config)
+        for name in sorted(packed.build.ORIGINAL_DEX):
+            source.writestr(name, name.encode(), compress_type=zipfile.ZIP_DEFLATED)
+    rewritten = packed.rewrite_packed_manifest(manifest)
+    packed.write_packed_zip(sample, result, b"return 42", {packed.apk.MANIFEST: rewritten}, {}, set())
+
+    with zipfile.ZipFile(result) as assembled:
+        updated = read_binary_elements(assembled.read(packed.apk.MANIFEST))
+        assert assembled.read(packed.build.SDK_CONFIG) == sdk_config
+        dex_names = {name for name in assembled.namelist() if name.endswith(".dex")}
+        assert dex_names == packed.build.ORIGINAL_DEX
+        assert all(assembled.read(name) == name.encode() for name in dex_names)
+
+    removed = Counter({("uses-permission", "android.permission.INTERNET"): 1,
+                       ("uses-permission", "android.permission.READ_PHONE_STATE"): 1})
+    before = permission_nodes(original, original_package)
+    assert before & removed == removed
+    assert permission_nodes(updated, packed.build.PACKAGE) == before - removed
+    assert next(attrs["name"] for _, tag, attrs in updated if tag == "application") == original_app
+    assert launchers(updated) == launchers(original)
+
+
+def config(rows):
+    return json.dumps({"packed": True, "splitMode": 1, "updatable": True,
+                       "dataPath": "PlayerAssets", "data": rows}).encode()
+
+
+def test_large_offsets_keep_exact_integers_and_the_original_video_entry():
+    old = [{"key": "0" * 32, "offset": 32}, {"key": "1" * 32, "offset": 0}]
+    new = {"2" * 32: 99}
+    updated, total = packed.extend_offsets(config(old), 2**31 + 3, new)
+    result = json.loads(updated)
+    assert result["updatable"] is False
+    assert result["packed"] is True
+    assert result["splitMode"] == 1
+    assert result["data"] == [*old, {"key": "2" * 32, "offset": 2**31 + 35}]
+    assert total == 2**31 + 102
+    with pytest.raises(ValueError, match="ZIP32"):
+        packed.extend_offsets(config(old), 2**32 - 100, new)
+
+
+def test_duplicate_packed_key_is_rejected():
+    row = {"key": "0" * 32, "offset": 32}
+    with pytest.raises(ValueError, match="duplicate"):
+        packed.extend_offsets(config([row, row]), 50, {})
+    with pytest.raises(ValueError, match="duplicate"):
+        packed.extend_offsets(config([row]), 50, {row["key"]: 96})
+
+
+def test_append_verifies_unityfs_prefix_and_the_input_digest():
+    raw = b"x" * 32 + b"UnityFS\x00tail"
+    output = io.BytesIO()
+    size = len(raw)
+    md5 = hashlib.md5(raw).hexdigest()
+    info = packed.copy_payload(io.BytesIO(raw), output, size, md5, unityfs=True)
+    assert output.getvalue() == raw
+    assert info["sha256"] == hashlib.sha256(raw).hexdigest()
+    with pytest.raises(ValueError, match="UnityFS"):
+        packed.copy_payload(io.BytesIO(b"x" * size), io.BytesIO(), size, md5, unityfs=True)
+    with pytest.raises(ValueError, match="MD5"):
+        packed.copy_payload(io.BytesIO(raw), io.BytesIO(), size, "0" * 32, unityfs=True)
+
+
+def test_first_entry_is_stored_at_128_and_preserves_original_payloads(tmp_path):
+    input_path, output_path = [tmp_path / name for name in ("input.apk", "output.apk")]
+    runtime = b"return 42"
+    keep = {"classes.dex", "lib/arm64-v8a/libgame.so", "assets/PlayerAssets/raw.bundle"}
+    with zipfile.ZipFile(input_path, "w") as output:
+        output.writestr(packed.PACK_ASSET, b"original pack")
+        for name in sorted(keep):
+            output.writestr(name, (name + "\n").encode() * 40, compress_type=zipfile.ZIP_DEFLATED, compresslevel=0)
+        output.writestr("assets/PlayerAssets/versions.json", b"old version")
+        output.writestr("META-INF/MANIFEST.MF", b"old signature")
+    video = "assets/PlayerAssets/raw.bundle"
+    additions = {"assets/PlayerAssets/data_frozen.json": b"catalog"}
+    replacements = {"assets/PlayerAssets/versions.json": b"frozen version", packed.PACK_ASSET: b"expanded pack"}
+    packed.write_packed_zip(input_path, output_path, runtime, replacements, additions, {"META-INF/MANIFEST.MF"})
+    assert packed.verify_runtime_entry(output_path, runtime) == 128
+    with zipfile.ZipFile(input_path) as before, zipfile.ZipFile(output_path) as after:
+        assert after.infolist()[0].filename == packed.RUNTIME_ASSET
+        assert after.read(video) == before.read(video)
+        assert after.read(next(iter(additions))) == b"catalog"
+        assert after.read(next(iter(replacements))) == b"frozen version"
+        assert max(after.infolist(), key=lambda entry: entry.header_offset).filename == packed.PACK_ASSET
+        assert after.read(packed.PACK_ASSET) == b"expanded pack"
+        with input_path.open("rb") as old_raw, output_path.open("rb") as new_raw:
+            assert packed.build.compressed_digests(old_raw, before, keep) == packed.build.compressed_digests(new_raw, after, keep)
+        assert "META-INF/MANIFEST.MF" not in after.namelist()
+
+
+def test_login_stub_stays_in_the_textasset_slot():
+    for length in (8, 97613, 1024 * 1024):
+        stub = packed.login_stub(length)
+        assert len(stub) == 193
+        assert b"Application.dataPath" in stub
+        assert b":sub(129)" in stub and str(length + 128).encode() in stub
+    with pytest.raises(ValueError):
+        packed.login_stub(0)
+
+
+@pytest.mark.parametrize("mode", ["--prepare", "--build", "--emit-stub"])
+@pytest.mark.parametrize(("stage_layout", "placement"), [
+    ("configured", "root"),
+    ("configured", "nested"),
+    ("configured", "redirected"),
+    ("explicit", "root"),
+    ("explicit", "nested"),
+])
+def test_packed_cli_keeps_outputs_outside_fixed_resources(
+        tmp_path, monkeypatch, capsys, mode, stage_layout, placement):
+    from test_prepare_resources import link_directory
+
+    configured = tmp_path / "configured"
+    monkeypatch.setenv("STARFALL_RESOURCE_ROOT", str(configured))
+    resources = configured if stage_layout == "configured" else tmp_path / "alternate"
+    stage = resources / "frozen"
+    stage.mkdir(parents=True)
+    inventory = resources / "inventory.json"
+    original = b'{"kind":"fixed resource inventory"}\n'
+    inventory.write_bytes(original)
+    runtime = tmp_path / "runtime.lua"
+    runtime.write_bytes(b"return 42\n")
+    source = tmp_path / "fixture.apk"
+    source.touch()
+    output = resources
+    if placement == "nested":
+        output = resources / "generated" / "nested"
+    elif placement == "redirected":
+        redirect = tmp_path / "redirect"
+        link_directory(resources, redirect)
+        output = redirect / "generated"
+
+    prepare_calls = []
+
+    def prepare(*args):
+        prepare_calls.append(args)
+        return {"resources": [], "packedVolume": {"size": 0}, "unsignedApk": {"path": "fixture.apk", "size": 0}}
+
+    monkeypatch.setattr(packed, "prepare", prepare)
+    arguments = ["build_packed", mode, "--source", str(source), "--runtime-source-file", str(runtime),
+                 "--output-dir", str(output)]
+    if stage_layout == "explicit":
+        arguments.extend(["--stage-root", str(stage)])
+    monkeypatch.setattr(sys, "argv", arguments)
+
+    with pytest.raises(SystemExit, match="^1$"):
+        packed.main()
+
+    assert "outside the immutable resource" in capsys.readouterr().err
+    assert not prepare_calls
+    assert inventory.read_bytes() == original
+    assert set(resources.rglob("*")) == {stage, inventory}
+
+
+def test_packed_cli_emits_stub_in_output_parent_of_resources(tmp_path, monkeypatch):
+    resources = tmp_path / "resources"
+    resources.mkdir()
+    monkeypatch.setenv("STARFALL_RESOURCE_ROOT", str(resources))
+    runtime = tmp_path / "runtime.lua"
+    runtime.write_bytes(b"return 42\n")
+    monkeypatch.setattr(sys, "argv", ["build_packed", "--emit-stub", "--runtime-source-file", str(runtime),
+                                     "--output-dir", str(tmp_path)])
+
+    packed.main()
+
+    assert (tmp_path / "login-stub.lua").read_bytes() == packed.login_stub(len(runtime.read_bytes()))
+    assert not list(resources.iterdir())
+
+
+def test_runtime_position_survives_android_zipalign_and_signing(tmp_path):
+    from test_package_apk import binary_xml
+    from tools.build_host import android_sdk, sdk_executable
+    from tools.toolchain import java_command
+
+    sdk = android_sdk()
+    if sdk is None:
+        pytest.skip("Android 35.0.0 build-tools and JDK are required")
+    tools = sdk / "build-tools/35.0.0"
+    aligner = sdk_executable(tools, "zipalign")
+    signer = tools / "lib/apksigner.jar"
+    try:
+        java = java_command("java")
+        keytool = java_command("keytool")
+    except ValueError as error:
+        pytest.skip(str(error))
+    if not (aligner.is_file() and signer.is_file()):
+        pytest.skip("Android 35.0.0 build-tools and JDK are required")
+
+    original, unsigned, aligned, signed = [tmp_path / f"{stage}.apk" for stage in ("original", "unsigned", "aligned", "signed")]
+    keys = tmp_path / "fixture.p12"
+    runtime = b"return 42\n"
+    with zipfile.ZipFile(original, "w") as archive:
+        archive.writestr("AndroidManifest.xml", binary_xml(utf8=True))
+        archive.writestr("classes.dex", b"test payload", compress_type=zipfile.ZIP_DEFLATED)
+    packed.write_packed_zip(original, unsigned, runtime, {}, {}, set())
+
+    def run(*arguments):
+        result = subprocess.run(arguments, capture_output=True, text=True, check=False, errors="replace")
+        assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"
+
+    run(str(aligner), "-f", "4", str(unsigned), str(aligned))
+    assert packed.verify_runtime_entry(aligned, runtime) == 128
+    run(keytool, "-genkeypair", "-alias", "fixture", "-keyalg", "RSA", "-keystore", str(keys),
+        "-storetype", "PKCS12", "-storepass", "test-fixture", "-dname", "CN=Test Fixture", "-validity", "2")
+    run(java, "-jar", str(signer), "sign", "--min-sdk-version", "23", "--ks", str(keys),
+        "--ks-key-alias", "fixture", "--ks-pass", "pass:test-fixture", "--v1-signing-enabled", "true",
+        "--v2-signing-enabled", "true", "--v3-signing-enabled", "true", "--out", str(signed), str(aligned))
+    run(java, "-jar", str(signer), "verify", "--min-sdk-version", "23", str(signed))
+    assert packed.verify_runtime_entry(signed, runtime) == 128
+
+
+@pytest.fixture(scope="module")
+def login_bundle_fixture(tmp_path_factory):
+    from tools.patch_packed_login import patch_packed_login
+
+    if not ORIGINAL.is_file():
+        pytest.skip("the frozen source bundle is not present")
+    pytest.importorskip("UnityPy")
+    original = ORIGINAL.read_bytes()
+    runtime_size = 28945
+    path = tmp_path_factory.mktemp("canonical-login") / "canonical.bundle"
+    patch_packed_login(original, packed.login_stub(runtime_size), output=path)
+    return original, runtime_size, path.read_bytes()
+
+
+@pytest.mark.parametrize("position", [0, 84, -1])
+def test_external_login_override_must_match_the_entire_expected_bundle(position, login_bundle_fixture, tmp_path):
+    original, runtime_size, canonical = login_bundle_fixture
+    alternative = bytearray(canonical)
+    alternative[position] ^= 1
+    source = tmp_path / "override.bundle"
+    source.write_bytes(alternative)
+
+    with pytest.raises(ValueError, match="canonical patched Lua bundle"):
+        packed.validated_login_bundle(original, runtime_size, source)
+
+
+def test_verified_override_is_packed_even_if_source_is_swapped(login_bundle_fixture, tmp_path):
+    original, runtime_size, canonical = login_bundle_fixture
+    source = tmp_path / "override.bundle"
+    source.write_bytes(canonical)
+
+    class SwappedSource:
+        def read_bytes(self):
+            before = source.read_bytes()
+            source.write_bytes(b"unverified replacement")
+            return before
+
+    pinned = packed.validated_login_bundle(original, runtime_size, SwappedSource())
+    assert pinned == canonical
+    apk_path = tmp_path / "input.apk"
+    prefix = b"x" * 32 + b"UnityFS\x00stub"
+    with zipfile.ZipFile(apk_path, "w") as archive:
+        archive.writestr(packed.PACK_ASSET, prefix)
+    key = ORIGINAL.stem
+    output = tmp_path / "playerassets.assets"
+    with zipfile.ZipFile(apk_path) as archive:
+        pack, inventory = packed.pack_contents(archive, output, hashlib.md5(prefix).hexdigest(), tmp_path,
+                                               {packed.build.STUB_RESOURCE: (len(original), key)},
+                                               {key: len(pinned)}, pinned)
+
+    assert source.read_bytes() == b"unverified replacement"
+    assert output.read_bytes() == prefix + canonical
+    assert pack["size"] == len(prefix) + len(canonical)
+    assert inventory[0]["sha256"] == hashlib.sha256(canonical).hexdigest()
+
+
+def test_direct_builder_import_can_encode_the_frozen_bundle(tmp_path, login_bundle_fixture):
+    _, runtime_size, canonical = login_bundle_fixture
+    code = """
+import hashlib, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from build_packed import validated_login_bundle
+print(hashlib.sha256(validated_login_bundle(Path(sys.argv[2]).read_bytes(), int(sys.argv[3]), None)).hexdigest())
+"""
+    result = subprocess.run([sys.executable, "-P", "-B", "-c", code,
+                             str(packed.build.ROOT / "tools"), str(ORIGINAL), str(runtime_size)],
+                            cwd=tmp_path, capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == hashlib.sha256(canonical).hexdigest()

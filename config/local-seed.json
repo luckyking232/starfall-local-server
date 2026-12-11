@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "actor": {
+    "openId": "standalone-local",
+    "uin": 10001,
+    "name": "单机玩家",
+    "level": 3,
+    "exp": 0,
+    "power": 0,
+    "faceId": 12001011,
+    "createStamp": 0,
+    "loginDays": 1,
+    "platform": 1,
+    "curPlatform": 1,
+    "channel": "standalone",
+    "deviceId": "standalone-local",
+    "changeNameCount": 0,
+    "actorHead": {"fashionId": 12001011},
+    "showFashionIds": [12001011],
+    "showFashionIndex": 1,
+    "birthday": 0,
+    "activeHandBookGrowId": 0,
+    "attrItemIds": []
+  },
+  "settings": "",
+  "cards": [{"cardUid": 1, "cardId": 10000101, "level": 1, "grade": 0, "quality": 0, "exp": 0}],
+  "items": [],
+  "badges": [],
+  "teams": [],
+  "storyList": [],
+  "scenes": [
+    {"sceneType": 1, "currentChapter": 50000101, "unlocked": true, "inOpenTime": true,
+      "currentStage": 50110101, "currentStageOpen": true, "totalPassed": 0, "rewardedChapter": 0}
+  ]
+}

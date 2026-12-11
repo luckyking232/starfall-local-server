@@ -1,35 +1,30 @@
-# Starfall Local Server · 星落本地服务端
+# 星落单机版
 
-面向多人协作的《星落》体外本地服务端。目标是在手机上额外安装一个独立服务端 App，保留原游戏 App 与资源原样。
+当前可用本地账号打开原版主页、浏览成员与初始角色详情，并使用原返回、主页和快捷菜单。包名为 `dev.fallstar.standalone`，可与官方版并存。首次使用的本地账号是 UID 10001「单机玩家」，账号为 3 级以满足原导航门槛，初始角色为 1 级。
 
-基础版本提供共用 Python 业务核心、SQLite 事务存档、原协议子集、Android 宿主、自动构建与公开开发进度。原游戏完全离线冷启动接入单独验收。
+单机 APK 自带冻结资源，由原 xasset 在首次启动时自动准备。账号和存档保存在本应用目录。APK 移除了 `android.permission.INTERNET` 和 `android.permission.READ_PHONE_STATE`，保留首次 SDK 条款和中文／日文配音选择。战斗、抽卡、完整养成等系统仍待开发，当前遇到未实现的请求会明确返回失败。
 
-当前阶段目标已扩大为 **MuMu 原版通过独立服务端以离线账户进入主页**，尚未通过。[原版接入记录](docs/access.md)与基础自检分别记录；基础预发布可供协作开发，不代表当前阶段全部完成。
+## 获取源码和固定资源
 
-本仓为独立新仓，参考上游 [Lhfufu114514/starfall-local-server](https://github.com/Lhfufu114514/starfall-local-server/tree/2e6c246ff7594fbe9f9139d766d8cd62b5df6b08) 的通信研究与已有离线项目的规则研究。来源和复用边界见 [NOTICE](NOTICE)。
+完整构建需要约 4.2 GB 原始输入。资源子模块保存官方底包的无损分段和固定版本的增量文件，准备工具验证资源并还原官方底包。打包器以该底包为输入，生成独立的单机 APK。
 
-- [已确认设计](docs/design.md)
-- [实现计划](docs/superpowers/plans/2026-12-11-foundation.md)
-- [运行接口契约](docs/contracts/runtime.md)
-- [当前状态](STATE.md)
-- [开发进度页](https://luckyking232.github.io/starfall-local-server/)
-- [构建与 APK](https://github.com/luckyking232/starfall-local-server/actions/workflows/ci.yml)
-- [基础版本 APK 与校验文件](https://github.com/luckyking232/starfall-local-server/releases/tag/v0.1.0-foundation)
-- [参与开发](CONTRIBUTING.md) · [开发与运行](docs/development.md) · [Android说明](docs/android.md)
+先安装 Python 3.13，然后运行以下命令。Windows 可将 `python3.13` 换成 `py -3.13`，使用 `.\.venv\Scripts\Activate.ps1` 激活虚拟环境。
 
-## 首次运行
-
-电脑安装Python 3.11+后，在仓库根目录运行，无需游戏资源或个人账号：
-
-```bash
-python tools/check.py
-python tools/run_server.py --demo
+```sh
+git clone --recurse-submodules https://github.com/luckyking232/starfall-standalone.git
+cd starfall-standalone
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m tools.prepare_resources
+python -m tools.compose_packed_runtime
+python -m tools.build_packed --build --runtime-source-file .local/packed-build/standalone.lua
 ```
 
-Demo经正式的TCP帧、typed Protobuf、应用服务和SQLite路径执行“读角色/背包→升级→再读”。重复运行会继续已有进度，不会重置。规则是明确标注的合成开发规则。
+已有源码仓库运行 `git submodule update --init --recursive`。只跑源码检查可以先跳过子模块。工具配置、全量测试和本地签名见 [构建手册](docs/build.md)。
 
-Android开发APK内嵌同一Python核心，支持启停服务和原协议自检。打开App后先启动本地服务，再运行自检；停止并重启后可继续已有状态。原游戏启动按钮使用系统公开入口，ACCESS-01仍待独立验证。下载并安装开发构建的说明见[Android文档](docs/android.md)。
+## 协作与验收
 
-开发流程：`feature/* 或 fix/* → PR → test → 晋级 PR → main`。首期底座已通过 [PR #1](https://github.com/luckyking232/starfall-local-server/pull/1) 和 [晋级 PR #2](https://github.com/luckyking232/starfall-local-server/pull/2) 跑通该流程。后续从 `test` 创建任务分支，先认领 [原客户端接入](https://github.com/luckyking232/starfall-local-server/issues/3)、[归档与多存档](https://github.com/luckyking232/starfall-local-server/issues/4) 或 [原版角色规则适配](https://github.com/luckyking232/starfall-local-server/issues/5)，再按贡献说明提交。
-
-本仓不包含原游戏客户端、资源包、个人账号回包或凭据。
+- 从 `test` 创建临时分支，经 PR 合入 `test`。验证后再从 `test` 提 PR 到 `main`。操作和功能验收要求见 [协作手册](docs/collaboration.md)。
+- 正式打包与运行结构见 [运行合同](config/runtime-contract.json)。已有 MuMu 验收对应的历史签名包及验证范围见 [原主页验收](docs/standalone-home-acceptance.md)。近期进度见 [STATE.md](STATE.md)。
+- 公开录像来源见 [研究视频索引](docs/research-videos.md)。自有代码采用 [MIT 许可](LICENSE)，署名和游戏素材归属见 [NOTICE](NOTICE)。
