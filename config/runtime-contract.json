@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "packageName": "dev.fallstar.standalone",
+  "label": "星落·单机版",
+  "launcherClass": "dev.fallstar.standalone.BootActivity",
+  "applicationClass": "dev.fallstar.standalone.StandaloneApplication",
+  "unityActivityClass": "com.unity3d.player.UnityPlayerActivity",
+  "resourceManifestAsset": "offline/manifest.json",
+  "resourceManifest": {
+    "schema": 1,
+    "resourceVersion": "134405862109014364",
+    "releaseId": "content digest supplied by build",
+    "files": [
+      {"asset": "offline/Bundles/example.bundle", "path": "Bundles/example.bundle", "size": 0, "sha256": "actual digest supplied by build"}
+    ]
+  },
+  "persistentRoot": "Context.getExternalFilesDir(null), matching Unity Application.persistentDataPath",
+  "entryRelativePath": "o",
+  "luaRelativeDirectory": "StarfallStandalone/lua",
+  "diagnosticRelativeDirectory": "StarfallStandalone/diagnostics",
+  "bridgeClass": "dev.fallstar.standalone.NativeBridge",
+  "bridgeMethod": "public static synchronized void dispatch(String requestJson)",
+  "bridgeResponseRelativePath": "StarfallStandalone/bridge-response.json",
+  "bridgeRequest": {"id": "nonempty correlation string", "op": "load|beginSession|save", "profile": "save only: JSON object", "expectedRevision": "save only: integer"},
+  "bridgeResponse": {"id": "same correlation string", "ok": true, "revision": 1, "profile": "current JSON object", "session": 1},
+  "bridgeError": {"id": "same correlation string", "ok": false, "error": "stable nonsecret error code"},
+  "seedAsset": "offline/local-seed.json",
+  "storage": "Host SQLite database in app-private files; profile JSON preserves signed 64-bit integers and does not use floating-point identity conversion",
+  "loadSemantics": "Create database from shipped seed only if no profile exists. Repeated load does not replace player state.",
+  "beginSessionSemantics": "Atomically increment persistent session and revision and return updated state.",
+  "saveSemantics": "Compare expectedRevision and atomically replace profile/increment revision; stale writes return REVISION_CONFLICT with no modification. No reseeding on upgrade.",
+  "writeResponseSemantics": "Write UTF-8 temporary response then rename; synchronous dispatch returns only after response publication. Store failures become an error response.",
+  "runtimeEntryModules": ["StandaloneBootstrap", "StandaloneStore", "StandaloneJson"],
+  "scope": "Local account and original home initialization/navigation only. No official credentials, copied personal archive, real payments or external network service. Unimplemented game writes must have a clear error response."
+}

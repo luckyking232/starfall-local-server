@@ -1,0 +1,11 @@
+.local/
+dist/
+private/
+__pycache__/
+.pytest_cache/
+*.apk
+*.jks
+*.keystore
+*.p12
+*.pb
+
