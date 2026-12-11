@@ -14,8 +14,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 public final class NativeBridge {
-    private static final String RESPONSE = "StarfallStandalone/bridge-response.json";
-    private static final String PENDING = "StarfallStandalone/bridge-response.pending";
     private static final String SEED = "offline/local-seed.json";
 
     private static Context context;
@@ -61,7 +59,7 @@ public final class NativeBridge {
             error = "INVALID_REQUEST";
         } catch (SQLException | IOException | SecurityException failure) {
             error = "STORAGE_ERROR";
-            Log.e(StandaloneApplication.TAG, "Profile exchange failed: " + failure.getClass().getSimpleName());
+            Log.e(NativeBootstrap.TAG, "Profile exchange failed: " + failure.getClass().getSimpleName());
         }
         try {
             JSONObject response = new JSONObject();
@@ -70,7 +68,7 @@ public final class NativeBridge {
             response.put("error", error);
             publish(response);
         } catch (IOException | JSONException | SecurityException failure) {
-            Log.e(StandaloneApplication.TAG, "Bridge response unavailable");
+            Log.e(NativeBootstrap.TAG, "Bridge response unavailable");
             throw new IllegalStateException("BRIDGE_RESPONSE_UNAVAILABLE");
         }
     }
@@ -104,8 +102,8 @@ public final class NativeBridge {
         String encoded = response.toString();
         if (encoded == null) throw new IOException("cannot encode bridge response");
         File root = AndroidFiles.persistentRoot(context);
-        File target = AtomicFiles.containedFile(root, RESPONSE);
-        File pending = AtomicFiles.containedFile(root, PENDING);
+        File target = AtomicFiles.containedFile(root, BridgeFileWorker.RESPONSE);
+        File pending = AtomicFiles.containedFile(root, BridgeFileWorker.RESPONSE_PENDING);
         AtomicFiles.requireDirectory(pending.getParentFile());
         AtomicFiles.removeFile(pending);
         try {

@@ -44,18 +44,26 @@ final class AtomicFiles {
     }
 
     static String readUtf8(File file) throws IOException {
+        return new String(readBytes(file), StandardCharsets.UTF_8);
+    }
+
+    static byte[] readBytes(File file) throws IOException {
         try (InputStream input = new FileInputStream(file)) {
-            return readUtf8(input);
+            return readBytes(input);
         }
     }
 
     static String readUtf8(InputStream input) throws IOException {
+        return new String(readBytes(input), StandardCharsets.UTF_8);
+    }
+
+    private static byte[] readBytes(InputStream input) throws IOException {
         ByteArrayOutputStream result = new ByteArrayOutputStream();
         byte[] buffer = new byte[16 * 1024];
         int count;
         while ((count = input.read(buffer)) != -1) {
             result.write(buffer, 0, count);
         }
-        return new String(result.toByteArray(), StandardCharsets.UTF_8);
+        return result.toByteArray();
     }
 }

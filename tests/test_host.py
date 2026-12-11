@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "dev/fallstar/standalone"
 SOURCE = ROOT / "host/src" / PACKAGE
 JAVA_TEST = ROOT / "host/tests/jvm" / PACKAGE / "ResourcePreparerTest.java"
+BRIDGE_TEST = JAVA_TEST.with_name("BridgeFileWorkerTest.java")
 SDK = Path(os.environ.get("STARFALL_ANDROID_SDK", ROOT.parent / "starfall-offline/tools/vendor/android-sdk"))
 TOOLS = SDK / "build-tools/35.0.0"
 
@@ -27,7 +28,7 @@ def run(*args):
 
 @pytest.fixture(scope="module")
 def resource_classes(tmp_path_factory):
-    sources = [SOURCE / f"{name}.java" for name in ("ResourcePreparer", "AtomicFiles")]
+    sources = [SOURCE / f"{name}.java" for name in ("ResourcePreparer", "AtomicFiles", "BridgeFileWorker")]
     assert all(source.is_file() for source in sources), "The host resource preparer has not been implemented."
     classes = tmp_path_factory.mktemp("resource-classes")
     run("javac", "--release", "8", "-encoding", "UTF-8", "-d", str(classes), *map(str, sources), str(JAVA_TEST))
@@ -57,6 +58,23 @@ def test_resource_preparation(case, tmp_path, resource_classes):
     assert f"RESOURCE_OK {case}" in output
 
 
+@pytest.fixture(scope="module")
+def bridge_classes(tmp_path_factory):
+    worker = SOURCE / "BridgeFileWorker.java"
+    assert worker.is_file(), "The host file bridge has not been implemented."
+    classes = tmp_path_factory.mktemp("bridge-classes")
+    run("javac", "--release", "8", "-encoding", "UTF-8", "-d", str(classes),
+        str(SOURCE / "AtomicFiles.java"), str(worker), str(BRIDGE_TEST))
+    return classes
+
+
+@pytest.mark.parametrize("case", ("completion", "failure", "duplicate", "startup"))
+def test_bridge_file_transport(case, tmp_path, bridge_classes):
+    outcome = run("java", "-cp", str(bridge_classes), "dev.fallstar.standalone.BridgeFileWorkerTest",
+                  case, str(tmp_path))
+    assert f"BRIDGE_OK {case}" in outcome
+
+
 def test_production_host_dex_and_isolated_bridge_test_apk(tmp_path):
     builder = ROOT / "tools/build_host.py"
     assert builder.is_file(), "The Android host and SQLite test APK build is missing."
@@ -71,16 +89,19 @@ def test_production_host_dex_and_isolated_bridge_test_apk(tmp_path):
     classes = set(re.findall(r"Class descriptor\s*:\s*'([^']+)'", dump))
     assert classes
     assert all(klass.startswith(f"L{PACKAGE}/") for klass in classes)
-    assert f"L{PACKAGE}/StandaloneApplication;" in classes
+    assert f"L{PACKAGE}/NativeBootstrap;" in classes
     assert f"L{PACKAGE}/NativeBridge;" in classes
-    assert f"L{PACKAGE}/BootActivity;" in classes
+    assert f"L{PACKAGE}/BridgeObserver;" in classes
     assert f"L{PACKAGE}/BridgeTestActivity;" not in classes
-    application = re.search(r"Class descriptor\s*:\s*'Ldev/fallstar/standalone/StandaloneApplication;'.*?"
-                            r"Superclass\s*:\s*'([^']+)'", dump, re.S)
-    assert application and application[1] == "Lcom/ano/gshell/AnoApplication;"
-    dispatch = re.search(r"name\s*:\s*'dispatch'\s+type\s*:\s*'([^']+)'\s+access\s*:\s*([^\n]+)", dump)
-    assert dispatch and dispatch[1] == "(Ljava/lang/String;)V"
-    assert all(flag in dispatch[2] for flag in ("PUBLIC", "STATIC", "SYNCHRONIZED"))
+    assert f"L{PACKAGE}/BootActivity;" not in classes
+    assert f"L{PACKAGE}/StandaloneApplication;" not in classes
+    assert "Lcom/ano/gshell/AnoApplication;" not in dump
+    start = re.search(r"name\s*:\s*'start'\s+type\s*:\s*'\(Landroid/app/Activity;\)V'\s+access\s*:\s*([^\n]+)", dump)
+    assert start and all(flag in start[1] for flag in ("PUBLIC", "STATIC"))
+    dispatch = re.search(
+        r"name\s*:\s*'dispatch'\s+type\s*:\s*'\(Ljava/lang/String;\)V'\s+access\s*:\s*([^\n]+)", dump,
+    )
+    assert dispatch and all(flag in dispatch[1] for flag in ("PUBLIC", "STATIC", "SYNCHRONIZED"))
 
     aapt2 = TOOLS / ("aapt2.exe" if os.name == "nt" else "aapt2")
     assert "package: name='dev.fallstar.standalone.hosttest'" in run(str(aapt2), "dump", "badging", str(apk))
@@ -89,4 +110,4 @@ def test_production_host_dex_and_isolated_bridge_test_apk(tmp_path):
         assert "assets/offline/local-seed.json" in archive.namelist()
         executable = archive.read("classes.dex")
         assert b"Ldev/fallstar/standalone/BridgeTestActivity;" in executable
-        assert b"Lcom/ano/gshell/AnoApplication;" in executable
+        assert b"Lcom/ano/gshell/AnoApplication;" not in executable

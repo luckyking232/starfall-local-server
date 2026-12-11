@@ -48,7 +48,7 @@ final class ProfileStore extends SQLiteOpenHelper {
 
     ProfileStore(Context context, Seed seed) {
         super(context, "standalone-profile.sqlite3", null, 1,
-                db -> Log.e(StandaloneApplication.TAG, "Local profile database reported corruption"));
+                db -> Log.e(NativeBootstrap.TAG, "Local profile database reported corruption"));
         this.seed = seed;
     }
 

@@ -1,4 +1,4 @@
-"""Compile the standalone Android host DEX and optionally an isolated bridge test APK."""
+"""Compile the standalone host plugin DEX and optionally an isolated bridge test APK."""
 
 from __future__ import annotations
 
@@ -35,14 +35,11 @@ def javac(android: Path, destination: Path, source: Path, *dependencies: Path) -
     return sorted(destination.rglob("*.class"))
 
 
-def dex(
-    tools: Path, android: Path, destination: Path, classes: list[Path], *, classpath: Path | None = None,
-) -> Path:
+def dex(tools: Path, android: Path, destination: Path, classes: list[Path]) -> Path:
     destination.mkdir()
-    dependencies = ["--classpath", classpath] if classpath is not None else []
     run("java", "-cp", tools / "lib/d8.jar", "com.android.tools.r8.D8",
         "--release", "--min-api", MIN_SDK, "--lib", android,
-        *dependencies, "--output", destination, *classes)
+        "--output", destination, *classes)
     files = list(destination.glob("*.dex"))
     if [file.name for file in files] != ["classes.dex"]:
         raise ValueError(f"expected one classes.dex in {destination}")
@@ -50,12 +47,11 @@ def dex(
 
 
 def build_test_apk(
-    tools: Path, android: Path, work: Path, output: Path, classes: list[Path], host: Path, stubs: Path,
+    tools: Path, android: Path, work: Path, output: Path, classes: list[Path], host: Path,
 ) -> None:
     test_root = ROOT / "host/tests/android"
-    test_classes = javac(android, work / "test-classes", test_root, host, stubs)
-    # The official Application exists in the original DEX and is absent from this test APK.
-    test_dex = dex(tools, android, work / "test-dex", classes + test_classes + sorted(stubs.rglob("*.class")))
+    test_classes = javac(android, work / "test-classes", test_root, host)
+    test_dex = dex(tools, android, work / "test-dex", classes + test_classes)
     with tempfile.TemporaryDirectory(prefix="host-test-build-", dir=output.parent) as directory:
         build = Path(directory)
         unsigned, aligned, signed = (build / name for name in ("unsigned.apk", "aligned.apk", "signed.apk"))
@@ -91,12 +87,11 @@ def build(sdk: Path, output: Path, test_output: Path | None) -> None:
         test_output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="host-build-", dir=output.parent) as directory:
         work = Path(directory)
-        stubs, host = work / "stubs", work / "host"
-        javac(android, stubs, ROOT / "host/tests/stubs")
-        classes = javac(android, host, ROOT / "host/src", stubs)
-        production = dex(tools, android, work / "dex", classes, classpath=stubs)
+        host = work / "host"
+        classes = javac(android, host, ROOT / "host/src")
+        production = dex(tools, android, work / "dex", classes)
         if test_output:
-            build_test_apk(tools, android, work, test_output, classes, host, stubs)
+            build_test_apk(tools, android, work, test_output, classes, host)
         os.replace(production, output)
 
 
