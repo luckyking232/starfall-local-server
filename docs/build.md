@@ -62,7 +62,9 @@ python -m pytest -q -rs --tb=short \
   tests/test_build_packed.py::test_duplicate_packed_key_is_rejected \
   tests/test_build_packed.py::test_append_verifies_unityfs_prefix_and_the_input_digest \
   tests/test_build_packed.py::test_first_entry_is_stored_at_128_and_preserves_original_payloads \
-  tests/test_build_packed.py::test_login_stub_stays_in_the_textasset_slot
+  tests/test_build_packed.py::test_login_stub_stays_in_the_textasset_slot \
+  tests/test_build_packed.py::test_packed_cli_keeps_outputs_outside_fixed_resources \
+  tests/test_build_packed.py::test_packed_cli_emits_stub_in_output_parent_of_resources
 ```
 
 ### 本地全量测试
