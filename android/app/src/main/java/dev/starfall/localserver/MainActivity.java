@@ -157,10 +157,42 @@ public final class MainActivity extends Activity {
         stop.setEnabled(state.foreground && state.phase != LocalServerService.Phase.STOPPING);
         demo.setEnabled(state.phase == LocalServerService.Phase.RUNNING && state.running());
         JSONObject status = state.status;
-        show(endpoint, state.running() ? getString(R.string.endpoint,
-                status.optString("host"), status.optInt("port"), status.optString("slot_id")) : null);
+        show(endpoint, status == null ? null : renderEndpoints(status));
         show(serviceError, state.error == null ? null : getString(R.string.error_detail, state.error));
         renderDemo(state.demo);
+    }
+
+    private String renderEndpoints(JSONObject status) {
+        String gateway = status.optBoolean("running")
+                ? getString(R.string.endpoint, status.optString("host"), status.optInt("port"),
+                        status.optString("slot_id"))
+                : "";
+        JSONObject update = status.optJSONObject("update");
+        if (update == null) {
+            return gateway.isEmpty() ? null : gateway;
+        }
+        String problem = update.optString("problem");
+        String updateEndpoint;
+        if (update.optBoolean("running")) {
+            int readiness = switch (problem) {
+                case "missing_manifest" -> R.string.update_missing_manifest;
+                case "missing_catalog" -> R.string.update_missing_catalog;
+                case "invalid_manifest" -> R.string.update_invalid_manifest;
+                case "invalid_catalog" -> R.string.update_invalid_catalog;
+                default -> update.optBoolean("ready") ? R.string.update_ready : R.string.update_unavailable;
+            };
+            updateEndpoint = getString(R.string.update_endpoint, update.optString("host"),
+                    update.optInt("port"), getString(readiness));
+        } else {
+            updateEndpoint = getString("listener_failed".equals(problem)
+                    ? R.string.update_failed : R.string.update_stopped);
+        }
+        JSONObject counts = update.optJSONObject("counts");
+        String summary = updateEndpoint + "\n" + getString(R.string.update_counts,
+                counts == null ? 0 : counts.optLong("connections"),
+                counts == null ? 0 : counts.optLong("requests"),
+                counts == null ? 0 : counts.optLong("tls_required"));
+        return gateway.isEmpty() ? summary : gateway + "\n" + summary;
     }
 
     private void renderDemo(JSONObject result) {
