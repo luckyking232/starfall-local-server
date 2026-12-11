@@ -17,7 +17,7 @@
 - 真实新APK已zipalign，Luaoffset128/29928B通过；与旧dist验收签名包0e499a...的1264个非签名非目录条目逐字节完全一致，0差异。证据apk-content-equivalence.json。未做新设备安装或新增MuMu验收。公开结果见docs/repository-migration-acceptance.md。
 - 主树跟踪材料完成私钥/GitHub令牌/AWS-ID字面模式及产物后缀检查，无匹配；最终评审亦扫描47个源历史修订。此为发布材料检查，不等同完整安全审计。证据publication-scan.json和final-review.md。
 - main/test 分支保护已通过代理用 GitHub CLI 保存到 `.local/collaboration-migration/remote-before`，当前无未合并PR。WSL Git凭据助手已只输出布尔值验证可用，凭据未写入文件；助手脚本在忽略的.local中。
-- 主库切换前仍旧名starfall-local-server，main/test和四个旧分支未改、保护未动。rulesets=[]。旧main/test均enforce_admins=true、strict=true、Foundation checks、PR0、conversation_resolution=true；main linear=false、test linear=true，无签名/锁定限制。两份已审REST目标payload在config/branch-protection-{main,test}.json：保留PR/管理员/会话及所有其他保护，Source checks绑定GitHub Actions15368，main strict=false以支持反复Merge晋级，test strict/linear均true。实际切换仅短暂关闭管理员强制遵循，普通FF推送后finally恢复；托管check/app验证后应用payload并读回。
+- 主库已改名 `luckyking232/starfall-standalone`，原仓库ID1491545717保留，公开、默认main，delete_branch_on_merge=true，has_pages=false；本机origin已更新。main/test内容与四个旧分支此刻尚未改、保护未动。rulesets=[]。旧main/test均enforce_admins=true、strict=true、Foundation checks、PR0、conversation_resolution=true；main linear=false、test linear=true。已审目标payload config/branch-protection-{main,test}.json 保留所有其他保护、改Source checks app15368、main strict=false、test strict/lineartrue。实际普通FF切换用.local/collaboration-migration/cutover-branch.ps1：短暂关闭管理员强制并finally恢复，再在托管check/app核对后应用目标payload。
 - 已受控WSL从公开旧主库fetch全部六个最新远端头到本机refs/migration/legacy/*，与原快照SHA相同，尚未生成迁移祖先合并提交。保留的五个独立旧tips为旧main与四个额外分支（旧test是旧main祖先）；最终迁移提交须再带当前新代码祖先，保证六头都可追溯。
 - 用户已明确回复“关闭旧展示站”。原Pages配置已存.local/collaboration-migration/remote-before/pages.json，执行DELETE成功，GET已404；未删除代码/标签/历史。主库改名后再核实has_pages=false。Pages事项已完成，不再等待答复。
 
