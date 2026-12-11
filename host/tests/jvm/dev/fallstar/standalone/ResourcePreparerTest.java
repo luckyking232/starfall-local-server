@@ -47,6 +47,9 @@ public final class ResourcePreparerTest {
                 case "paths": test.paths(); break;
                 case "space": test.space(); break;
                 case "length": test.length(); break;
+                case "invalid-target": test.invalidTarget(); break;
+                case "invalid-release": test.invalidRelease(); break;
+                case "broken-manifest": test.brokenManifest(); break;
                 default: throw new IllegalArgumentException(args[0]);
             }
             System.out.println("RESOURCE_OK " + args[0]);
@@ -131,12 +134,68 @@ public final class ResourcePreparerTest {
         require(!Files.exists(root.resolve(PENDING)), "failed copy left a staging file");
     }
 
+    private void invalidTarget() throws Exception {
+        prepare("release-1", first, second);
+        require(Files.isRegularFile(root.resolve(READY)), "initial ready marker missing");
+        Files.delete(root.resolve(SECOND));
+        put(SECOND + "/player-data", "keep");
+        opened.clear();
+
+        fails(() -> prepare("release-1", first, second), "resource path is not a file");
+
+        require(!Files.exists(root.resolve(READY)), "old ready marker survived target validation failure");
+        require(opened.isEmpty(), "validation failure opened a resource asset");
+        require(read(SECOND + "/player-data").equals("keep"), "validation modified an unlisted file");
+        require(read(FIRST).equals("first"), "validation modified an already valid resource");
+    }
+
+    private void invalidRelease() throws Exception {
+        prepare("release-1", first, second);
+        require(Files.isRegularFile(root.resolve(READY)), "initial ready marker missing");
+        put("StarfallStandalone/player-data", "keep");
+        opened.clear();
+
+        fails(() -> prepare("invalid release id", first, second), "invalid resource release metadata");
+
+        require(!Files.exists(root.resolve(READY)), "old ready marker survived release validation failure");
+        require(opened.isEmpty(), "invalid release opened a resource asset");
+        require(read("StarfallStandalone/player-data").equals("keep"), "validation modified an unlisted file");
+        require(read(FIRST).equals("first"), "invalid release modified an already valid resource");
+    }
+
+    private void brokenManifest() throws Exception {
+        prepare("release-1", first, second);
+        require(Files.isRegularFile(root.resolve(READY)), "initial ready marker missing");
+        put("StarfallStandalone/player-data", "keep");
+        opened.clear();
+        progress.clear();
+
+        fails(() -> preparer().prepare(() -> {
+            require(!Files.exists(root.resolve(READY)), "old ready marker still published during manifest read");
+            try (InputStream input = open("offline/manifest.json")) {
+                AtomicFiles.readUtf8(input);
+            } catch (IOException error) {
+                throw new IOException("corrupt manifest asset", error);
+            }
+            throw new AssertionError("manifest fixture was readable");
+        }, (done, total) -> progress.add(done + "/" + total)), "corrupt manifest asset");
+
+        require(!Files.exists(root.resolve(READY)), "old ready marker survived manifest read failure");
+        require(opened.equals(Arrays.asList("offline/manifest.json")), "manifest failure opened a resource asset");
+        require(progress.isEmpty(), "manifest failure started resource preparation");
+        require(read("StarfallStandalone/player-data").equals("keep"), "manifest failure modified an unlisted file");
+        require(read(FIRST).equals("first"), "manifest failure modified an already valid resource");
+    }
+
     private void prepare(String release, ResourcePreparer.Entry... entries) throws IOException {
-        ResourcePreparer preparer = new ResourcePreparer(root.toFile(), this::open, dir -> usable,
+        preparer().prepare(() -> new ResourcePreparer.Release("134405862109014364", release, Arrays.asList(entries)),
+                (done, total) -> progress.add(done + "/" + total));
+    }
+
+    private ResourcePreparer preparer() throws IOException {
+        return new ResourcePreparer(root.toFile(), this::open, dir -> usable,
                 (source, target) -> Files.move(source.toPath(), target.toPath(),
                         StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING));
-        preparer.prepare(new ResourcePreparer.Release("134405862109014364", release, Arrays.asList(entries)),
-                (done, total) -> progress.add(done + "/" + total));
     }
 
     private InputStream open(String name) throws IOException {

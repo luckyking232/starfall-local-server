@@ -119,14 +119,16 @@ public final class BootActivity extends Activity {
         void run(Context context) {
             try {
                 AssetManager assets = context.getAssets();
-                ResourcePreparer.Release release = ResourceManifest.read(assets);
                 File root = AndroidFiles.persistentRoot(context);
-                Log.i(StandaloneApplication.TAG, "Preparing release " + release.id + " (" + release.entries.size()
-                        + " files) at " + root);
                 ResourcePreparer preparer = new ResourcePreparer(root,
                         name -> assets.open(name, AssetManager.ACCESS_STREAMING), File::getUsableSpace,
                         AndroidFiles::replace);
-                preparer.prepare(release, this::progress);
+                ResourcePreparer.Release release = preparer.prepare(() -> {
+                    ResourcePreparer.Release manifest = ResourceManifest.read(assets);
+                    Log.i(StandaloneApplication.TAG, "Preparing release " + manifest.id + " ("
+                            + manifest.entries.size() + " files) at " + root);
+                    return manifest;
+                }, this::progress);
                 Log.i(StandaloneApplication.TAG, "Resources ready for release " + release.id);
                 publish(new Status("游戏资源已就绪，正在启动", release.entries.size(), release.entries.size(), false, true));
             } catch (IOException | RuntimeException error) {

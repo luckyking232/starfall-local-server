@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 import sys
 import zipfile
@@ -33,7 +34,9 @@ def resource_classes(tmp_path_factory):
     return classes
 
 
-@pytest.mark.parametrize("case", ("resume", "repair", "version", "paths", "space", "length"))
+@pytest.mark.parametrize("case", (
+    "resume", "repair", "version", "paths", "space", "length", "invalid-target", "invalid-release", "broken-manifest",
+))
 def test_resource_preparation(case, tmp_path, resource_classes):
     source = tmp_path / "input.apk"
     with zipfile.ZipFile(source, "w", compression=zipfile.ZIP_DEFLATED) as asset_zip:
@@ -41,6 +44,14 @@ def test_resource_preparation(case, tmp_path, resource_classes):
         asset_zip.writestr("assets/offline/second", b"second")
         asset_zip.writestr("assets/offline/new", b"second-v2")
         asset_zip.writestr("assets/offline/wrong", b"incorrect")
+        asset_zip.writestr("assets/offline/manifest.json", b'{"schema":1}')
+        manifest = asset_zip.getinfo("assets/offline/manifest.json")
+    if case == "broken-manifest":
+        with source.open("r+b") as archive:
+            archive.seek(manifest.header_offset + 26)
+            name_length, extra_length = struct.unpack("<HH", archive.read(4))
+            archive.seek(name_length + extra_length, os.SEEK_CUR)
+            archive.write(b"\x07")  # The first DEFLATE block uses invalid type 3.
     output = run("java", "-cp", str(resource_classes), "dev.fallstar.standalone.ResourcePreparerTest",
                  case, str(source), str(tmp_path / "persistent"))
     assert f"RESOURCE_OK {case}" in output

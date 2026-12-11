@@ -24,6 +24,7 @@ final class ResourcePreparer {
     };
 
     interface Assets { InputStream open(String name) throws IOException; }
+    interface Manifest { Release read() throws IOException; }
     interface Space { long usableBytes(File directory); }
     interface Progress { void update(int completed, int total); }
 
@@ -70,12 +71,14 @@ final class ResourcePreparer {
         this.replace = replace;
     }
 
-    void prepare(Release release, Progress progress) throws IOException {
+    Release prepare(Manifest manifest, Progress progress) throws IOException {
+        File ready = AtomicFiles.containedFile(root, READY);
+        // A previous successful launch cannot certify the current preparation attempt.
+        AtomicFiles.removeFile(ready);
+        Release release = manifest.read();
         validate(release);
         File pending = AtomicFiles.containedFile(root, PENDING);
-        File ready = AtomicFiles.containedFile(root, READY);
         AtomicFiles.requireDirectory(pending.getParentFile());
-        AtomicFiles.removeFile(ready);
         AtomicFiles.removeFile(pending);
 
         byte[] buffer = new byte[256 * 1024];
@@ -102,6 +105,7 @@ final class ResourcePreparer {
             }
             throw error;
         }
+        return release;
     }
 
     private void validate(Release release) throws IOException {
