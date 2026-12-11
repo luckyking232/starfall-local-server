@@ -10,13 +10,13 @@
    ```
 
 2. 按 [构建手册](build.md) 运行源码检查。改动原版 Lua 消费者、资源、打包或设备行为时，补充对应的全量测试、构建校验或真机／模拟器轨迹。
-3. 推送临时分支，向 `test` 发 PR。PR 附检查结果，等 `Source checks` 和评审通过后合并，再删除已合并的临时分支。
+3. 推送临时分支，向 `test` 发 PR。PR 附检查结果，等 `Source checks` 和评审通过后使用 Squash 合并，以满足 `test` 的线性历史要求。合并后删除临时分支。
 
    ```sh
    git push -u origin feature/member-detail
    ```
 
-4. 在 `test` 核对需要晋级的源码、资源引用与验证结果，再由同一仓库的 `test` 发 PR 到 `main`。合并前，维护者须在 GitHub 核对 PR 来源确为本仓库的 `test`，审查 PR 对 `.github/workflows/` 的修改，并确认 `Source checks` 通过。`test` 和 `main` 是长期分支。
+4. 在 `test` 核对需要晋级的源码、资源引用与验证结果，再由同一仓库的 `test` 发 PR 到 `main`。合并前，维护者须在 GitHub 核对 PR 来源确为本仓库的 `test`，审查 PR 对 `.github/workflows/` 的修改，并确认 `Source checks` 通过。晋级可使用 Merge 保留提交关系。`test` 和 `main` 是长期分支。
 
 `Source checks` 在面向 `test`、`main` 的 PR 和两个长期分支的 push 上运行。它使用小型夹具验证 APK 结构、资源准备和 Lua 存档等行为。面向 `main` 的 PR 还有来源预检，随该 PR 的工作流版本运行。全量固定资源、完整 APK 和设备结果由贡献者在本地验证并在 PR 记录。
 
