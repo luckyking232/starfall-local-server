@@ -8,6 +8,14 @@ import zipfile
 from pathlib import Path
 
 
+def compressed_payload(path, info):
+    with path.open("rb") as archive:
+        archive.seek(info.header_offset + 26)
+        name_length, extra_length = struct.unpack("<HH", archive.read(4))
+        archive.seek(name_length + extra_length, 1)
+        return archive.read(info.compress_size)
+
+
 class PackageTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -22,7 +30,7 @@ class PackageTests(unittest.TestCase):
             info.comment = b"entry comment"
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100640 << 16
-            archive.writestr(info, b"untouched" * 100)
+            archive.writestr(info, b"untouched" * 100, compresslevel=0)
             archive.writestr("assets/replace.bin", b"old")
             archive.writestr("META-INF/MANIFEST.MF", b"stale")
             archive.writestr("META-INF/OLD.SF", b"stale")
@@ -50,6 +58,7 @@ class PackageTests(unittest.TestCase):
             new = output.getinfo(old.filename)
             for attr in ("date_time", "comment", "compress_type", "compress_size", "external_attr", "CRC"):
                 self.assertEqual(getattr(old, attr), getattr(new, attr))
+            self.assertEqual(compressed_payload(self.source, old), compressed_payload(self.output, new))
             self.assertEqual(output.read(old.filename), source.read(old.filename))
         self.assertEqual(hashlib.sha256(self.source.read_bytes()).hexdigest(), before)
         self.assertEqual([entry["source"] for entry in entries], [
@@ -113,6 +122,16 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ZIP32"):
             end_record(1, len(central), 0xFFFFFFFF)
 
+    def test_zip32_end_accepts_maximum_total_size_below_four_gib(self):
+        from tools.package_apk import end_record
+
+        central_size = 128
+        offset = 0xFFFFFFFF - central_size - 22
+        end = end_record(1, central_size, offset)
+        self.assertEqual(struct.unpack_from("<II", end, 12), (central_size, offset))
+        with self.assertRaisesRegex(ValueError, "ZIP32"):
+            end_record(1, central_size, offset + 1)
+
     def test_playerassets_override_replaces_only_the_update_toggle(self):
         from tools.package_apk import override_playerassets
 
@@ -124,6 +143,27 @@ class PackageTests(unittest.TestCase):
             override_playerassets(b'{"updatable":true,"nested":{"updatable":true}}', False)
         with self.assertRaises(ValueError):
             override_playerassets(b'{"updatable":"true"}', False)
+
+    def test_playerassets_override_preserves_exact_bytes_of_other_values(self):
+        from tools.package_apk import override_playerassets
+
+        fixtures = [
+            b'{ "updatable" : true, "precise": 0.1234567890123456789 }\r\n',
+            (b'\xef\xbb\xbf{ "large": 1e400, "nested": [{ "\\u0075pdatable" : true }],\r\n'
+             b'  "note": "\\"updatable\\":true", "path": "\\/" }\r\n'),
+        ]
+        for source in fixtures:
+            with self.subTest(source=source):
+                expected = source.replace(b' : true', b' : false')
+                self.assertEqual(override_playerassets(source, False), expected)
+                self.assertEqual(override_playerassets(source, True), source)
+                self.assertEqual(override_playerassets(expected, True), source)
+
+    def test_playerassets_override_rejects_duplicate_decoded_keys(self):
+        from tools.package_apk import override_playerassets
+
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            override_playerassets(b'{"updatable":true,"\\u0075pdatable":false}', False)
 
 
 NO_STRING = 0xFFFFFFFF

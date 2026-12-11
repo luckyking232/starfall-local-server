@@ -21,6 +21,7 @@ PLAYERASSETS = "assets/PlayerAssets/playerassets.json"
 CHUNK = 1024 * 1024
 ZIP32_MAX = 0xFFFFFFFE
 ZIP32_MAX_COUNT = 0xFFFE
+ZIP32_MAX_ARCHIVE_SIZE = 0xFFFFFFFF
 FIXED_DATE = (1980, 1, 1, 0, 0, 0)
 LOCAL = struct.Struct("<4s5H3I2H")
 CENTRAL = struct.Struct("<4s6H3I5H2I")
@@ -67,7 +68,10 @@ def central_record(info: zipfile.ZipInfo) -> bytes:
 
 
 def end_record(count: int, directory_size: int, directory_offset: int, comment: bytes = b"") -> bytes:
-    check_zip32(directory_size, directory_offset, directory_offset + directory_size + END.size + len(comment))
+    check_zip32(directory_size, directory_offset)
+    archive_size = directory_offset + directory_size + END.size + len(comment)
+    if archive_size > ZIP32_MAX_ARCHIVE_SIZE:
+        raise ValueError("APK exceeds the classic ZIP32 archive size limit")
     if not 0 <= count <= ZIP32_MAX_COUNT:
         raise ValueError("APK exceeds the classic ZIP32 entry limit")
     return END.pack(b"PK\x05\x06", 0, 0, count, count, directory_size, directory_offset, len(comment)) + comment
@@ -287,27 +291,42 @@ def unique_object(pairs):
     return result
 
 
+JSON_STRING = re.compile(rb'"(?:[^"\\]|\\.)*"')
+JSON_MEMBER_BOOLEAN = re.compile(rb"[ \t\r\n]*:[ \t\r\n]*(true|false)")
+
+
+def reject_json_constant(token: str) -> None:
+    raise ValueError(f"invalid JSON constant {token!r}")
+
+
 def override_playerassets(data: bytes, updatable: bool) -> bytes:
     if not isinstance(updatable, bool):
         raise ValueError("updatable override must be boolean")
-    value = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique_object)
     matches = []
 
-    def visit(node):
-        if isinstance(node, dict):
-            if "updatable" in node:
-                matches.append(node)
-            for child in node.values():
-                visit(child)
-        elif isinstance(node, list):
-            for child in node:
-                visit(child)
+    def collect_fields(pairs):
+        fields = unique_object(pairs)
+        if "updatable" in fields:
+            matches.append(fields["updatable"])
+        return fields
 
-    visit(value)
-    if len(matches) != 1 or not isinstance(matches[0]["updatable"], bool):
+    json.loads(
+        data.decode("utf-8-sig"), object_pairs_hook=collect_fields,
+        parse_float=str, parse_int=str, parse_constant=reject_json_constant,
+    )
+    if len(matches) != 1 or not isinstance(matches[0], bool):
         raise ValueError("expected one boolean playerassets updatable field")
-    matches[0]["updatable"] = updatable
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    if matches[0] == updatable:
+        return data
+
+    # JSON validation above lets us scan complete string tokens without interpreting
+    # numbers or accidentally matching quotes inside a string value.
+    for token in JSON_STRING.finditer(data):
+        boolean = JSON_MEMBER_BOOLEAN.match(data, token.end())
+        if boolean is not None and json.loads(token[0]) == "updatable":
+            start, end = boolean.span(1)
+            return data[:start] + (b"true" if updatable else b"false") + data[end:]
+    raise ValueError("could not locate playerassets updatable token")
 
 
 XML = 0x0003
