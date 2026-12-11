@@ -56,6 +56,8 @@ The local update JSON at `/Android/UpdateInfo/updateinfo.json` binds its timesta
 
 `update` contains running/host/port/ready/version/timestamp/problem, sanitized counts and last_event. A TCP connection, parsed HTTP request, written response body and original-client adoption are different observations. HEAD never proves a JSON body was sent. Diagnostic files are snapshots, while the live bridge is authoritative. The Android singleton uses `server/bootstrap-status.json`; independent CLI hosts must not overwrite another live instance's diagnostics.
 
+`connect_targets` retains at most16 validated, normalized CONNECT host:port authorities, plus overflow/redacted counts. No userinfo, path, query, fragment, header or TLS payload is retained. It survives stop and resets on a new listener generation. A target only identifies a requested destination; it does not establish caller process, HTTP path, TLS or original-client adoption. A missing individual key is inconclusive when overflow is nonzero.
+
 Only known update paths and approved HTTP proxy host forms are served. Unknown hosts/paths/methods reject locally. HTTPS CONNECT is a recorded local rejection, not TLS support or version acceptance. The original build23 URL uses HTTPS; actual unchanged-client adoption remains part of ACCESS-01 and cannot be inferred from a direct localhost GET200.
 
 The bridge starts/stops both listeners and preserves SQLite and resources across restarts. Resources load from `<data_dir>/resources` and reload only when the listener restarts. The HTTP deadline bounds network processing; diagnostic filesystem I/O is not a hard realtime guarantee.

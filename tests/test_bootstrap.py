@@ -278,6 +278,96 @@ class UpdateServerTests(unittest.TestCase):
         self.assertEqual(stopped["counts"], status["counts"])
         self.assertEqual(stopped["last_event"], status["last_event"])
 
+    def test_connect_targets_normalize_and_keep_earlier_destinations(self):
+        self.assertEqual(self.server.status()["connect_targets"], {})
+        install_snapshot(self.resources)
+        self.server.start()
+        port = self.server.port
+        cases = ((f"{UPDATE_HOST.upper()}.:00443", "update_host"),
+                 (f"{UPDATE_HOST}:443", "update_host"),
+                 (f"{UPDATE_HOST}:80", "other"),
+                 ("Later.Example.:8443", "other"), ("later.example:8443", "other"),
+                 ("192.0.2.42:1", "other"), ("[2001:0DB8:0:0::42]:65535", "other"))
+        for index, (authority, category) in enumerate(cases, 1):
+            with self.subTest(authority=authority):
+                code, _, body = request(port, authority, "CONNECT")
+                self.assertEqual((code, json.loads(body)), (403, {"error": "tls_required"}))
+                self.assertEqual(await_requests(self.server, index)["last_event"]["target"], category)
+
+        self.assertEqual(request(port, method="HEAD")[::2], (200, b""))
+        code, _, body = request(port)
+        self.assertEqual((code, json.loads(body)["file"]), (200, VERSION_FILE))
+        status = await_requests(self.server, len(cases) + 2)
+        expected = {f"{UPDATE_HOST}:443": 2, f"{UPDATE_HOST}:80": 1, "later.example:8443": 2,
+                    "192.0.2.42:1": 1, "[2001:db8::42]:65535": 1}
+        self.assertEqual(status["connect_targets"], expected)
+        self.assertEqual(status["counts"]["tls_required"], len(cases))
+        self.assertEqual(status["counts"]["update_info"], 1)
+        self.assertEqual(json.loads(self.status_path.read_text()), status)
+        status["connect_targets"].clear()
+        self.assertEqual(self.server.status()["connect_targets"], expected)
+
+        self.server.stop()
+        stopped = self.server.status()
+        self.assertFalse(stopped["running"])
+        self.assertEqual(stopped["connect_targets"], expected)
+        self.assertEqual(json.loads(self.status_path.read_text()), stopped)
+        stopped["connect_targets"].clear()
+        self.assertEqual(self.server.status()["connect_targets"], expected)
+        self.server.start()
+        restarted = self.server.status()
+        self.assertEqual(restarted["connect_targets"], {})
+        self.assertEqual(restarted["counts"]["tls_required"], 0)
+        self.assertEqual(json.loads(self.status_path.read_text()), restarted)
+
+    def test_connect_targets_redact_invalid_authorities(self):
+        self.server.start()
+        port = self.server.port
+        authorities = (
+            "private-test-user:private-test-password@host.example:443",
+            "host.example:443?private-test-query", "host.example:443#private-test-fragment",
+            "host.example:443/private-test-path", "https://host.example:443",
+            "host.example:443\\private-test-path", "private-test%40host.example:443",
+            "host.example", "host.example:", ":443", "host.example:0", "host.example:65536",
+            "host.example:+443", "host.example:443a", "host.example:0000443",
+            "private_test.example:443", "host..example:443", "-host.example:443",
+            "host-.example:443", "192.0.2.300:443", "2001:db8::42:443",
+            "[192.0.2.42]:443", "[2001:db8::42%private-test-zone]:443", "[2001:db8:::42]:443",
+            f"{'a' * 64}.example:443", f"{'.'.join(['a' * 63] * 4)}:443",
+        )
+        for authority in authorities:
+            with self.subTest(authority=authority):
+                self.assertEqual(request(port, authority, "CONNECT")[0], 403)
+        with socket.create_connection((HOST, port), timeout=4) as client:
+            client.sendall(b"CONNECT priv\xe9.example:443 HTTP/1.1\r\nHost: localhost\r\n\r\n")
+            with http.client.HTTPResponse(client) as response:
+                response.begin()
+                self.assertEqual(response.status, 403)
+                response.read()
+
+        total = len(authorities) + 1
+        status = await_requests(self.server, total)
+        self.assertEqual(status["connect_targets"], {"redacted": total})
+        self.assertEqual(status["counts"]["tls_required"], total)
+        self.assertEqual(status["last_event"]["target"], "other")
+        persisted = self.status_path.read_text()
+        self.assertEqual(json.loads(persisted), status)
+        self.assertNotIn("private-test-", persisted)
+
+    def test_connect_targets_bound_distinct_authorities_and_count_overflow(self):
+        self.server.start()
+        port = self.server.port
+        authorities = [f"host{index}.example:443" for index in range(24)]
+        for authority in [*authorities, authorities[0], authorities[-1], "bad.example:0"]:
+            self.assertEqual(request(port, authority, "CONNECT")[0], 403)
+        status = await_requests(self.server, 27)
+        expected = dict.fromkeys(authorities[:16], 1)
+        expected.update({authorities[0]: 2, "overflow": 9, "redacted": 1})
+        self.assertEqual(status["connect_targets"], expected)
+        self.assertLessEqual(len(status["connect_targets"]), 18)
+        self.assertEqual(sum(status["connect_targets"].values()), status["counts"]["tls_required"])
+        self.assertEqual(json.loads(self.status_path.read_text()), status)
+
     def test_restart_releases_old_socket_and_reloads_snapshot(self):
         original, _ = install_snapshot(self.resources)
         self.server.start()

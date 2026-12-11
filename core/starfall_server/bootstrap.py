@@ -1,5 +1,6 @@
 """Serve a validated local update snapshot over loopback HTTP."""
 import hashlib
+import ipaddress
 import json
 import re
 import stat
@@ -22,6 +23,8 @@ CATEGORIES = ("Arts", "Data", "Other", "Video")
 MAX_MANIFEST_BYTES = 64 * 1024
 MAX_CATALOG_BYTES = 16 * 1024 * 1024
 MAX_INT64 = (1 << 63) - 1
+MAX_CONNECT_TARGETS = 16
+MAX_DNS_HOST_LENGTH = 253
 REQUEST_TIMEOUT = 2
 JSON_TYPE = "application/json"
 CATALOG_TYPE = "application/octet-stream"
@@ -133,7 +136,40 @@ def _read_catalogs(resources, manifest):
     return payloads
 
 
-def _update_status(*, port=0, manifest=None, problem="not_started", counts=None, last_event=None):
+def _connect_authority(target):
+    # A fully qualified DNS name can include a trailing dot and a five-digit port.
+    if len(target) > MAX_DNS_HOST_LENGTH + 7:
+        return None
+    match = re.fullmatch(r"(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+):([0-9]{1,5})", target)
+    if match is None:
+        return None
+    host, port_text = match.groups()
+    port = int(port_text)
+    if not 1 <= port <= 65535:
+        return None
+    if host.startswith("["):
+        try:
+            return f"[{ipaddress.IPv6Address(host[1:-1])}]:{port}"
+        except ValueError:
+            return None
+
+    name = host.lower().removesuffix(".")
+    if name.replace(".", "").isdigit():
+        # Reject malformed numeric hosts rather than treating them as DNS names.
+        try:
+            return f"{ipaddress.IPv4Address(host)}:{port}"
+        except ValueError:
+            return None
+    if len(name) > MAX_DNS_HOST_LENGTH or any(
+        not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+        for label in name.split(".")
+    ):
+        return None
+    return f"{name}:{port}"
+
+
+def _update_status(*, port=0, manifest=None, problem="not_started", counts=None, last_event=None,
+                   connect_targets=None):
     return {
         "running": port != 0,
         "host": HOST,
@@ -145,6 +181,7 @@ def _update_status(*, port=0, manifest=None, problem="not_started", counts=None,
         "counts": dict(counts) if counts is not None else dict.fromkeys(
             ("connections", "requests", "update_info", "manifest", "catalog",
              "rejected", "tls_required"), 0),
+        "connect_targets": dict(connect_targets) if connect_targets is not None else {},
         "last_event": dict(last_event) if last_event is not None else None,
     }
 
@@ -188,6 +225,7 @@ class _UpdateHTTP(HTTPServer):
         self.paths = {UPDATE_PATH}
         self.status_path = status_path
         self.counts = idle_update_status()["counts"]
+        self.connect_targets = {}
         self.last_event = None
         self.status_lock = threading.Lock()
         self.stopping = threading.Event()
@@ -283,12 +321,13 @@ class _UpdateHTTP(HTTPServer):
     def _status(self):
         return _update_status(port=self.server_port if self.fileno() >= 0 else 0,
                               manifest=self.manifest,
-                              problem=self.problem, counts=self.counts, last_event=self.last_event)
+                              problem=self.problem, counts=self.counts, last_event=self.last_event,
+                              connect_targets=self.connect_targets)
 
     def _save_status(self):
         _write_status(self.status_path, self._status())
 
-    def record(self, kind, code, target, *, response_complete, body_sent):
+    def record(self, kind, code, connect_target, *, response_complete, body_sent):
         with self.status_lock:
             self.counts["requests"] += 1
             if code >= 400:
@@ -298,8 +337,17 @@ class _UpdateHTTP(HTTPServer):
                 self.counts[kind] += 1
             self.last_event = {"kind": kind, "status": code, "response_complete": response_complete,
                                "body_sent": body_sent}
-            if target is not None:
-                self.last_event["target"] = target
+            if kind == "tls_required":
+                self.last_event["target"] = (
+                    "update_host" if connect_target == f"{UPDATE_HOST}:443" else "other"
+                )
+                key = connect_target
+                if key is None:
+                    key = "redacted"
+                elif (key not in self.connect_targets and
+                      len(self.connect_targets.keys() - {"redacted", "overflow"}) >= MAX_CONNECT_TARGETS):
+                    key = "overflow"
+                self.connect_targets[key] = self.connect_targets.get(key, 0) + 1
             self._save_status()
 
 
@@ -317,7 +365,7 @@ class _UpdateHandler(BaseHTTPRequestHandler):
         else:
             self._respond(code, "malformed_request")
 
-    def _respond(self, code, kind, *, body=None, content_type=JSON_TYPE, target=None):
+    def _respond(self, code, kind, *, body=None, content_type=JSON_TYPE, connect_target=None):
         if body is None:
             body = json.dumps({"error": kind}).encode()
         self.close_connection = True
@@ -336,12 +384,11 @@ class _UpdateHandler(BaseHTTPRequestHandler):
                 body_sent = self.wfile.write(body) == len(body)
                 response_complete = body_sent
         finally:
-            self.server.record(kind, code, target, response_complete=response_complete,
+            self.server.record(kind, code, connect_target, response_complete=response_complete,
                                body_sent=body_sent)
 
     def do_CONNECT(self):
-        target = "update_host" if self.path.lower() == f"{UPDATE_HOST}:443" else "other"
-        self._respond(403, "tls_required", target=target)
+        self._respond(403, "tls_required", connect_target=_connect_authority(self.path))
 
     def _route(self):
         # BaseHTTPRequestHandler normalizes multiple leading slashes in self.path.
@@ -410,6 +457,7 @@ class UpdateServer:
             if self._http is not None:
                 return self._http.status()
             return {**self._stopped, "counts": dict(self._stopped["counts"]),
+                    "connect_targets": dict(self._stopped["connect_targets"]),
                     "last_event": (dict(self._stopped["last_event"])
                                    if self._stopped["last_event"] is not None else None)}
 

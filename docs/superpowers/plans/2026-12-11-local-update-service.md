@@ -84,3 +84,7 @@ info = {
 ## Completion rule
 
 Task1 code and Android acceptance may finish even if Task2 reveals a transport gate. The user goal only passes when the unchanged original actually adopts the local version response and advances; this must never be inferred from the local endpoint's own GET200.
+
+## Adaptive diagnostic step after first actual device probe
+
+The first device run received20 CONNECT requests but retained only the last `target=other`. Before attributing these to the original update URL, add a bounded `connect_targets` map to update status. Keys are strictly validated DNS/IP authority plus numeric port; reject/redact userinfo, path, query, fragment, invalid hostname/port and overlong strings. Retain at most16 distinct valid authorities plus an overflow bucket. Do not log headers, request bodies or TLS bytes, and do not change local CONNECT403 rejection. Synthetic tests must show update-host plus other-host counts survive a later request, malformed/credential-bearing targets are redacted, persistence/status copies agree, and the map is bounded. Then review, build the new exact-source APK and run a second isolated probe in a fresh result directory; no first-run file is overwritten.
