@@ -2,6 +2,14 @@
 
 最后更新：2026-12-11。阶段：原主页APK及导航修复验收完成；当前按用户要求转入多人协作仓库迁移讨论，不继续玩法开发。
 
+## 协作迁移执行指针
+
+- 用户已经审阅书面规格并明确“按清单执行”；不再重复询问已确定选择。计划 `docs/superpowers/plans/2026-12-11-collaboration-migration.md`，当前执行 Task 1。
+- 独立工作区 `E:/FallStar/starfall-standalone`，分支 `work/collaboration-migration`，从单机工程 `62b27db` 克隆；旧工程及其未提交工作保留。
+- 网络更正：普通沙箱端口查询空结果不代表代理未监听；受控查询已见 7688 监听、Windows curl 经代理返回200。Windows Git 连接失败，受控 WSL Git 经同一代理成功列出全部六个远端分支，后续网络 Git 使用该通路。WSL 普通沙箱 E_ACCESSDENIED 后已保留原命令受控重跑，没有更改 WSL 状态。
+- 旧仓库完整备份与恢复验证已完成，实际备份仍在 `E:/FallStar/starfall-single-apk/.local/collaboration-migration/backups/`。
+- 全部远端操作仍未开始；即将实现分段恢复、移植本地构建依赖并验证，再执行远端迁移。游戏功能范围和既有 MuMu 验收保持。
+
 ## 协作仓库迁移：方案确认中
 
 - 用户要求把当前成果替换发布到 `luckyking232/starfall-local-server`，先 `test` 后 `main`，清理其他远端分支；计划单独建立资源仓库并桥接到主仓库，同时讨论改名。用户明确要求多轮交流敲定，当前先核对和澄清，不执行远端改名、覆盖或删除。

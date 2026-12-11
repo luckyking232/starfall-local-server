@@ -1,5 +1,14 @@
 # Standalone APK task ledger
 
+## Collaboration migration 2026-12-11
+
+- Approved design: docs/superpowers/specs/2026-12-11-collaboration-migration-design.md; implementation plan: docs/superpowers/plans/2026-12-11-collaboration-migration.md.
+- Isolation: E:/FallStar/starfall-standalone, work/collaboration-migration. Baseline 62b27db.
+- Task 1: pending, lossless chunk codec. Tasks 2–7 pending. No remote mutations yet.
+- Reviewer findings/decisions will be recorded below; do not redispatch historical APK tasks as migration tasks.
+
+## Historical accepted APK work
+
 - Current deliverable: original home/member/navigation APK, label 星落单机版, package dev.fallstar.standalone. Full gameplay remains separate scope.
 - Packaging: original six DEX and 38 libraries retained; production uses original Ano/Pn lifecycle and expanded PlayerAssets volume. NativeActivity/SQLite host experiments remain historical after real SIGKILL evidence.
 - Runtime: packed Lua profile, exact integers, atomic backup/CAS, local account and original consumers. Code and independent reviews approved.
