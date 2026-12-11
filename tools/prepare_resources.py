@@ -61,9 +61,9 @@ def _manifest_bytes(root: Path, relative: str, files: dict[str, tuple[int, str]]
     return data
 
 
-def _verify_inventory(root: Path, expected_apk: tuple[int, str], expected_inventory_sha256: str | None) -> Path:
+def _verify_inventory(root: Path, expected_apk: tuple[int, str], expected_inventory_sha256: str) -> Path:
     contents = _resource_file(root, "inventory.json").read_bytes()
-    if expected_inventory_sha256 is not None and hashlib.sha256(contents).hexdigest() != expected_inventory_sha256:
+    if hashlib.sha256(contents).hexdigest() != expected_inventory_sha256:
         raise ValueError("resource checkout does not match the fixed resource inventory SHA-256")
     inventory = build.read_json(contents)
     if (not isinstance(inventory, dict) or type(inventory.get("schema")) is not int or inventory["schema"] != 1
@@ -122,13 +122,18 @@ def _verify_inventory(root: Path, expected_apk: tuple[int, str], expected_invent
     return root / manifest_name
 
 
+def _output_directory(resource_root: Path, output: Path, label: str) -> Path:
+    directory = output.resolve()
+    if directory.is_relative_to(resource_root) or resource_root.is_relative_to(directory):
+        raise ValueError(f"{label} must not overlap the resource checkout: {output}")
+    return directory
+
+
 def _prepare_inputs(resource_root: Path, cache_root: Path, *,
                     expected_apk: tuple[int, str] = inputs.APK_IDENTITY,
-                    expected_inventory_sha256: str | None = None) -> Path:
+                    expected_inventory_sha256: str = inputs.INVENTORY_SHA256) -> Path:
     resource_root = resource_root.resolve(strict=True)
-    cache_root = cache_root.resolve()
-    if cache_root.is_relative_to(resource_root):
-        raise ValueError("place the APK cache outside the resource inventory checkout")
+    cache_root = _output_directory(resource_root, cache_root, "APK cache")
     manifest = _verify_inventory(resource_root, expected_apk, expected_inventory_sha256)
     apk = cache_root / inputs.APK_NAME
     if apk.is_symlink():
@@ -167,9 +172,19 @@ def _read_reference_bundle(bundle: Path, digest: str, modules: list[str]) -> dic
     return selected
 
 
+def _reference_output(resource_root: Path, output: Path) -> Path:
+    directory = _output_directory(resource_root, output, "reference output")
+    for module in (*LUA_CONSUMERS, *LUA_TABLES):
+        target = directory / (module + ".lua")
+        if target.is_symlink() or target.resolve() != target:
+            raise ValueError(f"redirected reference output file: {target}")
+    return directory
+
+
 def _prepare_reference(stage: Path, output: Path) -> int:
     from .patch_packed_login import ORIGINAL_SHA256
 
+    output = _reference_output(stage.parent.resolve(strict=True), output)
     selected = _read_reference_bundle(stage / inputs.LOGIN_BUNDLE, ORIGINAL_SHA256, LUA_CONSUMERS)
     selected.update(_read_reference_bundle(stage / LUA_CONFIG_BUNDLE, LUA_CONFIG_SHA256, LUA_TABLES))
     output.mkdir(parents=True, exist_ok=True)
@@ -187,8 +202,10 @@ def main() -> None:
     parser.add_argument("--cache-root", type=Path, default=inputs.CACHE_ROOT)
     args = parser.parse_args()
     try:
-        apk = _prepare_inputs(args.resource_root, args.cache_root, expected_inventory_sha256=inputs.INVENTORY_SHA256)
-        count = _prepare_reference(args.resource_root / inputs.FROZEN_STAGE, inputs.REFERENCE_ROOT)
+        resource_root = args.resource_root.resolve(strict=True)
+        _reference_output(resource_root, inputs.REFERENCE_ROOT)
+        apk = _prepare_inputs(resource_root, args.cache_root)
+        count = _prepare_reference(resource_root / inputs.FROZEN_STAGE, inputs.REFERENCE_ROOT)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(f"Verified fixed resources: {args.resource_root}")

@@ -1,5 +1,7 @@
 import hashlib
 import json
+import os
+import sys
 import zipfile
 
 import pytest
@@ -39,17 +41,23 @@ def tiny_resources(tmp_path):
     return resources, inventory, source, bundle
 
 
+def fixture_identity(resources, inventory):
+    apk = inventory["officialApk"]
+    return {"expected_apk": (apk["size"], apk["sha256"]),
+            "expected_inventory_sha256": hashlib.sha256((resources / "inventory.json").read_bytes()).hexdigest()}
+
+
 def test_preparation_restores_small_verified_input_and_repairs_bad_cache(tiny_resources, tmp_path):
     from tools.prepare_resources import _prepare_inputs
 
     resources, inventory, source, _ = tiny_resources
     cache = tmp_path / "with spaces" / "inputs"
-    identity = inventory["officialApk"]
-    result = _prepare_inputs(resources, cache, expected_apk=(identity["size"], identity["sha256"]))
+    identity = fixture_identity(resources, inventory)
+    result = _prepare_inputs(resources, cache, **identity)
     assert result.parent == cache
     assert result.read_bytes() == source.read_bytes()
     result.write_bytes(b"damaged cache")
-    assert _prepare_inputs(resources, cache, expected_apk=(identity["size"], identity["sha256"])) == result
+    assert _prepare_inputs(resources, cache, **identity) == result
     assert result.read_bytes() == source.read_bytes()
 
 
@@ -58,7 +66,6 @@ def test_preparation_rejects_damaged_inventory(tiny_resources, tmp_path, damage)
     from tools.prepare_resources import _prepare_inputs
 
     resources, inventory, _, bundle = tiny_resources
-    identity = inventory["officialApk"]
     if damage == "changed bundle":
         bundle.write_bytes(b"changed bundle!")
     elif damage == "unlisted bundle":
@@ -70,29 +77,37 @@ def test_preparation_rejects_damaged_inventory(tiny_resources, tmp_path, damage)
     json_file(resources / "inventory.json", inventory)
     cache = tmp_path / "inputs"
     with pytest.raises(ValueError, match="inventory|frozen resource version"):
-        _prepare_inputs(resources, cache, expected_apk=(identity["size"], identity["sha256"]))
+        _prepare_inputs(resources, cache, **fixture_identity(resources, inventory))
     assert not cache.exists()
 
 
 def test_production_preparation_rejects_foreign_apk_identity(tiny_resources, tmp_path):
     from tools.prepare_resources import _prepare_inputs
 
-    resources, _, _, _ = tiny_resources
+    resources, inventory, _, _ = tiny_resources
     with pytest.raises(ValueError, match="official APK identity"):
-        _prepare_inputs(resources, tmp_path / "inputs")
+        _prepare_inputs(resources, tmp_path / "inputs",
+                        expected_inventory_sha256=fixture_identity(resources, inventory)["expected_inventory_sha256"])
+
+
+def test_preparation_defaults_to_the_fixed_inventory_pin(tiny_resources, tmp_path):
+    from tools.prepare_resources import _prepare_inputs
+
+    resources, inventory, _, _ = tiny_resources
+    identity = fixture_identity(resources, inventory)
+    with pytest.raises(ValueError, match="fixed resource inventory SHA-256"):
+        _prepare_inputs(resources, tmp_path / "inputs", expected_apk=identity["expected_apk"])
 
 
 def test_preparation_rejects_a_reissued_inventory_under_the_same_version(tiny_resources, tmp_path):
     from tools.prepare_resources import _prepare_inputs
 
     resources, inventory, _, _ = tiny_resources
-    identity = inventory["officialApk"]
+    identity = fixture_identity(resources, inventory)
     path = resources / "inventory.json"
-    pinned_digest = hashlib.sha256(path.read_bytes()).hexdigest()
     path.write_bytes(path.read_bytes() + b"\n")
     with pytest.raises(ValueError, match="fixed resource inventory SHA-256"):
-        _prepare_inputs(resources, tmp_path / "inputs", expected_apk=(identity["size"], identity["sha256"]),
-                        expected_inventory_sha256=pinned_digest)
+        _prepare_inputs(resources, tmp_path / "inputs", **identity)
 
 
 def test_preparation_checks_the_restored_identity_before_publication(tiny_resources, tmp_path, monkeypatch):
@@ -100,7 +115,7 @@ def test_preparation_checks_the_restored_identity_before_publication(tiny_resour
     from tools.project_inputs import APK_NAME
 
     resources, inventory, _, _ = tiny_resources
-    identity = inventory["officialApk"]
+    identity = fixture_identity(resources, inventory)
     cache = tmp_path / "inputs"
     cache.mkdir()
     prior = cache / APK_NAME
@@ -117,9 +132,78 @@ def test_preparation_checks_the_restored_identity_before_publication(tiny_resour
 
     monkeypatch.setattr(prepare_resources.resource_chunks, "restore_file", changed_manifest)
     with pytest.raises(ValueError, match="restored official APK identity"):
-        prepare_resources._prepare_inputs(resources, cache, expected_apk=(identity["size"], identity["sha256"]))
+        prepare_resources._prepare_inputs(resources, cache, **identity)
     assert prior.read_bytes() == b"an existing cache file"
     assert list(cache.iterdir()) == [prior]
+
+
+def link_directory(target, path):
+    try:
+        if os.name == "nt":
+            import _winapi
+
+            _winapi.CreateJunction(str(target), str(path))
+        else:
+            path.symlink_to(target, target_is_directory=True)
+    except PermissionError as error:
+        pytest.skip(f"test environment cannot create directory redirects: {error}")
+    assert path.resolve() == target.resolve()
+
+
+@pytest.mark.parametrize("redirect", ["reference root", "reference member"])
+def test_reference_output_redirect_preserves_frozen_input(tiny_resources, tmp_path, monkeypatch, redirect):
+    from tools import prepare_resources
+
+    resources, _, _, bundle = tiny_resources
+    before = bundle.read_bytes()
+    output = tmp_path / "reference"
+    if redirect == "reference root":
+        link_directory(bundle.parent, output)
+    else:
+        output.mkdir()
+        link_directory(bundle.parent, output / "Proto.lua")
+
+    def reference_bundle(path, _digest, _modules):
+        return {"GlobalConst.lua": b"derived data", "Proto.lua": b"derived data"} if path.name.startswith("a382") else {}
+
+    monkeypatch.setattr(prepare_resources, "_read_reference_bundle", reference_bundle)
+    with pytest.raises(ValueError, match="reference output"):
+        prepare_resources._prepare_reference(resources / "frozen", output)
+    assert bundle.read_bytes() == before
+    assert list(bundle.parent.iterdir()) == [bundle]
+    assert not (output / "GlobalConst.lua").exists()
+
+
+def test_cli_checks_reference_output_before_any_cache_write(tiny_resources, tmp_path, monkeypatch, capsys):
+    from tools import prepare_resources
+
+    resources, _, _, bundle = tiny_resources
+    cache = tmp_path / "inputs"
+    monkeypatch.setattr(prepare_resources.inputs, "REFERENCE_ROOT", bundle.parent)
+    monkeypatch.setattr(sys, "argv", ["prepare_resources", "--resource-root", str(resources), "--cache-root", str(cache)])
+    before = bundle.read_bytes()
+    with pytest.raises(SystemExit, match="1"):
+        prepare_resources.main()
+    assert "reference output" in capsys.readouterr().err
+    assert not cache.exists()
+    assert bundle.read_bytes() == before
+
+
+@pytest.mark.parametrize("overlap", ["ancestor", "junction"])
+def test_preparation_rejects_cache_overlap(tiny_resources, tmp_path, overlap):
+    from tools import prepare_resources
+    from tools.project_inputs import APK_NAME
+
+    resources, inventory, _, bundle = tiny_resources
+    before = bundle.read_bytes()
+    cache = tmp_path
+    if overlap == "junction":
+        cache = tmp_path / "cache"
+        link_directory(bundle.parent, cache)
+    with pytest.raises(ValueError, match="APK cache.*(?:overlap|outside)"):
+        prepare_resources._prepare_inputs(resources, cache, **fixture_identity(resources, inventory))
+    assert not (cache / APK_NAME).exists()
+    assert bundle.read_bytes() == before
 
 
 def test_production_defaults_and_resource_override_are_checkout_local(monkeypatch, tmp_path):
