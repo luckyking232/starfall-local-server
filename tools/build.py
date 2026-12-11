@@ -11,14 +11,18 @@ import os
 from pathlib import Path
 import re
 import struct
+import subprocess
 import tempfile
 import zipfile
 import zlib
 
 if __package__:
     from . import package_apk as apk
+    from . import build_host, native_manifest
 else:
     import package_apk as apk
+    import build_host
+    import native_manifest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,10 +30,11 @@ OFFLINE = ROOT.parent / "starfall-offline"
 RESOURCE_VERSION = "134405862109014364"
 PACKAGE = "dev.fallstar.standalone"
 LABEL = "星落单机版"
-LAUNCHER = PACKAGE + ".BootActivity"
-APPLICATION = PACKAGE + ".StandaloneApplication"
+LAUNCHER = native_manifest.NATIVE_ACTIVITY
+APPLICATION = "com.ano.gshell.AnoApplication"
+HOST_ENTRY = PACKAGE + ".NativeBootstrap"
 BRIDGE = PACKAGE + ".NativeBridge"
-REMOVE_PERMISSIONS = {"android.permission.INTERNET", "android.permission.READ_PHONE_STATE"}
+REMOVE_PERMISSIONS = native_manifest.REMOVE_PERMISSIONS
 PLAYERASSETS_UPDATABLE = False
 SDK_CONFIG = "assets/pnsdk/config.json"
 SDK_TERM_METHOD = "none"
@@ -37,7 +42,9 @@ STUB_RESOURCE = "Bundles/a3823a6ad7a5012068c80df2e86ebe11.bundle"
 STAGE_MANIFEST = "staging-manifest.json"
 MANIFEST_ASSET = "assets/offline/manifest.json"
 SEED_ASSET = "assets/offline/local-seed.json"
-DEX_ENTRY = "classes7.dex"
+HOST_DEX_ASSET = "assets/offline/host.dex"
+BOOTSTRAP_LIBRARY = f"lib{native_manifest.NATIVE_LIBRARY}.so"
+NATIVE_ABIS = {"arm64-v8a": (2, 183), "armeabi-v7a": (1, 40)}
 ORIGINAL_DEX = {"classes.dex", *(f"classes{index}.dex" for index in range(2, 7))}
 RUNTIME_PATHS = {
     "entry.lua": ("offline/runtime/o", "o"),
@@ -70,6 +77,7 @@ class FixedInputs:
     bundle_files: int
     bundle_bytes: int
     stub_bytes: int
+    original_native_files: int
 
 
 PRODUCTION_INPUTS = ReleaseInputs(
@@ -78,7 +86,7 @@ PRODUCTION_INPUTS = ReleaseInputs(
 )
 PRODUCTION_IDENTITY = FixedInputs(
     1703386193, "ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad",
-    11, 1588042570, 7528, 2491789177, 7897630,
+    11, 1588042570, 7528, 2491789177, 7897630, 38,
 )
 
 
@@ -319,12 +327,37 @@ def dex_classes(data: bytes) -> set[str]:
     return names
 
 
-def validate_dex(data: bytes) -> None:
+def validate_dex(path: Path, data: bytes) -> None:
     names = dex_classes(data)
-    required = {"L" + name.replace(".", "/") + ";" for name in (LAUNCHER, APPLICATION, BRIDGE)}
+    entry = "L" + HOST_ENTRY.replace(".", "/") + ";"
+    required = {entry, "L" + BRIDGE.replace(".", "/") + ";"}
     prefix = "L" + PACKAGE.replace(".", "/") + "/"
-    if not required <= names or any(not name.startswith(prefix) for name in names):
+    retired = {prefix + name + ";" for name in ("BootActivity", "StandaloneApplication")}
+    if not required <= names or names & retired or any(not name.startswith(prefix) for name in names):
         raise ValueError("expected production standalone host DEX with no external class definitions")
+    dexdump = build_host.sdk_executable(build_host.SDK / "build-tools/35.0.0", "dexdump")
+    result = subprocess.run([str(dexdump), str(path)], capture_output=True, encoding="utf-8", errors="replace")
+    if result.returncode:
+        raise ValueError("Android dexdump rejected the production host DEX")
+    start = re.search(rf"\(in {re.escape(entry)}\)\s+name\s*:\s*'start'\s+type\s*:\s*"
+                      r"'\(Landroid/app/Activity;\)V'\s+access\s*:\s*0x([0-9a-fA-F]+)", result.stdout)
+    if start is None or int(start[1], 16) & 0x509 != 0x009:
+        raise ValueError("host DEX must define public static NativeBootstrap.start(Activity)")
+
+
+def validate_native(path: Path, data: bytes, abi: str) -> None:
+    elf_class, machine = NATIVE_ABIS[abi]
+    if (len(data) < 20 or data[:6] != b"\x7fELF" + bytes((elf_class, 1))
+            or struct.unpack_from("<HH", data, 16) != (3, machine)):
+        raise ValueError(f"invalid native bootstrap ELF class or machine for ABI {abi}")
+    result = subprocess.run(["llvm-readelf", "--dyn-symbols", "--dynamic", str(path)], capture_output=True,
+                            encoding="utf-8", errors="replace")
+    if result.returncode:
+        raise ValueError(f"llvm-readelf rejected the native bootstrap ELF for ABI {abi}")
+    if not re.search(r"\bFUNC\s+GLOBAL\s+DEFAULT\s+\d+\s+ANativeActivity_onCreate\b", result.stdout):
+        raise ValueError(f"native bootstrap for {abi} lacks the ANativeActivity_onCreate export")
+    if not re.search(r"\(FLAGS_1\)[^\r\n]*\bNODELETE\b", result.stdout):
+        raise ValueError(f"native bootstrap for {abi} lacks the ELF NODELETE flag")
 
 
 def configure_sdk_terms(data: bytes) -> bytes:
@@ -377,8 +410,7 @@ def replacements_for(archive: zipfile.ZipFile, stage: dict[str, StageEntry]) -> 
     manifest = archive.read(apk.MANIFEST)
     original_package = apk.BinaryManifest(manifest).package_name()
     return {
-        apk.MANIFEST: apk.rewrite_manifest(manifest, PACKAGE, LABEL, launcher_class=LAUNCHER,
-                                           application_class=APPLICATION, remove_permissions=REMOVE_PERMISSIONS),
+        apk.MANIFEST: native_manifest.rewrite_native_manifest(manifest, PACKAGE, LABEL),
         apk.RESOURCE_TABLE: apk.rewrite_resource_table(archive.read(apk.RESOURCE_TABLE), original_package, PACKAGE),
         apk.PLAYERASSETS: apk.override_playerassets(archive.read(apk.PLAYERASSETS), PLAYERASSETS_UPDATABLE),
         SDK_CONFIG: configure_sdk_terms(archive.read(SDK_CONFIG)),
@@ -387,6 +419,8 @@ def replacements_for(archive: zipfile.ZipFile, stage: dict[str, StageEntry]) -> 
 
 def projected_entries(raw, archive: zipfile.ZipFile, replacements: dict[str, bytes], additions: dict[str, dict]):
     """Use the packager's header rules for an exact unsigned ZIP32 projection."""
+    if collisions := additions.keys() & set(archive.namelist()):
+        raise ValueError(f"planned additions collide with the source APK: {sorted(collisions)}")
     local_size = central_size = 0
     entries = []
 
@@ -420,6 +454,23 @@ def projected_entries(raw, archive: zipfile.ZipFile, replacements: dict[str, byt
     return entries, local_size + central_size + len(end)
 
 
+def compressed_digests(raw, archive: zipfile.ZipFile, paths) -> dict[str, str]:
+    digests = {}
+    for name in sorted(paths):
+        info = archive.getinfo(name)
+        apk.existing_local_extra(raw, info)
+        sha256 = hashlib.sha256()
+        remaining = info.compress_size
+        while remaining:
+            block = raw.read(min(remaining, apk.CHUNK))
+            if not block:
+                raise ValueError(f"truncated preserved compressed payload: {name}")
+            sha256.update(block)
+            remaining -= len(block)
+        digests[name] = sha256.hexdigest()
+    return digests
+
+
 def plan_release(inputs: ReleaseInputs, identity: FixedInputs) -> PlannedRelease:
     source = input_path(inputs.source, "source APK")
     fixed_source_stamp = source_stamp(source)
@@ -438,7 +489,7 @@ def plan_release(inputs: ReleaseInputs, identity: FixedInputs) -> PlannedRelease
     validate_seed(seed_data)
     dex = input_path(inputs.host_dex, "host DEX")
     dex_data = dex.read_bytes()
-    validate_dex(dex_data)
+    validate_dex(dex, dex_data)
     stub = input_path(inputs.stub, "offline stub")
     stub_size, stub_sha256, _, stub_crc = hash_file(stub, with_md5_crc=True)
     if stub_size != identity.stub_bytes:
@@ -489,27 +540,47 @@ def plan_release(inputs: ReleaseInputs, identity: FixedInputs) -> PlannedRelease
     if len({row["path"] for row in resources}) != len(resources):
         raise ValueError("duplicate planned installer path")
     contents = {"resourceVersion": RESOURCE_VERSION, "files": resources}
-    release_id = hashlib.sha256(json_bytes(contents)).hexdigest()
+    seed_provenance = {"file": "config/local-seed.json", "apkPath": SEED_ASSET, **descriptor(seed_data)}
+    dex_provenance = {"file": dex.name, "apkPath": HOST_DEX_ASSET, **descriptor(dex_data)}
+    add_payload(SEED_ASSET, seed, descriptor(seed_data), zlib.crc32(seed_data))
+    add_payload(HOST_DEX_ASSET, dex, descriptor(dex_data), zlib.crc32(dex_data))
+    native_inputs, native_provenance = [], {}
+    for abi in NATIVE_ABIS:
+        path = input_path(project / ".local/native" / abi / BOOTSTRAP_LIBRARY, "native bootstrap library", within=project)
+        data = path.read_bytes()
+        validate_native(path, data, abi)
+        apk_path = f"lib/{abi}/{BOOTSTRAP_LIBRARY}"
+        details = descriptor(data)
+        add_payload(apk_path, path, details, zlib.crc32(data))
+        native_inputs.append(path)
+        native_provenance[abi] = {"file": BOOTSTRAP_LIBRARY, "apkPath": apk_path, **details}
+    startup_paths = [seed_provenance, dex_provenance, *native_provenance.values()]
+    startup = [{field: item[field] for field in ("apkPath", "size", "sha256")} for item in startup_paths]
+    release_id = hashlib.sha256(json_bytes({**contents, "startup": sorted(startup, key=lambda item: item["apkPath"])})).hexdigest()
     manifest = json_bytes({"schema": 1, "releaseId": release_id, **contents}) + b"\n"
     add_payload(MANIFEST_ASSET, manifest, descriptor(manifest), zlib.crc32(manifest))
-    add_payload(SEED_ASSET, seed, descriptor(seed_data), zlib.crc32(seed_data))
-    add_payload(DEX_ENTRY, dex, descriptor(dex_data), zlib.crc32(dex_data))
 
     check_source_stamp(source, fixed_source_stamp)
     with source.open("rb") as raw, zipfile.ZipFile(raw) as archive:
         replacements = replacements_for(archive, stage)
         entries, estimated_size = projected_entries(raw, archive, replacements, added_info)
+        original_libraries = {name for name in archive.namelist() if re.fullmatch(r"lib/[^/]+/[^/]+\.so", name)}
+        if len(original_libraries) != identity.original_native_files:
+            raise ValueError("source APK native library count does not match the fixed input")
+        preserved = compressed_digests(raw, archive, ORIGINAL_DEX | original_libraries)
     check_source_stamp(source, fixed_source_stamp)
     inventory = {
         "schema": 1, "resourceVersion": RESOURCE_VERSION, "releaseId": release_id,
         "apkEntries": entries, "installedFiles": resources,
+        "preservedCompressedSha256": preserved,
         "zip32": {"limitBytes": apk.ZIP32_MAX_ARCHIVE_SIZE, "estimatedBytes": estimated_size,
                   "estimatedHeadroomBytes": apk.ZIP32_MAX_ARCHIVE_SIZE - estimated_size,
                   "entryCount": len(entries)},
         "manifest": {"apkPath": MANIFEST_ASSET, **descriptor(manifest)},
         "android": {"packageName": PACKAGE, "label": LABEL, "launcherClass": LAUNCHER,
                     "applicationClass": APPLICATION, "removedPermissions": sorted(REMOVE_PERMISSIONS),
-                    "playerAssetsUpdatable": PLAYERASSETS_UPDATABLE, "sdkTermMethod": SDK_TERM_METHOD},
+                    "playerAssetsUpdatable": PLAYERASSETS_UPDATABLE, "sdkTermMethod": SDK_TERM_METHOD,
+                    "hostEntryClass": HOST_ENTRY, "nativeBootstrapLibrary": native_manifest.NATIVE_LIBRARY},
         "inputs": {
             "originalApk": {"file": source.name, "size": source_size, "sha256": source_sha256},
             "stage": {"manifest": STAGE_MANIFEST, **descriptor(stage_data),
@@ -517,11 +588,11 @@ def plan_release(inputs: ReleaseInputs, identity: FixedInputs) -> PlannedRelease
                                  "Bundles": {"count": identity.bundle_files, "size": identity.bundle_bytes}},
                       "files": stage_inventory},
             "stub": {"file": stub.name, "replaces": STUB_RESOURCE, "size": stub_size, "sha256": stub_sha256},
-            "hostDex": {"file": dex.name, "apkPath": DEX_ENTRY, **descriptor(dex_data)},
-            "seed": {"file": "config/local-seed.json", "apkPath": SEED_ASSET, **descriptor(seed_data)},
+            "hostDex": dex_provenance, "nativeLibraries": native_provenance, "seed": seed_provenance,
         },
     }
-    input_files = (source, stage_manifest, stub, dex, seed, *runtime_inputs, *(item.path for item in stage.values()))
+    input_files = (source, stage_manifest, stub, dex, seed, *native_inputs, *runtime_inputs,
+                   *(item.path for item in stage.values()))
     return PlannedRelease(source, fixed_source_stamp, input_files, replacements, additions, manifest, inventory)
 
 
@@ -560,11 +631,14 @@ def assemble(plan: PlannedRelease, candidate: Path) -> None:
         raise ValueError("written APK size differs from its ZIP32 projection")
     if written != expected:
         raise ValueError("written APK inventory differs from the validated payloads")
-    with zipfile.ZipFile(candidate) as archive:
+    with candidate.open("rb") as raw, zipfile.ZipFile(raw) as archive:
         if archive.namelist() != [entry["path"] for entry in expected]:
             raise ValueError("written APK has missing, unexpected or duplicate entries")
         if archive.read(MANIFEST_ASSET) != plan.manifest:
             raise ValueError("written APK resource manifest differs from the validated manifest")
+        preserved = plan.inventory["preservedCompressedSha256"]
+        if compressed_digests(raw, archive, preserved) != preserved:
+            raise ValueError("written APK differs from the original compressed DEX or native libraries")
     plan.inventory["zip32"]["actualBytes"] = actual_size
 
 

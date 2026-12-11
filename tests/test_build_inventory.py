@@ -16,14 +16,18 @@ STUB = "Bundles/a3823a6ad7a5012068c80df2e86ebe11.bundle"
 VERSION = "134405862109014364"
 PRIVATE_PATH = r"E:\private\personal-archive.json"
 SDK_CONFIG = "assets/pnsdk/config.json"
+HOST_ASSET = "assets/offline/host.dex"
+NATIVE_FILENAME = "libstarfall_bootstrap.so"
+NATIVE_ABIS = ("arm64-v8a", "armeabi-v7a")
+ORIGINAL_NATIVE = [f"lib/{abi}/libunity.so" for abi in NATIVE_ABIS]
 RUNTIME = {
     "entry.lua": b"return 'local entry'\n",
     "StandaloneBootstrap.lua": b"return 'bootstrap'\n",
     "StandaloneStore.lua": b"return 'store'\n",
     "StandaloneJson.lua": b"return 'json'\n",
 }
-HOST_CLASSES = ("Ldev/fallstar/standalone/BootActivity;", "Ldev/fallstar/standalone/NativeBridge;",
-                "Ldev/fallstar/standalone/StandaloneApplication;")
+HOST_CLASSES = ("Ldev/fallstar/standalone/NativeBootstrap;", "Ldev/fallstar/standalone/NativeBridge;",
+                "Ldev/fallstar/standalone/ResourcePreparer;")
 
 
 def digest(data):
@@ -69,6 +73,22 @@ def host_dex(*classes):
 
 
 class BuildInventoryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tools import build_host, build_native
+
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        dex = root / "classes.dex"
+        build_host.build(build_host.SDK, dex, None)
+        cls.plugin_data = dex.read_bytes()
+        cls.native_data = {}
+        for abi in NATIVE_ABIS:
+            path = root / abi / NATIVE_FILENAME
+            build_native.build(path, abi)
+            cls.native_data[abi] = path.read_bytes()
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -95,7 +115,13 @@ class BuildInventoryTests(unittest.TestCase):
                          "Bundles/a.bundle": b"an incremental bundle",
                          STUB: b"original live-data bundle"}
         self.stub.write_bytes(b"offline stub bundle")
-        self.dex.write_bytes(host_dex(*HOST_CLASSES))
+        self.dex.write_bytes(self.plugin_data)
+        self.native = {}
+        for abi, data in self.native_data.items():
+            path = self.project / ".local/native" / abi / NATIVE_FILENAME
+            path.parent.mkdir(parents=True)
+            path.write_bytes(data)
+            self.native[abi] = path
         self.seed.parent.mkdir(parents=True)
         self.seed.write_bytes((Path(__file__).resolve().parents[1] / "config/local-seed.json").read_bytes())
         (self.project / "runtime").mkdir()
@@ -131,7 +157,8 @@ class BuildInventoryTests(unittest.TestCase):
             archive.writestr(apk.RESOURCE_TABLE, table)
             archive.writestr(SDK_CONFIG, self.sdk_config)
             archive.writestr("META-INF/OLD.SF", b"old signature")
-            archive.writestr("lib/arm64-v8a/libunity.so", b"original native library")
+            for name in ORIGINAL_NATIVE:
+                archive.writestr(name, b"original native library " + name.encode("ascii"))
             for name in self.old_dex_files:
                 archive.writestr(name, (name.encode() + b"\x12\x34") * 100)
             for name, data in self.payloads.items():
@@ -150,7 +177,7 @@ class BuildInventoryTests(unittest.TestCase):
                                                        if k.startswith("PlayerAssets/")),
                  "bundle_files": 3, "bundle_bytes": sum(len(d) for k, d in self.payloads.items()
                                                          if k.startswith("Bundles/")),
-                 "stub_bytes": self.stub.stat().st_size}
+                 "stub_bytes": self.stub.stat().st_size, "original_native_files": len(ORIGINAL_NATIVE)}
         stats.update(identity_options or {})
         inputs = build.ReleaseInputs(self.project, self.source, self.stage, self.stub, self.dex)
         return inputs, build.FixedInputs(**stats)
@@ -190,6 +217,46 @@ class BuildInventoryTests(unittest.TestCase):
         self.stub.write_bytes(b"changed offline stub")
         self.build(plan_only=True)
         self.assertNotEqual(json.loads(initial)["releaseId"], json.loads(self.manifest.read_bytes())["releaseId"])
+
+    def test_release_id_covers_seed_dex_and_abi_specific_library_content(self):
+        self.build(plan_only=True)
+        initial = json.loads(self.manifest.read_bytes())
+        seed = json.loads(self.seed.read_bytes())
+        seed["actor"]["name"] = "测试玩家"
+        self.seed.write_bytes(json.dumps(seed).encode("utf-8"))
+        self.build(plan_only=True)
+        seeded = json.loads(self.manifest.read_bytes())
+        with self.subTest(payload="seed"):
+            self.assertEqual(initial["files"], seeded["files"])
+            self.assertNotEqual(initial["releaseId"], seeded["releaseId"])
+        with self.native["arm64-v8a"].open("ab") as library:
+            library.write(b"native fixture marker")
+        self.build(plan_only=True)
+        native = json.loads(self.manifest.read_bytes())
+        with self.subTest(payload="native host"):
+            self.assertEqual(initial["files"], native["files"])
+            self.assertNotEqual(seeded["releaseId"], native["releaseId"])
+        source_file = b"NativeBootstrap.java\0"
+        self.assertIn(source_file, self.plugin_data)
+        self.dex.write_bytes(checksum_dex(bytearray(self.plugin_data.replace(source_file, b"NativeBootstrap.javb\0"))))
+        self.build(plan_only=True)
+        plugin = json.loads(self.manifest.read_bytes())
+        with self.subTest(payload="host DEX"):
+            self.assertEqual(initial["files"], plugin["files"])
+            self.assertNotEqual(native["releaseId"], plugin["releaseId"])
+
+    def test_rejects_native_library_with_wrong_abi_export_or_nodelete(self):
+        valid = self.native_data["arm64-v8a"]
+        flags = struct.pack("<QQ", 0x6FFFFFFB, 9)
+        self.assertIn(flags, valid)
+        for defect, data in (
+            ("ABI", self.native_data["armeabi-v7a"]),
+            ("ANativeActivity_onCreate", valid.replace(b"ANativeActivity_onCreate\0", b"ANativeActivity_onCreatX\0")),
+            ("NODELETE", valid.replace(flags, struct.pack("<QQ", 0x6FFFFFFB, 1))),
+        ):
+            with self.subTest(defect=defect), self.assertRaisesRegex(ValueError, defect):
+                self.native["arm64-v8a"].write_bytes(data)
+                self.build(plan_only=True)
 
     def test_rejects_invalid_or_duplicate_stage_paths_before_payload_access(self):
         initial = self.stage_rows[-1].copy()
@@ -259,13 +326,23 @@ class BuildInventoryTests(unittest.TestCase):
     def test_rejects_non_production_or_corrupt_dex(self):
         valid = self.dex.read_bytes()
         for non_host in (b"not-a-dex", valid[:-1] + b"X", host_dex(HOST_CLASSES[0]),
-                         host_dex(*HOST_CLASSES, "Lcom/ano/gshell/AnoApplication;")):
+                         host_dex(*HOST_CLASSES, "Lcom/ano/gshell/AnoApplication;"),
+                         host_dex(*HOST_CLASSES, "Landroid/app/Activity;"),
+                         host_dex(*HOST_CLASSES, "Ldev/fallstar/standalone/BootActivity;")):
             with self.subTest(size=len(non_host)), self.assertRaisesRegex(ValueError, "DEX"):
                 self.dex.write_bytes(non_host)
                 self.build(plan_only=True)
 
+    def test_rejects_dex_when_native_bootstrap_does_not_expose_start(self):
+        symbol = b"\x05start\0"
+        self.assertIn(symbol, self.plugin_data)
+        altered = self.plugin_data.replace(symbol, b"\x05starr\0")
+        self.dex.write_bytes(checksum_dex(bytearray(altered)))
+        with self.assertRaisesRegex(ValueError, "NativeBootstrap.start"):
+            self.build(plan_only=True)
+
     def test_rejects_invalid_dex_map_with_valid_checksum(self):
-        valid = self.dex.read_bytes()
+        valid = host_dex(*HOST_CLASSES)
         offset, = struct.unpack_from("<I", valid, 52)
         mutations = [
             (52, 0),
@@ -345,18 +422,40 @@ class BuildInventoryTests(unittest.TestCase):
             self.assertEqual(archive.read("assets/PlayerAssets/versions.json"), self.player_versions)
             self.assertEqual(archive.read("assets/offline/Bundles/versions.json"), self.bundle_versions)
             self.assertEqual(archive.read("assets/offline/local-seed.json"), self.seed.read_bytes())
-            self.assertEqual(archive.read("classes7.dex"), self.dex.read_bytes())
+            with self.subTest(layout="plugin is an asset and official DEX entries are the only root DEX"):
+                self.assertNotIn("classes7.dex", archive.namelist())
+                self.assertEqual(archive.read(HOST_ASSET), self.dex.read_bytes())
+                self.assertEqual(inventory["inputs"]["hostDex"]["apkPath"], HOST_ASSET)
+                self.assertNotIn("offline/host.dex", {item["asset"] for item in inventory["installedFiles"]})
+            with self.subTest(layout="native bootstrap libraries match both supplied ABIs"):
+                for abi, data in self.native_data.items():
+                    self.assertEqual(archive.read(f"lib/{abi}/{NATIVE_FILENAME}"), data)
+                    self.assertEqual(inventory["inputs"]["nativeLibraries"][abi]["sha256"], digest(data))
             self.assertEqual(archive.read(apk.PLAYERASSETS), self.player_config.replace(b"true", b"false"))
-            preserved = self.old_dex_files + ["lib/arm64-v8a/libunity.so", "assets/PlayerAssets/versions.json",
-                                              "assets/PlayerAssets/playerassets.assets"]
+            preserved = self.old_dex_files + ORIGINAL_NATIVE + ["assets/PlayerAssets/versions.json",
+                                                               "assets/PlayerAssets/playerassets.assets"]
             for name in preserved:
                 self.assertEqual(compressed_payload(self.source, official.getinfo(name)),
                                  compressed_payload(self.output, archive.getinfo(name)))
+            self.assertEqual(inventory["preservedCompressedSha256"], {
+                name: digest(compressed_payload(self.source, official.getinfo(name)))
+                for name in self.old_dex_files + ORIGINAL_NATIVE
+            })
             elements = read_binary_elements(archive.read(apk.MANIFEST))
             self.assertIn(((), "manifest", {"package": NEW_PACKAGE}), elements)
-            app = next(attrs for _, tag, attrs in elements if tag == "application")
-            self.assertEqual(app, {"label": "星落单机版", "name": NEW_PACKAGE + ".StandaloneApplication"})
-            self.assertIn(NEW_PACKAGE + ".BootActivity", [a["name"] for _, tag, a in elements if tag == "activity"])
+            with self.subTest(layout="official application and framework native launcher"):
+                app = next(attrs for _, tag, attrs in elements if tag == "application")
+                self.assertEqual(app, {"label": "星落单机版", "name": "com.ano.gshell.AnoApplication"})
+                launcher = "android.app.NativeActivity"
+                launchers = [parents[-2] for parents, tag, attrs in elements if tag == "category"
+                             and attrs.get("name") == "android.intent.category.LAUNCHER"]
+                self.assertEqual(launchers, [launcher])
+                activity = next(attrs for _, tag, attrs in elements if tag == "activity" and attrs.get("name") == launcher)
+                self.assertEqual(activity["screenOrientation"], 0)
+                self.assertTrue(activity["exported"])
+                self.assertIn(("manifest", "com.ano.gshell.AnoApplication", launcher),
+                              [parents for parents, tag, attrs in elements if tag == "meta-data"
+                               and attrs == {"name": "android.app.lib_name", "value": "starfall_bootstrap"}])
             self.assertFalse(any(a.get("name") == "android.permission.INTERNET" for _, _, a in elements))
             table = archive.read(apk.RESOURCE_TABLE)
             self.assertEqual(table[self.package_offset + 12:self.package_offset + 268].decode("utf-16-le").strip("\0"),
