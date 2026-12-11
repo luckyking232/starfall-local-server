@@ -159,8 +159,29 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(self.peer().call(1401, 1, {})[0].ret_code, 0)
         port = self.server.port
         self.server.stop()
-        with self.assertRaises(OSError):
-            socket.create_connection(("127.0.0.1", port), timeout=1)
+        with self.assertRaises(ConnectionRefusedError):
+            with socket.create_connection(("127.0.0.1", port), timeout=4):
+                pass
+
+    def test_session_thread_start_failure_drops_only_that_connection(self):
+        real_start = threading.Thread.start
+        failed_start = threading.Event()
+
+        def start_thread(thread):
+            if thread.name == "starfall-session" and not failed_start.is_set():
+                failed_start.set()
+                raise RuntimeError("synthetic session thread start failure")
+            real_start(thread)
+
+        with patch.object(threading.Thread, "start", start_thread):
+            with patch.object(threading, "excepthook"):
+                with socket.create_connection(("127.0.0.1", self.server.port), timeout=4) as client:
+                    self.assertTrue(failed_start.wait(4))
+                    self.assertEqual(client.recv(1), b"")
+                self.assertEqual(self.peer().call(1401, 1, {})[0].ret_code, 0)
+        self.server.stop()
+        self.server.start()
+        self.assertEqual(self.peer().call(1401, 2, {})[0].ret_code, 0)
 
     def test_valid_upgrade_before_fatal_suffix_is_delivered_once(self):
         peer = self.peer()

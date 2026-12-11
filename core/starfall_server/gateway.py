@@ -2,6 +2,7 @@
 import socket
 import threading
 import uuid
+from contextlib import suppress
 from pathlib import Path
 
 from .application import Application
@@ -45,33 +46,51 @@ class LocalServer:
                         and self._accept_thread.is_alive() and not self._stopping.is_set())
 
     def start(self):
-        with self._lifecycle_lock, self._lock:
+        with self._lifecycle_lock:
             if self.running:
                 return
+            self._stop()
+            self._start()
+
+    def _start(self):
+        with self._lock:
+            # An accept or worker which outlives its join keeps its own stop signal.
+            stopping = threading.Event()
             application = Application(self.data_dir)
-            listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            listener = None
             try:
+                listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                 listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
                 listener.bind(("127.0.0.1", self._requested_port))
                 listener.listen(16)
                 listener.settimeout(0.2)
-            except Exception:
-                listener.close()
-                application.close()
+                port = listener.getsockname()[1]
+                accept_thread = threading.Thread(
+                    target=self._accept, args=(listener, application, stopping),
+                    daemon=True, name="starfall-listener",
+                )
+                accept_thread.start()
+            except BaseException:
+                stopping.set()
+                if listener is not None:
+                    with suppress(OSError):
+                        listener.close()
+                with suppress(Exception):
+                    application.close()
                 raise
-            # An accept or worker which outlives its join keeps its own stop signal.
-            self._stopping = threading.Event()
-            self._port = listener.getsockname()[1]
+            self._stopping = stopping
+            self._port = port
             self._application = application
             self._listener = listener
-            self._accept_thread = threading.Thread(
-                target=self._accept, args=(listener, application, self._stopping),
-                daemon=True, name="starfall-listener",
-            )
-            self._accept_thread.start()
+            self._accept_thread = accept_thread
 
     def stop(self):
         with self._lifecycle_lock:
+            self._stop()
+
+    def _stop(self):
+        application = None
+        try:
             with self._lock:
                 self._stopping.set()
                 listener, self._listener = self._listener, None
@@ -79,19 +98,21 @@ class LocalServer:
                 clients, workers = list(self._clients), list(self._workers)
                 application, self._application = self._application, None
                 if listener:
-                    listener.close()
+                    with suppress(OSError):
+                        listener.close()
                 for client in clients:
-                    try:
+                    with suppress(OSError):
                         client.shutdown(socket.SHUT_RDWR)
-                    except OSError:
-                        pass
-                    client.close()
-            if accept_thread and accept_thread is not threading.current_thread():
+                    with suppress(OSError):
+                        client.close()
+            current = threading.current_thread()
+            if accept_thread is not None and accept_thread is not current and accept_thread.is_alive():
                 accept_thread.join(timeout=2)
             for worker in workers:
-                if worker is not threading.current_thread():
+                if worker is not current and worker.is_alive():
                     worker.join(timeout=6)
-            if application:
+        finally:
+            if application is not None:
                 application.close()
 
     def _accept(self, listener, application, stopping):
@@ -110,13 +131,17 @@ class LocalServer:
                 if len(self._clients) >= 16:
                     client.close()
                     continue
-                worker = threading.Thread(
-                    target=self._handle, args=(client, application, stopping),
-                    daemon=True, name="starfall-session",
-                )
+                try:
+                    worker = threading.Thread(
+                        target=self._handle, args=(client, application, stopping),
+                        daemon=True, name="starfall-session",
+                    )
+                    worker.start()
+                except Exception:
+                    client.close()
+                    continue
                 self._clients.add(client)
                 self._workers.add(worker)
-                worker.start()
 
     def _dispatch(self, client, application, frame, session_id):
         if frame.command >= 100000:

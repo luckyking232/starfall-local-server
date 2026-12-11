@@ -10,6 +10,16 @@
     <string name="status_stopping">正在停止本地服务</string>
     <string name="status_error">本地服务故障</string>
     <string name="endpoint">%1$s:%2$d · 档位 %3$s</string>
+    <string name="update_endpoint">更新 HTTP %1$s:%2$d · %3$s</string>
+    <string name="update_counts">连接 %1$d · HTTP 请求 %2$d · TLS 连接请求 %3$d</string>
+    <string name="update_ready">资源已就绪</string>
+    <string name="update_unavailable">资源未就绪</string>
+    <string name="update_missing_manifest">缺少版本清单 versions.json</string>
+    <string name="update_missing_catalog">缺少资源目录文件</string>
+    <string name="update_invalid_manifest">版本清单损坏或格式无效</string>
+    <string name="update_invalid_catalog">资源目录文件损坏或校验失败</string>
+    <string name="update_stopped">更新 HTTP 已停止</string>
+    <string name="update_failed">更新 HTTP 已停止 · 监听异常退出</string>
     <string name="start_server">启动本地服务</string>
     <string name="stop_server">停止本地服务</string>
     <string name="run_demo">运行同核自检</string>

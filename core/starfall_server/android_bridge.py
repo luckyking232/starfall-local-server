@@ -1,25 +1,30 @@
-"""JSON-only platform seam. The Android App uses the same TCP runtime as PC."""
+"""JSON-only platform seam for the shared TCP and update listeners."""
 import json
 import threading
+from contextlib import suppress
 from pathlib import Path
 
+from .bootstrap import UpdateServer, idle_update_status
 from .client import exercise
 from .gateway import LocalServer
 
 _lock = threading.RLock()
 _server = None
+_update = None
 _data_dir = None
 
 
 def _status():
     return {"running": bool(_server and _server.running), "host": "127.0.0.1",
             "port": _server.port if _server and _server.running else 0,
-            "slot_id": "demo", "client_access": "not_verified"}
+            "slot_id": "demo", "client_access": "not_verified",
+            "update": _update.status() if _update is not None else idle_update_status()}
 
 
 def start(data_dir):
-    global _server, _data_dir
+    global _server, _update, _data_dir
     with _lock:
+        server, update = None, None
         try:
             if not isinstance(data_dir, str) or not data_dir.strip():
                 raise ValueError("a private data directory is required")
@@ -27,12 +32,22 @@ def start(data_dir):
             if _server and _server.running:
                 if requested != _data_dir:
                     raise ValueError("stop the current server before changing the data directory")
-                return json.dumps(_status())
-            _server = LocalServer(requested)
-            _server.start()
+                if _update and _update.running:
+                    return json.dumps(_status())
+            if _server:
+                stop()
+            server = LocalServer(requested)
+            server.start()
+            update = UpdateServer(requested / "resources", status_path=requested / "bootstrap-status.json")
+            update.start()
+            _server, _update = server, update
             _data_dir = requested
             return json.dumps(_status())
         except Exception as error:
+            for listener in (update, server):
+                if listener is not None:
+                    with suppress(Exception):
+                        listener.stop()
             result = _status()
             result["error"] = str(error)
             return json.dumps(result, ensure_ascii=False)
@@ -46,8 +61,12 @@ def status():
 def stop():
     global _server, _data_dir
     with _lock:
-        if _server:
-            _server.stop()
+        try:
+            if _update is not None:
+                _update.stop()
+        finally:
+            if _server:
+                _server.stop()
         _server, _data_dir = None, None
         return json.dumps(_status())
 
