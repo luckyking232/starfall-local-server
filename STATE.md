@@ -43,3 +43,11 @@
 - 冻结暂存7539文件共4079831747B，全部MD5/size复核一致，逐SHA记录`.local/inputs/staging-sha256.json`。官方MuMu包仍完整，缺卷的是旧260MB试验重包。
 - 尚未满足：新游戏包Unity成功、完整自含资源首次准备、原主页及成员实触、全包断网冷启。不得据组件测试宣称交付完成。
 
+## 原 Unity 最小探针已打通
+
+- `daaac4b` 资源表身份修复独立复审Approved。完整1.703GB新包在MuMu同签覆盖安装，原Pn首次提示中拒绝电话权限并取消再次授权后继续正常运行。
+- PID2966日志明确`[xasset] Initialize Success with 1.24 seconds`，Unity2021.3.32f1c1，读取`dev.fallstar.standalone.../base.apk!/assets/PlayerAssets`，原Splash场景加载成功、原厂牌画面实际可见。证据`.local/device/identity-resources-start/after-cancel*`。已强停本探针，尚未接入本地账号。
+- Task2 marker修复`1aa2169`、Task3登录故障修复`3fae8cb`均独立复审Approved。组件门禁通过，实际完整APK集成尚待验证。
+- 下一步：`updatable=false`及无INTERNET权限的原包启动门测试；Task4完整内容构建器实现中，实际默认资源清单应为7528增量+4本地Lua，不复制原卷。
+- 尚未满足：自含资源准备、原主页/成员实触、完整包断网冷启动与持久身份。
+
