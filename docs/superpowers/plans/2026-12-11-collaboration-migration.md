@@ -19,6 +19,7 @@
 - No gameplay development. Reference video originals, credentials, personal saves, signing keys, device logs and generated APKs stay local.
 - Preserve all six existing remote branch histories; overwrite the current file tree via a migration commit, update test before main, then delete the four named extra branches in the approved design. Keep historical tags.
 - Future workflow: temporary feature branches → PR to test → validated promotion to main; only test/main are long-lived.
+- Both branches require a PR and `Source checks` from GitHub Actions with admin enforcement. Protect `test` with strict status checks and linear history for feature Squash merges. Protect `main` with `strict: false` and allow Merge commits for repeatable promotion from linear `test`. Maintainers verify the latest promotion PR merge revision passed the check.
 - Working directory is `E:/FallStar/starfall-standalone`, branch `work/collaboration-migration`. Old workspaces are read-only inputs.
 - Subagents use `gpt-6.2-sol` with high reasoning per user preference. One implementation agent at a time, then independent task review.
 
@@ -111,7 +112,7 @@ def test_roundtrip(tmp_path):
 
 ### Task 6: Rename, resource upload and protected test/main migration (root)
 
-**Files:** Ignored remote snapshot/rollback data and remote repository settings; no secrets committed.
+**Files:** [`config/branch-protection-main.json`](../../../config/branch-protection-main.json), [`config/branch-protection-test.json`](../../../config/branch-protection-test.json), ignored remote snapshot/rollback data and remote repository settings.
 
 - [ ] Re-read live refs/protection settings and compare against the captured backup; preserve other people's new commits if present.
 - [ ] Rename the existing repository and create the public asset repository using authenticated GitHub APIs/CLI. Notify user before approximately 4.20 GB of initial resource upload through their proxy.
@@ -119,7 +120,7 @@ def test_roundtrip(tmp_path):
 - [ ] Push resource commits batch by batch and validate final remote ref. Update the main gitlink to the published commit.
 - [ ] Fetch the backed-up remote histories into the migration checkout. Construct a migration commit with the new complete tree and ancestor coverage of all existing remote heads plus current standalone development history; do not publish the unrelated unpushed old local test tip.
 - [ ] For each directly updated protected branch, snapshot original rule, temporarily permit the authorized migration update only as required, update test before main with a checked old head, and promptly restore the intended PR/check protections even on failure. Never use an unchecked force push.
-- [ ] Wait for the actual configured source checks; update main only after test validation. Verify final main/test tree and submodule equality.
+- [ ] Wait for the actual hosted `Source checks` on the migrated `test` commit and confirm the app ID. Update `main` after test validation. Apply the branch protection payloads and read back both branches to verify the `Source checks` app binding, PR and admin protections, and the per-branch strict and linear settings. Verify final main/test tree and submodule equality.
 - [ ] Delete exactly the four approved extra branch refs after successful main verification; keep historical tags. Re-read branch list, settings and repo visibility/name.
 
 ### Task 7: Final evidence and handoff (root)

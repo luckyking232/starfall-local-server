@@ -16,9 +16,13 @@
    git push -u origin feature/member-detail
    ```
 
-4. 在 `test` 核对需要晋级的源码、资源引用与验证结果，再由同一仓库的 `test` 发 PR 到 `main`。合并前，维护者须在 GitHub 核对 PR 来源确为本仓库的 `test`，审查 PR 对 `.github/workflows/` 的修改，并确认 `Source checks` 通过。晋级可使用 Merge 保留提交关系。`test` 和 `main` 是长期分支。
+4. 在 `test` 核对需要晋级的源码、资源引用与验证结果，再由同一仓库的 `test` 发 PR 到 `main`。合并前，维护者须在 GitHub 核对 PR 来源确为本仓库的 `test`，审查 PR 对 `.github/workflows/` 的修改，并确认 GitHub Actions 的 `Source checks` 已在该 PR 最新的合并版本上通过。晋级使用 Merge 保留提交关系。`test` 和 `main` 是长期分支。
 
 `Source checks` 在面向 `test`、`main` 的 PR 和两个长期分支的 push 上运行。它使用小型夹具验证 APK 结构、资源准备和 Lua 存档等行为。面向 `main` 的 PR 还有来源预检，随该 PR 的工作流版本运行。全量固定资源、完整 APK 和设备结果由贡献者在本地验证并在 PR 记录。
+
+两个长期分支都要求通过 PR 和 GitHub Actions 的 `Source checks`，管理员同样受分支保护约束。`test` 要求线性历史，合并前功能分支须同步到最新 `test`（`strict: true`）。`main` 允许 Merge 生成合并提交，并关闭要求来源分支先同步目标分支的选项（`strict: false`）。晋级时生成的合并提交留在 `main` 的历史中，`test` 可以保持线性历史并继续发起下一次晋级。
+
+维护者可查阅 [`main` 保护配置](../config/branch-protection-main.json)和 [`test` 保护配置](../config/branch-protection-test.json)。这两份 JSON 对应 GitHub REST 的 [Update branch protection](https://docs.github.com/en/rest/branches/branch-protection#update-branch-protection)。
 
 ## 更新资源
 
