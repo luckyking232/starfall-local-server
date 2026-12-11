@@ -3,20 +3,14 @@
 ## Collaboration migration 2026-12-11
 
 - Approved design: docs/superpowers/specs/2026-12-11-collaboration-migration-design.md; implementation plan: docs/superpowers/plans/2026-12-11-collaboration-migration.md.
-- Isolation: E:/FallStar/starfall-standalone, work/collaboration-migration. Baseline 62b27db.
-- Task 1: complete (commits 052ba93..2eeb3d3, review clean). One Important split preflight bound finding was fixed and independently re-reviewed. Report/review: .local/collaboration-migration/tasks/task-1-{report,review}.md. Native focused suite: 46 passed/one symlink setup skip; real WSL symlink passed.
-- Task 2: complete (commits b392fbe..d80cbeb, review clean of Critical/Important). Independent migration_portable_review approved; initial three Minor fixed; final one Minor is conservative custom cache ancestor rejection. Task3 will document disjoint cache/reference roots, default flow unaffected; final reviewer gets this note. Full191/55subtests on3248, latest guarded preparation18/18 and real default prepare passed on d80.
-- Task 4: complete at resource 5e1ef9f; independent migration_assets_audit approved committed bytes/coverage/batches. Report .local/collaboration-migration/tasks/task-4-review.md. Source resource submodule is staged by root, not yet in a root integration commit.
-- Task 3: complete (commits35b817d..086890b, independent migration_docs_review approved). Source guard is a maintainer-reviewed convention/precheck, not an immutable adversarial policy; docs clarified and permissions corrected. Actual hosted execution pending.
-- Task 5: local integration passed: clean clone197/55subtests, one Win symlink skip Linux-covered; fresh unsigned3adafd68... identical across workspaces;1264 candidate payloads byte-identical to accepted old APK; offset128 verified. Final broad review pending.
-- Final review1523ccd: 0Critical/1Important packed output may overwrite resource root inventory/1documentedMinor cache ancestors. Fresh fixer migration_final_fix committed752c1cf,16new CLI cases and full packed28passed; final re-review and CI selector sync pending. Do not redo full APK for unchanged generator; guard smoke passed193B stub.
-- Final integration fixes complete:752c1cf guard,86cffd6 selectors,675e5a6 merge methods,c576760 two actual protection payloads and repeatability policy. Final reviewer migration_final_review Approved c576760,0Critical/0Important/1documentedcacheMinor. Final isolated full213+55subtests passed,1Win symlinkskip Linux-covered. Root now handles only remote cutover/hosted checks and final evidence.
-- Explicit user Pages close received; API deletion verified404, original config saved. Main repo not yet renamed at this ledger entry.
-- Task 6 resource publication: complete at remote5e1ef9f, all11batches and anonymous ref verified, session58866 ended. Main rename/test→main/protection migration/branchcleanup still pending. Task7 pending.
-- Root integration evidence: real base 33 parts; byte-for-byte restore/SHA verified; frozen7,528 files match trusted MD5/size. Resource repo normal Git batches ongoing, no LFS/Release.
-- Reviewer findings/decisions will be recorded below; do not redispatch historical APK tasks as migration tasks.
-
-- Open Minor to disclose to final reviewer: Task2 prepare_resources.py:125-137 rejects a cache parent containing resource root although concrete APK filename could be outside it. Conservative disjoint-directory API retained; document allowed layout in Task3. No data corruption or default-flow failure.
+- Tasks 1/2 complete and independently reviewed: lossless chunks bec5038+2eeb3d3; portable inputs 3248c516+d80cbeb. Real 33-part base roundtrip is byte-identical. 43 Lua/config references match 566,018 oracle lines.
+- Task 3 complete and independently reviewed: docs/CI 5135095+086890b, selectors86cffd6, merge methods675e5a6, exact protection payloads c576760. Hosted source checks actually passed126 tests/11subtests on both migrated branches.
+- Task 4 complete: public resource main5e1ef9f, 11 bounded ordinary Git upload batches, all7,563 committed inputs audited. Anonymous remote ref verified; resources/game pins that commit.
+- Task 5 complete: isolated final213 tests/55subtests, one Windows symlink privilege skip covered on Linux; fresh unsigned APK3adafd68... identical across workspaces;1264 non-signature payloads byte-identical to accepted old APK; runtime offset128 verified. No new device acceptance.
+- Important final finding fixed752c1cf with16 new CLI cases. Independent final review Approved c576760:0Critical/0Important; one documented conservative cache ancestor Minor. Publication source/history scan completed.
+- Task 6 complete: existing repo1491545717 renamed starfall-standalone, public. Migration00270b1 retains six old remote heads plus standalone history, test first and hosted CI success, main next and hosted CI success. main/test protections restored/read back with Source checks/app15368, PR/admin/conversation rules; test strict/linear true, main strict/linear false. Four approved old branches deleted after verifying tips/ancestry; v0.1.0-foundation tag retained. Old Pages disabled by explicit user choice.
+- Task 7 evidence consolidated in STATE.md and docs/repository-migration-acceptance.md. These records use the documented temporary branch PR → test → main workflow. Local snapshots/backup and raw reports remain ignored; do not upload private keys, account data, logs or generated APKs.
+- Next work is a new feature task from test; no new gameplay work is included in the migration. Do not redispatch historical APK tasks.
 
 ## Historical accepted APK work
 

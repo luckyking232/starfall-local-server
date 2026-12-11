@@ -1,6 +1,19 @@
-# 协作工程本地复现验收
+# 协作工程迁移与复现验收
 
-2026-12-11。本文记录仓库迁移的实际本地验收；远端主仓库切换结果见 STATE 当前执行指针。
+2026-12-11。本文记录仓库迁移的实际本地验收和 GitHub 远端切换结果。
+
+## GitHub 远端验收
+
+主仓库已从 `luckyking232/starfall-local-server` 改名为 [starfall-standalone](https://github.com/luckyking232/starfall-standalone)，保留仓库 ID、提交历史与历史标签。主仓库和[资源仓库](https://github.com/luckyking232/starfall-standalone-assets)均公开，默认分支为 `main`。
+
+首次迁移提交为 `00270b1cde29290f9b51f7d10c0e59db48192a25`，迁移树为 `a3579ca51efe647a78f57ea79b87987e5836bcb2`。它同时保留六个原远端分支头与单机工程历史。先更新 `test`，托管检查通过后再更新 `main`，两个迁移分支头、文件树及资源子模块相同。
+
+- [test 托管检查](https://github.com/luckyking232/starfall-standalone/actions/runs/48802041394)和 [main 托管检查](https://github.com/luckyking232/starfall-standalone/actions/runs/48802455318)均成功，实际通过 126 项测试及 11 项子测试。
+- 两个长期分支均要求 PR、GitHub Actions app 15368 的 `Source checks`、管理员遵守保护及讨论解决，禁止强推和删除。`test` 保留严格同步与线性历史，`main` 允许晋级 Merge 且不要求先回合并目标分支，配置均已通过 API 读回核对。
+- 已核对原 SHA 和历史祖先关系后删除 `archive/legacy-offline-20261211`、`docs/foundation-handoff`、`feature/foundation`、`feature/local-update-bootstrap`。远端仅保留 `main`、`test` 长期分支；历史标签 `v0.1.0-foundation` 保留。
+- 按用户确认关闭旧 GitHub Pages 展示站，原配置保存在本地备份，仓库 `has_pages=false`。
+
+原仓库完整 Git bundle 的 SHA-256 为 `3af8715b778ab200fd6b36ca98e98287ba00be76a02be4f39a20e92a5d9f5439`，共 16 个 refs，已在隔离裸仓库恢复、核对六个远端头并通过 `git fsck`。旧工程及未提交工作保留。迁移后的功能开发遵循[协作手册](collaboration.md)，本验收记录也通过临时分支 PR → `test` → `main` 发布。
 
 ## 固定输入与资源发布
 
