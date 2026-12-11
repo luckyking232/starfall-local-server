@@ -1,0 +1,45 @@
+# 协作流程
+
+## 分支和提交
+
+1. 同步 `test`，从它创建一个临时分支。以下使用 `origin` 指向主仓库的协作克隆作为示例。Fork 协作者从上游 `test` 创建分支，将分支推到自己的 fork，并把 PR 的目标设为上游 `test`。
+
+   ```sh
+   git fetch origin
+   git switch --no-track -c feature/member-detail origin/test
+   ```
+
+2. 按 [构建手册](build.md) 运行源码检查。改动原版 Lua 消费者、资源、打包或设备行为时，补充对应的全量测试、构建校验或真机／模拟器轨迹。
+3. 推送临时分支，向 `test` 发 PR。PR 附检查结果，等 `Source checks` 和评审通过后合并，再删除已合并的临时分支。
+
+   ```sh
+   git push -u origin feature/member-detail
+   ```
+
+4. 在 `test` 核对需要晋级的源码、资源引用与验证结果。由同一仓库的 `test` 发 PR 到 `main`，通过检查和评审后合并。`test` 和 `main` 是长期分支。
+
+`Source checks` 在面向 `test`、`main` 的 PR 和两个长期分支的 push 上运行。它使用小型夹具验证 APK 结构、资源准备和 Lua 存档等行为。全量固定资源、完整 APK 和设备结果由贡献者在本地验证并在 PR 记录。
+
+## 更新资源
+
+`resources/game` 指向 [资源仓库](https://github.com/luckyking232/starfall-standalone-assets)。普通源码改动使用该固定提交。更新确有需要时，先在资源仓库提交并推送可访问的资源版本，保留分段和 AB 的二进制属性。主仓库的同一 PR 更新子模块引用、清单身份和所涉及的版本／格式校验，并记录资源来源和影响。提交前从固定子模块完成一次准备和相应测试。
+
+```sh
+git -C resources/game fetch origin
+git -C resources/game checkout --detach REVIEWED_COMMIT
+git add resources/game
+```
+
+将 `REVIEWED_COMMIT` 换成已经发布的资源提交 SHA。
+
+收到已合入的资源更新后，使用 `git submodule update --init --recursive` 检出主仓库记录的版本。
+
+只提交可公开的源码、测试夹具、资源清单和公开参考链接。签名私钥、口令、真实账号和存档、原始抓包及设备日志、录像原文件和生成的 APK 留在本地。PR 中可提供脱敏的复现步骤、日志摘要和产物散列。
+
+## 功能 PR 的完成条件
+
+- 说明入口、实际使用流程、关联界面和原版依据，例如原版配置、消费者逻辑或可定位的录像片段。
+- 列出受影响的共享状态、存档字段及由哪些界面读取。验证相关界面即时刷新、导航往返和重启后的状态一致性。
+- 验证失败、拒绝或中断后的状态，并记录回归测试和实际操作结果。涉及界面时，检查原公共导航及返回闭环。
+
+以未来的抽卡功能为例，验收应贯穿抽卡结果、卡牌归属写入、成员页刷新、详情可见和重启后持久化，并检查失败后是否保持一致。当前可用范围以 [README](../README.md) 和 [原主页验收](standalone-home-acceptance.md) 为准。

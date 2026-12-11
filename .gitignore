@@ -1,11 +1,18 @@
 .local/
+.venv/
 dist/
 private/
 __pycache__/
 .pytest_cache/
 *.apk
+*.idsig
 *.jks
 *.keystore
+*.pk8
 *.p12
+*.pfx
+*.key
+.env
+.env.*
 *.pb
 

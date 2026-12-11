@@ -1,39 +1,111 @@
-# 构建星落单机版 APK
+# 本地构建星落单机版
 
-在 `starfall-single-apk` 仓库根目录使用 Python 3.11 或更新版本。构建器用 Android SDK Build Tools 35.0.0 的 `dexdump` 检查插件 DEX，并用 PATH 上的 `llvm-readelf` 检查两个原生库。SDK 路径与 `tools/build_host.py` 一致，可用 `STARFALL_ANDROID_SDK` 指定。构建器从固定本地输入读取资源，并生成 unsigned APK、安装清单和构建明细。
+在主仓库根目录执行以下步骤。正式入口是 `python -m tools.build_packed`，保留原客户端启动入口和 xasset 资源读取路径。`tools/build.py`、`host/` 和 `native/` 属于 [早期 NativeActivity 试验](research/native-host-contract-v1.json)，相关测试仍保留。
 
-| 输入 | 路径 | 固定值 |
-| --- | --- | --- |
-| 官方 APK | `../starfall-offline/resources/clients/mumu-official-2.0.0-build23.apk` | 1,703,386,193 字节，SHA-256 `ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad` |
-| 暂存资源 | `../starfall-offline/build/device-staging-cdn/staging-manifest.json` | 资源版本 `134405862109014364`，PlayerAssets 11 项共 1,588,042,570 字节，Bundles 7,528 项共 2,491,789,177 字节 |
-| 离线替换 bundle | `../starfall-offline/outputs/offline-original-format/a3823a6ad7a5012068c80df2e86ebe11.bundle` | 7,897,630 字节，含离线 `LoginScriptList`，构建时以实际文件计算 SHA-256 |
-| Android 宿主插件 | `.local/host/classes.dex` | 由 `python tools/build_host.py` 生成，打包为 `assets/offline/host.dex` |
-| 原生启动库 | `.local/native/{arm64-v8a,armeabi-v7a}/libstarfall_bootstrap.so` | 使用 `tools/build_native.py` 分别构建，以 `lib/<ABI>/libstarfall_bootstrap.so` 打包 |
-| 单机初始存档 | `config/local-seed.json` | 内置身份 `standalone-local`，UIN `10001` |
-| 启动脚本 | `runtime/entry.lua` 和三个 `runtime/Standalone*.lua` | 遵循 [运行合同](../config/runtime-contract.json) |
+## 1. 准备工具
 
-只生成计划和清单时运行以下命令。它会读取并验证实际文件，计算将要写入 APK 的每一项和 unsigned ZIP32 大小。
+| 用途 | 工具 |
+| --- | --- |
+| 准备资源和构建未签名 APK | Git、CPython 3.13（已验证 3.13.5）、[固定 Python 依赖](../requirements.txt) |
+| Lua 源码和原版消费者回归 | Lua 5.4（已验证 5.4.8）。显式设 `STARFALL_LUA`，或在 `PATH` 上提供 `lua5.4`、`lua54`、`lua` |
+| 本地签名及完整宿主测试 | JDK 17、Android SDK Build Tools 35.0.0。全量测试另需 Android SDK Platform 35 |
+| 历史原生宿主测试 | `PATH` 上的 LLVM `clang`、`ld.lld`、`llvm-readelf`（已验证 Clang 23.1.4） |
 
-```powershell
-python tools/build.py --plan-only
-```
-
-生成候选 APK 时运行以下命令。需要给目标卷预留约 4.2 GB 临时文件空间。如已有同名 APK，还需要保留旧文件的空间。构建器先检查各输出路径的父目录，把三个产物分别写到目标同一卷的临时位置，全部准备就绪后最后替换 APK。
+Windows PowerShell 可用下列方式选择自己的工具安装。把示例路径换成实际安装位置。SDK 也可由 `ANDROID_HOME` 或 `ANDROID_SDK_ROOT` 指定，JDK 可以直接在 `PATH` 上发现。
 
 ```powershell
-python tools/build.py
+$env:STARFALL_LUA = 'C:\tools\lua54\lua54.exe'
+$env:STARFALL_ANDROID_SDK = 'C:\tools\Android\Sdk'
+$env:JAVA_HOME = 'C:\tools\jdk-17'
+$env:Path = "$env:JAVA_HOME\bin;C:\tools\llvm\bin;$env:Path"
 ```
 
-默认产物为 `.local/build/starfall-standalone-unsigned.apk`、`.local/build/manifest.json` 和 `.local/build/inventory.json`。可以分别用 `--output`、`--manifest` 和 `--inventory` 指定输出路径。APK 进入签名流程前需要对齐，签名后仍须复核 classic ZIP32 大小上限，构建明细中的 `estimatedHeadroomBytes` 表示 unsigned 阶段剩余的字节数。
+使用独立 Python 虚拟环境。在 Windows PowerShell 运行 `py -3.13 -m venv .venv`，再执行 `.\.venv\Scripts\Activate.ps1`。在 Linux 上运行 `python3.13 -m venv .venv`，再执行 `source .venv/bin/activate`。然后安装依赖。
 
-APK 使用独立包名 `dev.fallstar.standalone` 和标签 `星落单机版`。保留原 `com.ano.gshell.AnoApplication`、应用工厂和组件。唯一桌面入口是 `android.app.NativeActivity`，它通过对应 ABI 的原生库加载 APK 中的插件 DEX。构建器同步修正资源表包名，保留原六个根 DEX 与原 38 个原生库的压缩字节，移除 `android.permission.INTERNET` 和 `android.permission.READ_PHONE_STATE`，并将 `playerassets.json` 的 `updatable` 写为 `false`。`assets/pnsdk/config.json` 中顶层 `term_method` 改为 SDK 支持的 `none`，其余字节照原文件保留。原 PlayerAssets 保留在原位置一次，原 PlayerAssets 和暂存 Bundles 的两个 `versions.json` 都保留输入字节。
+```sh
+python -m pip install -r requirements.txt
+```
 
-`manifest.json` 与 APK 中的 `assets/offline/manifest.json` 字节相同。它列出 Bundles 和四个 Lua 文件的 APK 路径、安装路径、字节数和 SHA-256。`releaseId` 是资源版本、按安装路径排序的资源条目，以及按 APK 路径排序的插件 DEX、两个启动库和种子文件的内容描述，经规范化 JSON 编码后的 SHA-256。安装器据此校验和恢复资源准备。插件、原生库和初始存档留在 APK 的各自入口。
+## 2. 获取和校验固定输入
 
-`inventory.json` 记录实际输入的来源标识和散列、全部暂存条目的去向、全部 APK 条目的尺寸和 CRC、变更条目的 SHA-256，以及 ZIP32 计划尺寸。`preservedCompressedSha256` 列出原六个根 DEX 和 38 个原生库的压缩数据 SHA-256。完整构建会逐项核对这些数据，并记录 unsigned APK 的实际字节数。构建器按暂存清单中的相对路径读取，校验每个条目的字节数和 MD5，并以实际替换 bundle 的字节生成安装清单。APK 的验证和复制前后会检查同一源文件的标识、尺寸和时间戳。计划和构建明细只使用来源文件名或项目相对路径。
+首次执行 `git clone --recurse-submodules https://github.com/luckyking232/starfall-standalone.git` 并进入 `starfall-standalone`。已有源码仓库在切换分支或更新主仓库后同步子模块。
 
-用小型真实 ZIP 验证清单、身份、原压缩载荷、插件 DEX、原生入口、输入拒绝和输出尺寸。测试使用现有 JDK、Clang 和 Android SDK 编译测试载荷。
+```sh
+git submodule update --init --recursive
+git submodule status resources/game
+python -m tools.prepare_resources
+```
+
+| 项目 | 位置和校验 |
+| --- | --- |
+| 固定资源子模块 | `resources/game`，初始资源提交 `5e1ef9fff951403e3626267459708f691744530f`，主仓库记录当前版本 |
+| 原始资源清单 | `resources/game/inventory.json`，共 7,563 个输入文件，SHA-256 `6392921a571e687e9d166adb6035d65ee124e8f42820a437228ad2c74bc881fc` |
+| 冻结增量 | `resources/game/frozen`，版本 `134405862109014364`（`A162.D415.O170.V6`），7,528 个散文件 |
+| 还原的官方底包 | `.local/inputs/mumu-official-2.0.0-build23.apk`，1,703,386,193 字节，SHA-256 `ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad` |
+| 测试参考 | `.local/reference`，从两份固定原版 bundle 提取 43 个 Lua 消费者与配置，并转换为标准 Lua 5.4 可读的格式以执行宿主回归 |
+
+准备工具逐项核对固定清单和内容，按顺序拼接 33 个分段，并在完整校验后才发布官方底包，可复用同一 SHA-256 的缓存。资源按普通 Git 保存，主仓库固定资源提交。首次检出、构建和签名会同时占用 Git 对象、资源工作树、底包缓存、扩展资源卷和多个约 4.2 GB 的 APK 文件，请按这几类文件合计预留磁盘空间。
+
+默认配置可以直接使用。若从其他路径读取同一版本资源，可设 `STARFALL_RESOURCE_ROOT` 供准备与构建共同使用，或分别给准备传 `--resource-root PATH`、给构建传 `--stage-root PATH/frozen`。若准备时另设 `--cache-root PATH`，构建时用 `--source PATH/mumu-official-2.0.0-build23.apk`。解析后的 APK 缓存目录和 `.local/reference` 都须与资源输入目录完全分离，双方均不得包含对方。例如，资源在 `resources/game` 时，`--cache-root ./resources` 会被拒绝。
+
+## 3. 运行检查
+
+### 源码检查
+
+GitHub Actions 的 `Source checks` 使用 Python 3.13、Lua 5.4 和小型测试夹具。运行同一批本地测试时可使用尚未初始化子模块的工作树。以下为 Bash 写法，PowerShell 可把参数写在同一行。
+
+```sh
+python -m pytest -q -rs --tb=short \
+  tests/test_package_apk.py tests/test_resource_chunks.py tests/test_prepare_resources.py \
+  tests/test_packed_runtime.py tests/test_packed_store.py \
+  tests/test_build_packed.py::test_large_offsets_keep_exact_integers_and_the_original_video_entry \
+  tests/test_build_packed.py::test_duplicate_packed_key_is_rejected \
+  tests/test_build_packed.py::test_append_verifies_unityfs_prefix_and_the_input_digest \
+  tests/test_build_packed.py::test_first_entry_is_stored_at_128_and_preserves_original_payloads \
+  tests/test_build_packed.py::test_login_stub_stays_in_the_textasset_slot
+```
+
+### 本地全量测试
+
+资源准备完成后，装齐 Lua、Android SDK、JDK 和 LLVM，再运行全套测试。`-rs` 会列出跳过项及原因，汇报结果时注明。全量测试增加真实冻结资源、原版 Lua 消费者、JVM、原生宿主和 Android 签名对齐夹具等校验。
+
+```sh
+python -m pytest -q -rs --tb=short
+```
+
+## 4. 本地构建和签名
+
+```sh
+python -m tools.compose_packed_runtime
+python -m tools.build_packed --build --runtime-source-file .local/packed-build/standalone.lua
+```
+
+核心输出为 `.local/packed-build/starfall-packed-unsigned.apk` 和同目录的 `inventory.json`。复现时用相同源码、资源和工具版本构建，核对未签名包清单中的资源卷、APK 条目、原六个 DEX 和 38 个原生库的压缩载荷散列。原官方底包仍在缓存目录。以下用本机开发证书和 Android 工具生成 `dist/starfall-standalone-home.apk`。
+
+PowerShell 示例使用第 1 节配置的 SDK 和 JDK。`keytool` 仅在首次创建开发密钥时运行，交互读取口令。后续本地升级继续使用同一把开发密钥。
 
 ```powershell
-python -m pytest -q tests/test_build_inventory.py tests/test_package_apk.py tests/test_native_bootstrap.py
+$buildTools = Join-Path $env:STARFALL_ANDROID_SDK 'build-tools/35.0.0'
+$unsigned = '.local/packed-build/starfall-packed-unsigned.apk'
+$aligned = '.local/packed-build/starfall-packed-aligned.apk'
+$signed = 'dist/starfall-standalone-home.apk'
+$key = '.local/keystore/dev.jks'
+New-Item -ItemType Directory -Force .local/keystore, dist | Out-Null
+if (-not (Test-Path -LiteralPath $key)) {
+    keytool -genkeypair -storetype JKS -keystore $key -alias local-dev -keyalg RSA -keysize 2048 -validity 10000
+    if ($LASTEXITCODE) { throw 'keytool failed' }
+}
+& (Join-Path $buildTools 'zipalign.exe') -p -f 4 $unsigned $aligned
+if ($LASTEXITCODE) { throw 'zipalign failed' }
+& (Join-Path $buildTools 'apksigner.bat') sign --ks $key --ks-key-alias local-dev --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out $signed $aligned
+if ($LASTEXITCODE) { throw 'apksigner sign failed' }
+& (Join-Path $buildTools 'apksigner.bat') verify --verbose --print-certs $signed
+if ($LASTEXITCODE) { throw 'apksigner verify failed' }
+& (Join-Path $buildTools 'zipalign.exe') -c -p 4 $signed
+if ($LASTEXITCODE) { throw 'zipalign verification failed' }
+python -m tools.build_packed --verify-apk $signed --runtime-source-file .local/packed-build/standalone.lua
 ```
+
+在 Linux 上调用 SDK 同目录下的 `zipalign`、`apksigner`，使用同样的参数与顺序。最后一条应显示 `assets/standalone.lua` 仍从 APK 第 128 字节开始且内容匹配。最终 APK 的文件散列随证书和签名工具而变。自己生成的开发证书有独立身份，覆盖升级需要与现有安装使用同一签名。密钥、口令与本地 APK 都留在本机。
+
+签名校验是宿主证据。安装后另行验收独立包名、断网首次准备和冷启、原界面导航实点及存档重启。已有 [MuMu 验收记录](standalone-home-acceptance.md) 标出当时的 APK 散列，`dist` 和 `.local` 下的文件与设备详细证据由维护者本地保存。

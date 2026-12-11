@@ -1,22 +1,30 @@
 # 星落单机版
 
-当前范围：独立安装的原主页验证版。包名为 `dev.fallstar.standalone`，可与官方版并存；使用本地账号 UID 10001 / 单机玩家。跳过新手流程的本地起点采用原导航所需的账号 3 级，角色仍为 1 级。
+当前可用本地账号打开原版主页、浏览成员与初始角色详情，并使用原返回、主页和快捷菜单。包名为 `dev.fallstar.standalone`，可与官方版并存。首次使用的本地账号是 UID 10001「单机玩家」，账号为 3 级以满足原导航门槛，初始角色为 1 级。
 
-原返回、主页和快捷跳转都按原版功能条件显示。早期 1 级本地档会通过原子存档接口补齐该导航门槛，保留其他已有数据。实际界面验收包含“主页→成员→角色详情→返回成员→返回主页”，以及快捷菜单和主页直达。
+单机 APK 自带冻结资源，由原 xasset 在首次启动时自动准备。账号和存档保存在本应用目录，应用移除了网络和电话权限，保留首次 SDK 条款和中文／日文配音选择。战斗、抽卡、完整养成等系统仍待开发，当前遇到未实现的请求会明确返回失败。
 
-安装包内包含冻结资源，原 xasset 首启自动准备目录并直接读取包内资源卷。本地 Lua 初始化原主页、成员和初始角色详情，存档保存在本应用目录。APK 无网络和电话权限。首次保留原 SDK 条款与中文/日文配音选择。
+## 获取源码和固定资源
 
-战斗、抽卡、养成及其他完整玩法属于后续范围；当前未实现的请求会明确返回未实现。当前验收和证据见 [STATE.md](STATE.md)，生产接口见 [runtime-contract.json](config/runtime-contract.json)。
+完整构建需要约 4.2 GB 原始输入。资源子模块保存官方底包的无损分段和固定版本的增量文件，准备工具验证资源并还原官方底包。打包器以该底包为输入，生成独立的单机 APK。
 
-源码包含我们编写的运行层、构建工具、测试和研究记录。官方 APK、游戏素材、设备日志及签名私钥以本地输入保存。
+先安装 Python 3.13，然后运行以下命令。Windows 可将 `python3.13` 换成 `py -3.13`，使用 `.\.venv\Scripts\Activate.ps1` 激活虚拟环境。
 
-构建使用现有 Python 3、UnityPy、lz4 和 Android build-tools 35.0；固定输入位置由工具校验。依次运行：
-
-```powershell
-python -X utf8 -B -m tools.compose_packed_runtime
-python -X utf8 -B -m tools.build_packed --build --runtime-source-file .local/packed-build/standalone.lua
-python -X utf8 -B -m pytest -q
+```sh
+git clone --recurse-submodules https://github.com/luckyking232/starfall-standalone.git
+cd starfall-standalone
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m tools.prepare_resources
+python -m tools.compose_packed_runtime
+python -m tools.build_packed --build --runtime-source-file .local/packed-build/standalone.lua
 ```
 
-输出 `.local/packed-build/starfall-packed-unsigned.apk`，随后用本地 Android 工具对齐和签名，并核实首条 Lua 资源仍在第 128 字节。正式交付只使用完成实机验收的签名 APK。早期 NativeActivity 宿主试验见 [历史合同](docs/research/native-host-contract-v1.json)，当前生产构建入口为 `tools/build_packed.py`。
+已有源码仓库运行 `git submodule update --init --recursive`。只跑源码检查可以先跳过子模块。工具配置、全量测试和本地签名见 [构建手册](docs/build.md)。
 
+## 协作与验收
+
+- 从 `test` 创建临时分支，经 PR 合入 `test`。验证后再从 `test` 提 PR 到 `main`。操作和功能验收要求见 [协作手册](docs/collaboration.md)。
+- 正式打包与运行结构见 [运行合同](config/runtime-contract.json)。已有 MuMu 验收对应的历史签名包及验证范围见 [原主页验收](docs/standalone-home-acceptance.md)。近期进度见 [STATE.md](STATE.md)。
+- 公开录像来源见 [研究视频索引](docs/research-videos.md)。自有代码采用 [MIT 许可](LICENSE)，署名和游戏素材归属见 [NOTICE](NOTICE)。

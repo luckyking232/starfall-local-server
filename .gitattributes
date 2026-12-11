@@ -1,4 +1,4 @@
 * text=auto eol=lf
-*.apk binary
-*.bundle binary
-*.pb binary
+*.apk binary -filter
+*.bundle binary -filter
+*.pb binary -filter

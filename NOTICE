@@ -1,0 +1,56 @@
+Starfall Standalone (星落单机版)
+
+Copyright (c) 2026 luckyking232 and contributors. The repository's own code
+and documentation are distributed under the MIT license in LICENSE.
+
+The original game client, game assets and reference videos remain the
+property of their respective rights holders. Fixed game inputs are described
+in the starfall-standalone-assets repository.
+
+Protocol research attribution from Starfall Local Server history:
+  https://github.com/Lhfufu114514/starfall-local-server
+  Revision 2e6c246ff7594fbe9f9139d766d8cd62b5df6b08
+  Copyright (c) 2026 星落抢救计划 / Starfall preservation contributors
+
+The reference documents observed frame boundaries and message sequences.
+Its MIT permission and warranty terms are reproduced below.
+
+Android NDK attribution:
+  native/include/native_activity_abi.h is based on android/native_activity.h.
+  Copyright (C) 2010 The Android Open Source Project.
+  Distributed under the Apache License 2.0 in native/LICENSE-APACHE.
+
+Build and test provenance:
+  tools/resource_reader.py and tools/original_lua_bundle.py retain relevant
+  reader and encoder code from the starfall-offline project. tools/lz4opt.py
+  and tests/lua/music_host_pb.lua retain its same-size compressor and
+  test helper respectively.
+  tools/host_lua.py uses the client opcode map from
+  XL/xl_updata_tool/tools/lua/opmap at 5b9c4a050a88f216e657845e2cd3bb221738de73
+  (SHA-256 f3c700dcf890152a2d4461b5da1912d8d56692a7deb97fb4d9670aee1f58f859).
+  The host-only translator follows the Lua 5.4 instruction and chunk layout:
+  https://www.lua.org/source/5.4/lopcodes.h.html
+  https://www.lua.org/source/5.4/lundump.c.html
+  Installed dependencies carry their respective licenses.
+
+MIT License for the protocol research reference
+
+Copyright (c) 2026 星落抢救计划 / Starfall preservation contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
