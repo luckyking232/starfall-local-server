@@ -1,0 +1,9 @@
+# Standalone APK task ledger
+
+- Current deliverable: original home/member/navigation APK, label 星落单机版, package dev.fallstar.standalone. Full gameplay remains separate scope.
+- Packaging: original six DEX and 38 libraries retained; production uses original Ano/Pn lifecycle and expanded PlayerAssets volume. NativeActivity/SQLite host experiments remain historical after real SIGKILL evidence.
+- Runtime: packed Lua profile, exact integers, atomic backup/CAS, local account and original consumers. Code and independent reviews approved.
+- UI correction eb6c4c1: original navigation requires account level three. New seed aligned and existing lower-level profiles migrated without changing other profile fields. Original return/home/shortcut actions actually clicked on MuMu.
+- Final code regression: 133 tests and 55 subtests passed. Signing/alignment/runtime offset verified; delivered copy SHA-256 equals tested candidate.
+- Acceptance: original Home/member/detail; physical offline first preparation on prior resource-identical candidate; physical offline cold start on final candidate; profile preservation; recent-task cold restoration; app coexistence/name and official APK hash preservation.
+- Artifact: dist/starfall-standalone-home.apk, SHA-256 0e499ae3670150723c5f2e9d94fa276d02b716acbddaa19b7a9967c65e64b043. See docs/standalone-home-acceptance.md and STATE.md for exact conditions and limitations.

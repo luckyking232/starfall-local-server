@@ -1,6 +1,22 @@
 # 星落单 APK 施工状态
 
-最后更新：2026-12-11。阶段：正式NativeActivity整包实机首次准备与主页验收。
+最后更新：2026-12-11。阶段：本轮原主页APK及导航修复验收完成；全游戏系统仍在后续范围。
+
+## 当前执行指针
+
+- **交付文件**：`dist/starfall-standalone-home.apk`，4194765980B，SHA256 `0e499ae3670150723c5f2e9d94fa276d02b716acbddaa19b7a9967c65e64b043`。复制副本逐SHA一致，已安装MuMu；说明、校验和、原UI截图同在dist。完整验收见`docs/standalone-home-acceptance.md`。当前只完成本地原主页、基础成员浏览与公共导航，不代表完整战斗/抽卡/养成等系统已实现。
+- 历史6e27候选因用户指出返回等UI缺失撤回，归档`.local/previous-candidates/navigation-incomplete-6e27.apk`。原CommonResource资源完整，原因是跳过教程却创建1级账号，原JUMP_HOME/DETAIL/BACK皆Lv3门槛被静默隐藏。原教程前5关累计25经验自然升到3级，证明跳教程首页最低起点应为3级。
+- 修复`eb6c4c1`：seed账号3级、从三项BaseFeature原配置求最低起点，已有低级档CAS保存后才开启session；无marker、无奖励/关卡修改、高等级不降。59聚焦测试通过，独立复审Approved。组合源29928B，实际升级保留当前用户档，备份在`.local/device/navigation-fix/`。
+- 导航修复APK已签并同签覆盖安装，SHA256 `0e499ae3670150723c5f2e9d94fa276d02b716acbddaa19b7a9967c65e64b043`，4194765980B；交付副本逐SHA一致。当前运行PID55121，旧profile只变actor.level 1→3（全字段断言通过），原UID10001/createStamp1796984121及其余字段保持，revision/session 5/3→7/4。
+- 全套根复跑133 passed/55subtests（105.60s），独立导航复审Approved。18:46–18:49 原返回按钮已实点详情→成员→主页；快捷菜单实际展开，返回先收起且停留成员；详情原城堡按钮直达主页。`.local/device/packed-full/navigation-*`为实际图和日志。
+- 修复版物理断网冷启18:49:45–18:50:25，PID57654，前后airplane1/wifi0/data0、无默认网络；实际原Home和带导航的成员、详情，完整profile保持，仅revision/session 7/4→8/5，原UID10001/createStamp1796984121。网络最终0/1/1恢复。`.local/device/navigation-offline-cold/`保存证据，未清现有用户档。
+- 用户纠正记入CORRECTIONS：界面验收必须含返回/主页等公共导航和进出闭环。修复前的UI通过结论撤回，物理断网与资源自含证据仍按原候选单独保留。
+- 当前生产入口是`tools/build_packed.py`，合同schema2；原AnoApplication/原Pn入口/六DEX/38原库保持，Lua/全部冻结资源走原xasset packed卷，已在MuMu实际进入原主页、成员与菲尼斯详情。下文NativeActivity为保留的历史尝试，不能再当正式启动路线。
+- 首个纯资源候选529a734b...已在PID39627完成真实UI、PID43666普通冷启session1→2且UID10001/createStamp1796983346保持。
+- 实机发现原SDK会重复电话授权说明，`ed45ac4`只去掉READ_PHONE_STATE，SDK配置原样保留；独立复审Approved（其余34权限节点保持）。最终候选SHA256 `6e27f8982c29cebae32e67cbc825085b11079501b12ccced018f74c80209d865`，4194765980B，签名v1/v2/v3及Lua offset128已过，正在同签覆盖安装。
+- 最新根完整测试127 passed/55 subtests（63.25s，权限最后delta另50测试/55子项通过）。最终包待：物理断网清数据首次、断网冷启、最近任务冷进程恢复、最终原UI与身份核验、交付文件复制。
+- 已完成可恢复断网预演：Android airplane=1/wifi=0/data=0、Active default network:none，ADB短暂closed；内置脚本自动恢复airplane=0/wifi=1/data=1并回连。正式验收脚本只推送网络测试控制，没有手工预置游戏资源。证据`.local/device/network-probe/`。
+- 最终权限候选6e27...的完整测试128 passed/55subtests；物理断网清数据首次18:14:42–18:15:41与断网冷启18:17:48–18:18:29均实际原Home/成员/详情，前后无默认网络；profile revision3/session1→4/session2、profile全部字段保持。最近任务旧进程49108真正结束后同Task47恢复Unity PID52004，revision5/session3、同UID及createStamp，实际原Home。桌面官方“星落”和“星落单机版”并存截图已留。官方APK最终SHA及原安装更新时间保持，测试夹具三包已移除，网络0/1/1恢复。
 
 ## 用户目标
 
@@ -89,4 +105,14 @@
 - 旧Native探针“出现语音选择”不等于稳定通过：延长日志实际有PID25238后续SIGKILL。真正稳定的对照是原Pn/原6DEX、无新宿主的离线门PID17541存活433s、同类4.2GB体积对照PID34748存活1585s至下一次安装。当前不能把退出原因断定为保护、包体积、某配置或准备线程。
 - 新验证方向是原xasset正常packed资源路径：原1.442GB卷后追加7523增量，预计3,932,557,103B；原读取偏移为64位、保留4MP4 offset0。原6DEX/38libs/原Application/原Pn入口不变；不增加Java/native组件，不做原生补丁。四冻结catalog/versions走原加载器首次自动准备。尚待MuMu验证单条大卷高偏移。
 - 本地业务Bootstrap/JSON复用，备用PackedStore `3e2473c`以同目录原子JSON/有效备份实现原接口，44项存档+既有runtime测试通过，尚未接实机。根新增组合器2项真实Lua入口测试通过，生成28,601B源。构建器与UnityCN原格式块重编码各指定唯一实现者，评审与实机后再决定正式合同/交付。
+
+## 纯资源完整候选已构建
+
+- 原资源编码器`ff943dd`只重写LoginScriptList槽所在块/长度和目录信息，仍保留原UnityCN参数/flags，其他13718 TextAssets及159块密文字节逐项不变。最新补丁7897645B（+15B），SHA256 `f524bbf9bbe11db1293d87ec859add14433cc58870e330a31b1ee3de60801e65`。
+- 构建器`0beca3c`将单个扩展卷放在所有其他成员后，以保留原代码的小绝对偏移。原入口/原SDK配置/电话声明保留，仅去INTERNET；first STORED `assets/standalone.lua`用Android0xD935 alignment128字段，经真实zipalign+签名小样仍固定data offset128。
+- 存档业务恢复修复`a6ec82e`、根组合器`f70e5d8`共用Bootstrap.validProfile；合法信封但角色字段坏的main可回退有效backup，拒绝非有限/超signed64种子。独立复审Approved，24聚焦测试通过，真实组合入口坏主档+发布失败复现仍保有效backup。
+- 根已冻结并运行全套121 passed / 55 subtests passed（52.54s）。组合源28945B，SHA256 `73d3d3e0495b5663e1f5e4431570f0531286cfb5dc7dbc8ce8c90038d16e55d9`。
+- 完整unsigned已成功：`.local/packed-build/starfall-packed-unsigned.apk`，4194643548B，ZIP32余100323747B。扩卷3932557118B，SHA256 `bc12d3528bfaf5054cbe8c274d7c5603ae545e3861ce546a243b4c8c5e7c0f5c`，卷基址261968713，原DEX/libs/SDK/videos最高payload起点260085189。
+- 资源独立评审核对unsigned全部20391正偏移（5308个>=2GiB）回读UnityFS、原12872索引保持、冻结版本/四catalog原字节、1254普通原成员压缩payload保持；当前候选内容符合。工具评审仍有2 Important：direct-script导入失败、外部patched override未严格限定原字节，已交唯一实现者修复；当前实际overlay由锁定原源确定性编码并有精确SHA回读。此修复只加构建入口校验，不能因此跳过最终复审。
+- 正在签名，随后清除仅本独立包数据，从原入口实测高偏移/入口/本地主页。尚未满足原主页与断网验收，勿交付未验候选。
 
