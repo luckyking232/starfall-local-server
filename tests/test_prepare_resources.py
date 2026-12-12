@@ -61,6 +61,72 @@ def test_preparation_restores_small_verified_input_and_repairs_bad_cache(tiny_re
     assert result.read_bytes() == source.read_bytes()
 
 
+@pytest.fixture
+def directory_resources(tiny_resources):
+    from tools import apk_directory
+
+    resources, inventory, source, _ = tiny_resources
+    manifest = resources / inventory["officialApk"]["manifest"]
+    for part in manifest.parent.iterdir():
+        part.unlink()
+    manifest.parent.rmdir()
+    with zipfile.ZipFile(source, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        archive.writestr("assets/client.dat", b"original fixture payload" * 170)
+    oracle = source.read_bytes()
+    identity = (len(oracle), hashlib.sha256(oracle).hexdigest())
+    apk_directory.export_apk(source, manifest.parent, expected_identity=identity)
+    inventory["schema"] = 2
+    inventory["officialApk"].update(size=identity[0], sha256=identity[1])
+    inventory["files"] = [{"path": path.relative_to(resources).as_posix(), "size": path.stat().st_size,
+                           "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+                          for path in sorted(resources.rglob("*")) if path.is_file() and path.name != "inventory.json"]
+    json_file(resources / "inventory.json", inventory)
+    source.unlink()
+    return resources, inventory, oracle, manifest
+
+
+def test_preparation_restores_schema2_directory_and_reuses_valid_cache(directory_resources, tmp_path):
+    from tools.prepare_resources import _prepare_inputs
+
+    resources, inventory, oracle, _ = directory_resources
+    identity = fixture_identity(resources, inventory)
+    cache = tmp_path / "inputs"
+    result = _prepare_inputs(resources, cache, **identity)
+    old_mtime = result.stat().st_mtime_ns
+    assert result.read_bytes() == oracle
+    assert _prepare_inputs(resources, cache, **identity) == result
+    assert result.stat().st_mtime_ns == old_mtime
+    result.write_bytes(b"damaged prior output")
+    assert _prepare_inputs(resources, cache, **identity) == result
+    assert result.read_bytes() == oracle
+
+
+@pytest.mark.parametrize("damage", ["missing inventory row", "extra physical file", "missing input", "corrupt input"])
+def test_schema2_rejects_bad_inputs_even_with_valid_cache(directory_resources, tmp_path, damage):
+    from tools.prepare_resources import _prepare_inputs
+    from tools.project_inputs import APK_NAME
+
+    resources, inventory, oracle, manifest = directory_resources
+    cache = tmp_path / "inputs"
+    cache.mkdir()
+    output = cache / APK_NAME
+    output.write_bytes(oracle)
+    logical_input = manifest.parent / "apk/assets/client.dat"
+    if damage == "missing inventory row":
+        inventory["files"] = [row for row in inventory["files"] if not row["path"].endswith("client.dat")]
+        json_file(resources / "inventory.json", inventory)
+    elif damage == "extra physical file":
+        logical_input.with_name("extra").write_bytes(b"unlisted data")
+    elif damage == "missing input":
+        logical_input.unlink()
+    else:
+        logical_input.write_bytes(b"corrupt old input")
+    with pytest.raises(ValueError, match="inventory|unlisted|missing|mismatch"):
+        _prepare_inputs(resources, cache, **fixture_identity(resources, inventory))
+    assert output.read_bytes() == oracle
+    assert list(cache.iterdir()) == [output]
+
+
 @pytest.mark.parametrize("damage", ["changed bundle", "unlisted bundle", "missing inventory row", "foreign version"])
 def test_preparation_rejects_damaged_inventory(tiny_resources, tmp_path, damage):
     from tools.prepare_resources import _prepare_inputs
