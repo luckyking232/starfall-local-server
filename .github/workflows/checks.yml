@@ -65,4 +65,5 @@ jobs:
       - name: Check and build the static progress site
         run: |
           node --check site/app.js
+          node --check site/tasks.js
           python -m tools.build_site --output-dir "$RUNNER_TEMP/progress-site"
