@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -69,15 +70,63 @@ def test_duplicate_ids_are_rejected(progress, key):
         validate_progress(progress)
 
 
-@pytest.mark.parametrize("bad_url", [None, "", "javascript:alert(1)", "//example.org",
-                                     "https://user:pass@example.org", "https://example.org\\@evil.org",
-                                     "https://example.org\n/path", "https://example.org:foo"])
+@pytest.mark.parametrize("bad_url", [
+    None, "", "javascript:alert(1)", "//example.org", "https://user:pass@example.org",
+    "https://example.org\\@evil.org", "https://example.org\n/path", "https://example.org:foo",
+    "https://example.org%20/path", "https://example.org</path", "https://1.2.3.999/path",
+    "https://xn--a.example/path", "https://[fe80::1%25eth0]/path",
+])
 def test_unsafe_evidence_urls_are_rejected(progress, bad_url):
     from tools.build_site import validate_progress
 
     progress["evidence"][0]["links"][0]["url"] = bad_url
     with pytest.raises(ValueError, match="HTTPS URL"):
         validate_progress(progress)
+
+
+@pytest.mark.parametrize("url", [
+    "https://docs.example.org:8443/路径%20example?q=x%20y#示例",
+    "https://192.0.2.1/path", "https://[2001:db8::1]/path",
+])
+def test_ordinary_https_evidence_urls_validate(progress, url):
+    from tools.build_site import validate_progress
+
+    progress["evidence"][0]["links"][0]["url"] = url
+    validate_progress(progress)
+
+
+def test_unparseable_evidence_link_keeps_the_card_readable(progress):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("this environment cannot run Node.js")
+    evidence = progress["evidence"][0]
+    evidence["links"].insert(0, {"label": "Malformed URL", "url": "https://example.org%20/path"})
+    evidence["links"].insert(1, {"label": "Unsupported URL", "url": "javascript:alert(1)"})
+    script = """
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const document = {
+  getElementById: () => ({}),
+  createElement: tag => ({tag, children: [], append(...nodes) { this.children.push(...nodes); }}),
+};
+const context = vm.createContext({
+  document, URL, location: {hostname: "localhost"},
+  fetch: () => new Promise(() => {}),
+  record: JSON.parse(process.argv[1]),
+});
+vm.runInContext(fs.readFileSync("site/app.js", "utf8"), context);
+const card = vm.runInContext("evidenceCard(record)", context);
+assert.ok(card.children.some(node => node.textContent === context.record.title));
+const links = card.children.find(node => node.className === "evidence-links").children;
+assert.deepEqual(Array.from(links, node => [node.tag, node.textContent, node.href]), [
+  ["span", "Malformed URL", undefined],
+  ["span", "Unsupported URL", undefined],
+  ["a", "Acceptance", "https://example.org/acceptance"],
+]);
+"""
+    run = subprocess.run([node, "-e", script, json.dumps(evidence)], cwd=ROOT, capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
 
 
 @pytest.mark.parametrize("defect", ["missing", "unknown", "wrong_scope", "withdrawn", "missing_link"])

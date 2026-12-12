@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import date
+from ipaddress import IPv4Address, IPv6Address
 import json
 from pathlib import Path
 import re
@@ -18,6 +19,9 @@ IMPLEMENTATIONS = {"available", "implemented", "planned"}
 EVIDENCE_KINDS = {"source", "host", "build", "device"}
 EVIDENCE_RESULTS = {"verified", "withdrawn", "pending"}
 OUTCOMES = {"verified", "pending", "not_applicable"}
+# Ordinary DNS labels avoid WHATWG's separate IDNA and legacy IPv4 parsing rules.
+DNS_LABEL = r"(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+DNS_HOST = re.compile(rf"(?:{DNS_LABEL}\.)*(?=[a-z]){DNS_LABEL}\.?", re.ASCII)
 
 
 def _fields(value, names, label):
@@ -53,17 +57,23 @@ def _choice(value, choices, label):
 
 
 def _link_url(value):
-    message = "evidence link must be a credential-free HTTPS URL"
+    message = "evidence link must be a credential-free HTTPS URL with an ordinary DNS name or IP address"
     if not isinstance(value, str) or re.search(r"[\\\s\x00-\x1f\x7f]", value):
         raise ValueError(message)
     try:
         url = urlsplit(value)
         url.port  # Validate an explicit port before allowing the browser to use the link.
-        if url.scheme == "https" and url.hostname and "@" not in url.netloc:
-            return
+        if url.scheme != "https" or not url.netloc.isascii() or "@" in url.netloc:
+            raise ValueError(message)
+        host = url.hostname or ""
+        if url.netloc.startswith("["):
+            if "%" in host:
+                raise ValueError(message)
+            IPv6Address(host)
+        elif not DNS_HOST.fullmatch(host):
+            IPv4Address(host)
     except ValueError:
-        pass
-    raise ValueError(message)
+        raise ValueError(message) from None
 
 
 def _index_records(rows, pattern, label):

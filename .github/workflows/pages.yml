@@ -9,10 +9,6 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   artifact:
     name: Package validated main source
@@ -100,6 +96,10 @@ jobs:
   deploy:
     name: Deploy the progress site
     needs: artifact
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

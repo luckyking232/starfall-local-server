@@ -31,13 +31,17 @@ function element(tag, content, className) {
 }
 
 function publicLink(label, url) {
-  const target = new URL(url);
-  if (target.protocol !== "https:" || target.username || target.password) {
-    throw new Error("Invalid public evidence link");
+  try {
+    const target = new URL(url);
+    if (target.protocol === "https:" && !target.username && !target.password) {
+      const link = element("a", label);
+      link.href = target.href;
+      return link;
+    }
+  } catch {
+    // Keep the rest of the evidence usable when a link cannot be parsed.
   }
-  const link = element("a", label);
-  link.href = target.href;
-  return link;
+  return element("span", label);
 }
 
 function evidenceCard(record) {
