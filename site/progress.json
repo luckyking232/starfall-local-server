@@ -2,7 +2,7 @@
   "schema_version": 1,
   "as_of": "2026-12-12",
   "milestone": {
-    "summary": "独立 Android APK 已在全新 MuMu 实例通过断网首次准备、原主页与成员导航、断网冷启动和档案保持。底包已目录化，固定输入可从公开仓库复现。",
+    "summary": "既有签名 APK 已通过 MuMu 断网首次准备、原主页与成员导航、冷启及档案验收。底包程序现保存于主仓库，AB/assets 由资源子模块提供；分仓前后 APK 整包一致。",
     "boundary": "编队与战斗、招募、完整角色养成及其他业务系统待开发。",
     "resource_version": "A162.D415.O170.V6",
     "package_name": "dev.fallstar.standalone"
@@ -204,6 +204,45 @@
           "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48925596003"
         }
       ]
+    },
+    {
+      "id": "base-split-host",
+      "kind": "host",
+      "result": "verified",
+      "title": "程序与资源分仓 · 隔离复现",
+      "date": "2026-12-12",
+      "summary": "全新虚拟环境、默认双来源准备、43 份参考及完整回归通过：426 项和 55 个子测试，2 项 Windows 符号链接权限跳过。资源浅历史 1 条且无 alternates；使用本地已验 Git 对象，避免重复大下载。",
+      "details": [
+        "主仓库保存 850 个程序与重建文件，资源子模块 schema 3 保存 20,815 项输入；合并后与旧清单 21,665 项完全一致。",
+        "850 个主 Git blob 逐大小与 SHA-256 核对，7 个 CRLF 文本保持；原 assets、bundles 和 frozen 子树不变。",
+        "资源固定 ef06c70aa3fcdee9d0e84160a9c706f00664e723，资源清单 SHA-256 8d54314f153d7ab2a4164b4db3cb1c73a2183727db5c480ec8de7618d066e689。"
+      ],
+      "links": [
+        {
+          "label": "分仓复现与校验记录",
+          "url": "https://github.com/luckyking232/starfall-standalone/blob/base-split-baseline-2026-12-12/docs/base-program-migration-acceptance.md"
+        }
+      ]
+    },
+    {
+      "id": "base-split-build",
+      "kind": "build",
+      "result": "verified",
+      "title": "程序与资源分仓 · APK 整包一致",
+      "date": "2026-12-12",
+      "summary": "从空缓存双来源还原官方底包，并在主工作树和隔离检出完整构建默认单机 APK。新未签名 APK 与迁移前逐字节相同；使用既有维护证书在新路径签名后，整包也与原候选逐字节相同。",
+      "details": [
+        "官方底包 1,703,386,193 字节，SHA-256 ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad。",
+        "未签名 APK 4,194,644,518 字节，SHA-256 3adafd68fd9377baff4e19ca9249b0f59f07e0170678fc3ca4953964ebb6079a。",
+        "签名 APK 4,194,765,980 字节，SHA-256 0e499ae3670150723c5f2e9d94fa276d02b716acbddaa19b7a9967c65e64b043。",
+        "16 KB 对齐、原包及单机 APK 的 v1/v2/v3 验签通过；29,928 字节 Lua 位于 APK byte 128。没有重复本轮设备操作，历史设备记录另列。"
+      ],
+      "links": [
+        {
+          "label": "整包比较与签名范围",
+          "url": "https://github.com/luckyking232/starfall-standalone/blob/base-split-baseline-2026-12-12/docs/base-program-migration-acceptance.md"
+        }
+      ]
     }
   ],
   "features": [
@@ -368,7 +407,7 @@
       "area": "build",
       "implementation": "implemented",
       "title": "固定输入与隔离构建",
-      "summary": "从固定资源子模块克隆、准备输入、组合 Lua，构建独立 APK。",
+      "summary": "从主仓库程序目录和固定资源子模块准备输入、组合 Lua，构建独立 APK。",
       "keywords": [
         "构建",
         "签名",
@@ -377,11 +416,13 @@
         "复现",
         "目录化"
       ],
-      "boundary": "当前固定资源 f96e28b，总清单 21,665 个输入。浅子模块、43 份参考、默认构建和产物一致性已在新克隆验证。",
+      "boundary": "资源固定 ef06c70，schema 3 清单 20,815 项；主程序及重建信息 850 项。浅子模块、43 份参考和默认构建已在新检出复现。",
       "host": {
         "outcome": "verified",
-        "summary": "隔离浅克隆完成完整回归、默认 APK 构建和 1,264 项内容比较。",
+        "summary": "分仓隔离检出完成 426 项完整回归、55 个子测试及默认 APK 构建，2 项 Windows 符号链接权限跳过。原包、未签名和签名产物与迁移前一致。",
         "records": [
+          "base-split-host",
+          "base-split-build",
           "directory-tests",
           "directory-build"
         ]
@@ -429,24 +470,24 @@
       "keywords": [
         "目录化",
         "apk-directory-v1",
-        "schema 2",
+        "schema 3",
         "底包",
         "还原",
         "Unity bundle"
       ],
-      "boundary": "目录化资源已公开，原底包 Windows/WSL 重建、隔离默认单机 APK 构建与新实例断网首次／冷启均有独立证据。",
+      "boundary": "程序与重建信息在主仓库，AB/assets 留资源子模块；两根输入锁定并验证后还原原包。历史 schema 2 的 Windows/WSL 与设备验收保留。",
       "host": {
         "outcome": "verified",
-        "summary": "原包无损还原；公开 Git 输入审计、隔离全量回归和默认 APK 构建通过。",
+        "summary": "双来源官方底包无损还原、主 Git blob 核对、隔离全量回归和默认单机 APK 构建通过。",
         "records": [
-          "directory-restore",
-          "directory-tests",
-          "directory-build"
+          "base-split-host",
+          "base-split-build",
+          "directory-restore"
         ]
       },
       "device": {
         "outcome": "verified",
-        "summary": "从新目录底包构建的签名 APK 完成新实例断网首次、原导航与冷启档案验收。",
+        "summary": "设备记录对应历史 schema 2 构建的签名 APK；本轮分仓签名件与该 APK 逐字节一致，本轮未重复设备操作。",
         "records": [
           "directory-device"
         ]

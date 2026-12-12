@@ -16,9 +16,15 @@
 
 ## 复现入口
 
+本轮固定源码标签为 `base-split-baseline-2026-12-12`，资源 gitlink 为 `ef06c70aa3fcdee9d0e84160a9c706f00664e723`。隔离复现使用源码 `c435a0522e288778492f59cb5a9cfb50936f6465`；标签在同一实现上补入验收记录和网页构建说明，程序、资源和运行逻辑相同。
+
 在主仓库根目录同步已检出源码所固定的子模块。`git rev-parse HEAD:resources/game` 和子模块的 `HEAD` 应输出同一个 SHA。以下使用[开发者手册](developer-guide.md)创建的 Windows 虚拟环境。
 
 ```powershell
+git fetch origin tag base-split-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'baseline tag fetch failed' }
+git switch --detach base-split-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'baseline checkout failed' }
 git submodule update --init --recursive --depth 1
 if ($LASTEXITCODE) { throw 'fixed resource checkout failed' }
 git rev-parse HEAD:resources/game
@@ -54,8 +60,8 @@ Get-FileHash -Algorithm SHA256 '.local/inputs/mumu-official-2.0.0-build23.apk', 
 | Git blob 与冻结资源 | 850 个主侧 Git blob 逐项大小、SHA-256 与迁移前原清单和工作树一致，7 个含 CRLF 的文本字节保持。新两侧合并完整覆盖旧 21,665 项；资源的 `apk/assets`、`bundles`、`frozen` 子树均未变化，冻结树为 `28e5940361060a7f91d80ce08edb187cab2eba2e` |
 | 从空缓存准备并还原官方 APK | Windows CPython 3.13.5 / zlib 1.3.1，双来源空缓存实际准备通过，生成 43 份参考。原包大小和 SHA-256 与上表一致，204 个 8 MiB 读块逐字节相同，原 APK v1/v2/v3 验签通过 |
 | 重新构建默认未签名 APK | 新目录完整 packed 构建通过，4,194,644,518 字节、SHA-256 `3adafd68fd9377baff4e19ca9249b0f59f07e0170678fc3ca4953964ebb6079a`。与迁移前整包逐字节相同；原 6 个 DEX 和 38 个原生库的压缩载荷校验通过，Lua 为 29,928 字节、APK byte 128 |
-| 完整回归与隔离检出 | 受控 Windows 全量 412 项通过、55 个子测试通过，2 项符号链接权限跳过。独立评审后补入的 14 个固定资源根保护用例先全部 RED，再修复并受控运行两个相关测试模块：95 项通过、1 项 Android 签名夹具未选；真实 APK 对齐与签名按下行另验。最终隔离检出结果待记录 |
-| 资源与源码发布 | 资源已由 [PR 1](https://github.com/luckyking232/starfall-standalone-assets/pull/1) Squash 至 test `2246b0f`，再由 [PR 2](https://github.com/luckyking232/starfall-standalone-assets/pull/2) Merge 至 main `ef06c70aa3fcdee9d0e84160a9c706f00664e723`；主 gitlink 固定此公开版本，旧历史保留。资源仓库没有托管测试工作流，按上述文件与子树证据验收；源码托管检查和 Pages 发布待记录。计划在正式发布并确认可公开取得后记录固定标签 `base-split-baseline-2026-12-12` |
+| 完整回归与隔离检出 | 全新隔离源码检出 `c435a05`、资源浅历史 1 条且无 alternates、全新 venv，默认 prepare／43 参考／默认完整 packed 构建均通过；没有借用旧 APK 或参考缓存。最终全量 **426 项通过、55 个子测试通过，2 项 Windows 符号链接权限跳过**；官方底包和未签名 APK 大小及 SHA 与上表一致，Lua byte 128。依赖用本机已缓存轮子安装，资源复用本地已验 Git 对象。独立评审及修复后复审均通过，无未决发现 |
+| 资源与源码发布 | 资源已由 [PR 1](https://github.com/luckyking232/starfall-standalone-assets/pull/1) Squash 至 test `2246b0f`，再由 [PR 2](https://github.com/luckyking232/starfall-standalone-assets/pull/2) Merge 至 main `ef06c70aa3fcdee9d0e84160a9c706f00664e723`；主 gitlink 固定此公开版本，旧历史保留。资源仓库没有托管测试工作流，按上述文件与子树证据验收；源码功能分支也已公开且匿名 refs 核对通过。源码最终 PR／CI／Pages 结果通过[主仓库晋级记录](https://github.com/luckyking232/starfall-standalone/pulls?q=is%3Apr+%E5%88%86%E4%BB%93)和[托管检查](https://github.com/luckyking232/starfall-standalone/actions/workflows/checks.yml)读取，部署 source SHA 由网页 `deployment.json` 提供 |
 | 已签名 APK 与设备 | 本轮使用既有维护证书只读签名到新路径：16 KB 对齐检查、v1/v2/v3 验签通过，4,194,765,980 字节、SHA-256 `0e499ae3670150723c5f2e9d94fa276d02b716acbddaa19b7a9967c65e64b043`。与迁移前签名件 501 个 8 MiB 读块逐字节一致，Lua byte 128。未重做设备操作；该相同产物的历史 MuMu 实装及断网冷启证据见[目录化接入验收](directory-base-acceptance.md) |
 
 生成 APK、签名私钥、原始研究录像与个人设备日志留在本地。

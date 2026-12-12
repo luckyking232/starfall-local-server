@@ -10,8 +10,9 @@
 - 主/base/** binary -filter，850个暂存Git blob逐SHA与原清单及工作树一致；7个CRLF文本保持。并集21665逻辑输入身份不变，资源assets/bundles/frozen子树不变，冻结树28e5940。资源旧历史仍为新main祖先；源旧main/test已bundle备份。
 - codec Windows受控95pass/0skip，修复前全套412pass/2符号链接权限skip/55subtests。独立发现替代资源根遗漏本检出资源保护，以14新用例RED后修复，相关两模块95pass/1签名夹具deselected；各任务与全分支独立评审Approved。普通沙箱Lua WinError623原命令受控通过，未改Lua规避。
 - 真实空缓存prepare312.64s、43参考；官方APK1703386193B/SHAab9a…且204块逐字节同，v1/v2/v3通过；新完整unsigned4194644518B/SHA3adafd68…，签名4194765980B/SHA0e499ae3…，各501块与旧产物逐字节一致，16KB对齐/v123/runtime29928B/byte128通过。未重做MuMu；原同字节候选的历史设备证据保留。详细.local/base-repository-migration/build-validation.json。
-- 资源PR1 Squash→test2246b0f、PR2 Merge→main ef06c70aa3fcdee9d0e84160a9c706f00664e723；主gitlink暂存此公开pin，新资源tree98b8c41与已验候选相同。资源无托管测试工作流，文件／子树证据与源码CI分报；源码尚未推送，隔离检出复现及源码test→main／Pages待执行。
-- GitHub URL专用代理旧7897覆盖通用项，单命令显式http.https://github.com.proxy=7688和既有GH helper上传成功；不改全局、不输出凭据。资源commit触发本机自动重打包仍在运行，提交已成功不重复；后续Git仅本进程禁自动维护。.local/base-repository-migration保存备份、报告和精确命令。
+- 资源PR1 Squash→test2246b0f、PR2 Merge→main ef06c70aa3fcdee9d0e84160a9c706f00664e723；主gitlink固定此公开pin，新资源tree98b8c41与已验候选相同。资源无托管测试工作流，文件／子树证据与源码CI分报。源码c435a0522e288778492f59cb5a9cfb50936f6465已公开上传，匿名两仓refs核对通过。
+- 全新隔离E:/FallStar/starfall-base-split-validation/main检出c435a05/ef06c70，资源浅历史1条、无alternates、全新venv/pip check、默认prepare43参考／默认完整packed及runtime通过，官方和unsigned同SHA；最终426pass/2 Windows符号链接权限skip/55subtests。源码、固定输入和运行逻辑已冻结，当前只补文档／网页验收回执，随后源码PR→test→main和Pages待执行。
+- GitHub URL专用代理旧7897覆盖通用项，单命令显式http.https://github.com.proxy=7688和既有GH helper上传成功；不改全局、不输出凭据。资源自动重打包已结束；源码首次上传前7MiB慢后自然加速至6MiB/s，840对象一次完成，没有重试／改协议或缓冲。.local/base-repository-migration保存备份、报告和精确命令。
 
 ## 系统任务梳理与任务页（实现与本地验收完成）
 

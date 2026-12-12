@@ -47,12 +47,16 @@
 
 ## 3. 克隆源码并拉取对应资源
 
-在准备存放工程的父目录克隆当前 `main`，再初始化它记录的资源子模块。需要复现固定版本时，在 `git submodule sync` 之前切换到[分仓验收记录](base-program-migration-acceptance.md)中列出的实际发布提交或标签。
+以下示例克隆源码并检出[分仓验收记录](base-program-migration-acceptance.md)对应的固定标签，再同步该版本记录的资源。若要构建当前 `main`，跳过获取标签和 detached 检出的四行，直接同步 `main` 记录的子模块。
 
 ```powershell
 git clone https://github.com/luckyking232/starfall-standalone.git
 if ($LASTEXITCODE) { throw 'source clone failed' }
 Set-Location starfall-standalone -ErrorAction Stop
+git fetch origin tag base-split-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'baseline tag fetch failed' }
+git switch --detach base-split-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'baseline checkout failed' }
 git rev-parse HEAD
 git submodule sync --recursive
 git submodule update --init --recursive --depth 1
