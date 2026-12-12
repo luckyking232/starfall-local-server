@@ -1,5 +1,7 @@
 # 本地构建星落单机版
 
+第一次参加项目，请先按[新开发者完整流程](developer-guide.md)从工具安装走到设备验收；本文保留构建参数、输入校验和本地签名的技术说明。
+
 在主仓库根目录执行以下步骤。正式入口是 `python -m tools.build_packed`，保留原客户端启动入口和 xasset 资源读取路径。`tools/build.py`、`host/` 和 `native/` 属于 [早期 NativeActivity 试验](research/native-host-contract-v1.json)，相关测试仍保留。
 
 ## 1. 准备工具
