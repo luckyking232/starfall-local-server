@@ -270,6 +270,8 @@ $vmIndex = [int](Read-Host '输入刚安装APK的MuMu测试实例编号')
 
 开工前读 [STATE.md](../STATE.md)、[CORRECTIONS.md](../CORRECTIONS.md)、[运行合同](../config/runtime-contract.json)和当前 [README](../README.md)。基线复现完成后，功能开发从最新 `test` 创建临时分支。下面 A、B **按自己的权限选一种**。
 
+需要持久化的改动先核对 [T01 存档接入说明](profile-transactions.md)。PR 请写明字段归属、动作标识、重复提交与冷启恢复的测试结果。
+
 先设置自己的 Git 提交身份；使用真实可用邮箱或 GitHub 提供的 noreply 邮箱：
 
 ```powershell

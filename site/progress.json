@@ -9,6 +9,42 @@
   },
   "evidence": [
     {
+      "id": "t01-host",
+      "kind": "host",
+      "result": "verified",
+      "title": "共享存档与操作回执",
+      "date": "2026-12-12",
+      "summary": "验证单笔提交、重送、重入、迁移、备份中断和跨进程恢复。正式组合入口读取代表事务后的账号等级，重新登录仍一致。",
+      "details": [
+        "Windows 全套 460 项通过，55 个子测试通过，两个符号链接用例在 WSL 补验通过。",
+        "独立复核覆盖六种高版本文档分别作为主档和备份的 12 种情形。"
+      ],
+      "links": [
+        {
+          "label": "T01 接入与回归",
+          "url": "https://github.com/luckyking232/starfall-standalone/blob/main/docs/profile-transactions.md"
+        }
+      ]
+    },
+    {
+      "id": "t01-device",
+      "kind": "device",
+      "result": "verified",
+      "title": "T01 同签升级与离线恢复",
+      "date": "2026-12-12",
+      "summary": "MuMu Android 15 同签升级后进入本地账号。强停并断网重启，原有业务字段保持一致。",
+      "details": [
+        "签名包 SHA-256 4017e753220aace05cd3dbeffe4417d880bf05518111535aef511e7382904cec",
+        "设备实测高版本拒绝、双坏档原件保留和有效备份恢复。"
+      ],
+      "links": [
+        {
+          "label": "T01 验收记录",
+          "url": "https://github.com/luckyking232/starfall-standalone/blob/main/docs/profile-acceptance.md"
+        }
+      ]
+    },
+    {
       "id": "mumu-navigation",
       "kind": "device",
       "result": "verified",
@@ -381,27 +417,31 @@
       "area": "profile",
       "implementation": "implemented",
       "title": "本地档案保存与恢复",
-      "summary": "本地 JSON 主档和备份使用校验、原子发布与版本冲突检查。",
+      "summary": "本地单档支持版本保护、备份恢复和操作回执。一次操作的数据改动与结果一起保存。",
       "keywords": [
         "存档",
         "备份",
         "64 位",
         "PackedStore",
-        "CAS"
+        "CAS",
+        "T01",
+        "回执"
       ],
-      "boundary": "宿主回归覆盖异常与恢复路径。设备验收覆盖同签升级和断网冷启中的档案保持。",
+      "boundary": "事务和重送使用测试业务验证。具体玩法写入、页面通知及多档导入导出仍待接入。",
       "host": {
         "outcome": "verified",
-        "summary": "完整宿主回归覆盖主档、备份校验、版本冲突与 64 位字段。",
+        "summary": "验证主备版本、事务中断、重送与新点击，以及 64 位整数和空集合迁移。",
         "records": [
+          "t01-host",
           "directory-tests",
           "directory-build"
         ]
       },
       "device": {
         "outcome": "verified",
-        "summary": "本轮冷启前后业务 profile 全字段一致，仅预期会话与存档修订号增加。",
+        "summary": "同签升级后旧档的业务字段保持一致，断网强停再进主页和成员列表通过。",
         "records": [
+          "t01-device",
           "directory-device",
           "mumu-navigation"
         ]

@@ -69,7 +69,7 @@ local ok, failure = xpcall(function()
     source += "  local seed = json.decode(" + literal(seed_text) + ")\n"
     source += "  local Store = " + module("PackedStore") + "\n"
     source += "  local Bootstrap = " + module("StandaloneBootstrap") + "\n"
-    source += "  local store = Store.new(root, json, seed, mkdir, Bootstrap.validProfile)\n"
+    source += "  local store = Store.new(root, json, seed, mkdir, Bootstrap.validProfile, Bootstrap.migrateLegacy)\n"
     source += '''  Bootstrap.install(store, trace)
 end, debug.traceback)
 if not ok then

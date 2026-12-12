@@ -47,6 +47,23 @@ def test_store_contract(case, store_root):
     run_lua(case, store_root)
 
 
+@pytest.mark.parametrize("case", (
+    "future-envelope", "future-profile", "future-ledger", "future-backup",
+    "future-only", "recovery-flag", "stale-session", "legacy-migration",
+    "atomic-change", "reject-change", "reentrant", "invalid-operation",
+    "id-allocation", "interrupted-change", "invalid-receipts", "production-shape",
+    "array-shape", "profile-schema", "request-isolation",
+    "future-payload", "alias-lock", "no-false-version", "legacy-empty-lists", "migration-error",
+))
+def test_shared_profile(case, store_root):
+    run_lua(case, store_root)
+
+
+def test_committed_result_survives_lost_reply_and_process_restart(store_root):
+    run_lua("commit-before-reply", store_root)
+    run_lua("resume-result", store_root)
+
+
 def test_directory_can_be_supplied_by_the_caller(tmp_path):
     (tmp_path / "directory-for-store").mkdir()
     run_lua("create-directory", tmp_path)

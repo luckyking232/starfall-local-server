@@ -424,6 +424,16 @@ local function checkOriginalNavigation()
   assert(closedWindow == "CardListWindow" and detailBack and closedToWindow == "HomeWindow")
 end
 
+local packed = case:match("^packed%-") ~= nil
+if packed then
+  CS.System = {IO = {Directory = {CreateDirectory = function() return {} end}}}
+  if package.config:sub(1, 1) == "\\" then
+    os.rename = function(source, destination)
+      return os.execute(('""%s" "tests/test_packed_store.py" --replace "%s" "%s""'):format(
+        arg[5], source, destination))
+    end
+  end
+end
 dofile(persistent .. "/o")
 
 local failedDispatch = case == "dispatch-before" or case == "dispatch-after" or case == "dispatch-after-deferred"
@@ -461,7 +471,108 @@ elseif case == "last-initial-reply" then
 end
 
 local loginWindow = originalRequire("LoginWindow")
-if case == "cancel-bridge" then
+if case == "packed-change" or case == "packed-replay" then
+  local bootstrap = require("StandaloneBootstrap")
+  local storage = require("PackedStore").new(persistent, Json, seed, nil,
+    bootstrap.validProfile, bootstrap.migrateLegacy)
+  local first = case == "packed-change"
+  local state = assert(storage:load())
+  if first then assert(state.revision == 1) end
+  local function change(p)
+    assert(first, "replayed a committed operation")
+    p.actor.createStamp = 1796983346
+    p.actor.level = 5
+    p.example = {stock = 7, progress = 1}
+    return {level = 5}
+  end
+  local result = assert(storage:transact(1, "test:42", {cost = 3}, change))
+  assert(result.replayed == not first and result.receipt.revision == 2)
+  loginWindow.OnShowAnimationEnd()
+  drain()
+  assert(not waiting and #dispatches == 0 and beginHome == 1 and ActorMgr.necessaryInfoSuccess)
+  local latest = assert(storage:load())
+  assert(latest.revision == (first and 3 or 4) and latest.session == (first and 1 or 2))
+  assert(ActorData.GetLevel() == 5 and latest.profile.example.stock == 7 and latest.profile.example.progress == 1)
+  assert(storage:receipt("test:42").result.level == ActorData.GetLevel())
+elseif packed then
+  local main, backup = bridgePath .. "profile.json", bridgePath .. "profile.backup.json"
+  local recovery = case:match("^packed%-backup") ~= nil
+  if case ~= "packed-restart" then
+    stored.actor.createStamp, stored.actor.level = 1796983346, 1
+    stored.items = {}
+    stored.extra = {keep = "preserved", id = 9007199254740993}
+    local old = {schema = 1, session = 4, revision = 7, profile = stored}
+    write(backup, case == "packed-broken" and "bad" or Json.encode(old))
+    if case == "packed-newer" then old.profile.schema = 2 end
+    write(main, (recovery or case == "packed-broken") and "bad" or Json.encode(old))
+  end
+  local before, other = read(main), read(backup)
+  if case == "packed-backup-session-failure" then
+    local rename, writes = os.rename, 0
+    os.rename = function(source, destination)
+      if destination == main then
+        writes = writes + 1
+        if writes == 2 then return nil, "session publish interrupted", 5 end
+      end
+      return rename(source, destination)
+    end
+  end
+  loginWindow.OnShowAnimationEnd()
+  if recovery then
+    assert(not waiting and #userWarnings == 1 and beginHome == 0)
+    assert(userWarnings[1] == "已读取备份，进度可能回退", "warn before any migration write")
+    assert(read(main) == before and read(backup) == other and #queue == 1)
+    loginWindow.ClickEnterGame()
+    loginWindow.ClickEnterGame()
+    assert(not waiting and not Net.IsConnect() and #queue == 1 and clock == 0)
+    if case == "packed-backup-cancel" or case:match("retry$") then
+      LoginMgr.StopGame()
+      if case:match("retry$") then
+        loginWindow.ClickEnterGame()
+        loginWindow.ClickEnterGame()
+        if case == "packed-backup-cancel-retry" then LoginMgr.StopGame() end
+      end
+    end
+    assert(read(main) == before and read(backup) == other)
+    table.remove(queue, 1)()
+    assert(clock == 2)
+  end
+  drain()
+  assert(not waiting and #dispatches == 0 and #waiter.waitMsgTable == 0)
+  if case == "packed-backup-cancel" or case == "packed-backup-cancel-retry" then
+    assert(read(main) == before and read(backup) == other)
+    assert(beginHome == 0 and not Net.IsConnect() and LoginMgr.canTouch and #userWarnings == 1)
+  elseif case == "packed-newer" or case == "packed-broken" then
+    assert(beginHome == 0 and not Net.IsConnect() and LoginMgr.canTouch)
+    assert(read(main) == before and read(backup) == other)
+    -- MuMu's login toast clips long prefixed messages at both ends.
+    local message = case == "packed-newer" and "存档版本较高，请更新应用" or "存档和备份不可用，已保留原件"
+    assert(userWarnings[1] == message, tostring(userWarnings[1]))
+  else
+    if case == "packed-backup-session-failure" then
+      assert(#userWarnings == 2 and userWarnings[2]:find("读写失败", 1, true))
+      assert(beginHome == 0 and not Net.IsConnect() and LoginMgr.canTouch)
+      local partial = Json.decode(read(main))
+      assert(partial.session == 4 and partial.revision == 8)
+      loginWindow.ClickEnterGame()
+      drain()
+      assert(not waiting and #waiter.waitMsgTable == 0)
+    end
+    assert(beginHome == 1 and ActorMgr.necessaryInfoSuccess)
+    local saved = Json.decode(read(main))
+    assert(saved.profile._store.schema == 1 and saved.profile.extra.id == 9007199254740993)
+    assert(Json.isArray(saved.profile.items))
+    assert(ActorData.GetLevel() == 3 and ActorData.GetCreateStamp() == 1796983346)
+    assert(saved.revision == (case == "packed-restart" and 10 or 9))
+    assert(saved.session == (case == "packed-restart" and 6 or 5))
+    if recovery then
+      assert(#userWarnings == (case == "packed-backup" and 1 or 2))
+      assert(clock >= 2, "the loading screen covered the recovery warning")
+    else
+      assert(#userWarnings == 0)
+    end
+  end
+elseif case == "cancel-bridge" then
   loginWindow.OnShowAnimationEnd()
   table.remove(queue, 1)()
   assert(#dispatches == 1 and dispatches[1] == "load")

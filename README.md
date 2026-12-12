@@ -10,6 +10,8 @@
 
 准备认领功能时查看[开发任务清单](docs/development-tasks.md)：按依赖列出缺失系统、子功能和完成标准，配有[联动验收用例](docs/system-acceptance.md)及[原版依据与现状](docs/system-evidence.md)。负责人由参与者自行认领；清单中的待开发项不代表当前 APK 已支持。
 
+开发需要保存进度的功能时请先读 [T01 存档接入说明](docs/profile-transactions.md)。共享存档支持一次提交业务数据和操作回执，登录时会检查版本并在使用备份时提醒玩家。具体玩法的扣发规则和页面刷新由相应任务接入。
+
 完整构建需要约 4.35 GB 固定输入。主仓库 `base/official-build23/` 保存原 APK 的程序文件、容器元数据和重建清单。资源子模块 `resources/game/` 保存底包的 `apk/assets/`、展开的 `bundles/` 和 `frozen/` 冻结增量。准备工具自动校验两边的固定输入，重建并验证官方底包后，再由打包器生成独立的单机 APK。
 
 先安装 Python 3.13。下面快速命令使用 Bash；Windows 请用[完整流程](docs/developer-guide.md)中的 PowerShell 命令，直接调用虚拟环境，无需激活脚本。
