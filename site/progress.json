@@ -243,6 +243,41 @@
           "url": "https://github.com/luckyking232/starfall-standalone/blob/base-split-baseline-2026-12-12/docs/base-program-migration-acceptance.md"
         }
       ]
+    },
+    {
+      "id": "source-ci-base-split",
+      "kind": "source",
+      "result": "verified",
+      "title": "程序与资源分仓 · CI 和公开部署",
+      "date": "2026-12-12",
+      "summary": "首次分仓版本的功能 PR、test 推送、同仓 test 晋级 main 及 main 推送检查均成功。Linux 源码检查通过 326 项及 11 个子测试，14 项 Windows 专用用例跳过。",
+      "details": [
+        "Source checks 由 GitHub Actions app 15368 提供，分支保护与 test/main 协作规则未改变。",
+        "Pages 48939123774 发布源码 bcba785，公开 8 个静态文件均 200 且与同源码和运行号的本地工件逐字节相同。",
+        "这是源码夹具和发布链证据。完整原资源、APK 字节一致及历史设备验收分别记录。"
+      ],
+      "links": [
+        {
+          "label": "功能 PR 检查",
+          "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48938742165"
+        },
+        {
+          "label": "test 推送检查",
+          "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48938870849"
+        },
+        {
+          "label": "main 晋级检查",
+          "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48938898241"
+        },
+        {
+          "label": "main 推送检查",
+          "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48939040002"
+        },
+        {
+          "label": "首次分仓 Pages",
+          "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48939123774"
+        }
+      ]
     }
   ],
   "features": [
@@ -449,10 +484,11 @@
       "boundary": "源码 CI 使用小型夹具。完整资源、真实 APK 构建和设备操作分别记录。",
       "host": {
         "outcome": "verified",
-        "summary": "目录化发布基线的 test 和 main 各通过 217 项源码测试及 11 项子测试，8 项 Windows 专用用例在 Linux 跳过。",
+        "summary": "分仓首轮 test/main 源码 CI 各通过 326 项和 11 个子测试，14 项 Windows 专用用例在 Linux 跳过。完整 Windows 资源回归另有 426/55 记录。",
         "records": [
-          "source-ci-directory",
-          "directory-tests"
+          "source-ci-base-split",
+          "base-split-host",
+          "source-ci-directory"
         ]
       },
       "device": {
