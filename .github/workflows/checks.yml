@@ -37,6 +37,11 @@ jobs:
         with:
           python-version: '3.13'
 
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
       - name: Install Lua and Python dependencies
         run: |
           sudo apt-get update
@@ -47,6 +52,7 @@ jobs:
         run: >-
           python -m pytest -q -rs --tb=short
           tests/test_package_apk.py tests/test_resource_chunks.py tests/test_prepare_resources.py
+          tests/test_apk_directory.py tests/test_progress_site.py
           tests/test_packed_runtime.py tests/test_packed_store.py
           tests/test_build_packed.py::test_large_offsets_keep_exact_integers_and_the_original_video_entry
           tests/test_build_packed.py::test_duplicate_packed_key_is_rejected
@@ -55,3 +61,8 @@ jobs:
           tests/test_build_packed.py::test_login_stub_stays_in_the_textasset_slot
           tests/test_build_packed.py::test_packed_cli_keeps_outputs_outside_fixed_resources
           tests/test_build_packed.py::test_packed_cli_emits_stub_in_output_parent_of_resources
+
+      - name: Check and build the static progress site
+        run: |
+          node --check site/app.js
+          python -m tools.build_site --output-dir "$RUNNER_TEMP/progress-site"

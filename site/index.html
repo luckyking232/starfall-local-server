@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="星落单机版的独立 Android APK 开发进度、设备验收与本地构建手册。">
+  <title>星落单机版 · 开发进度</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳转到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="./"><span aria-hidden="true">✦</span> 星落单机版</a>
+    <nav aria-label="站点导航">
+      <a href="#ledger">开发台账</a>
+      <a href="#participate">参与开发</a>
+      <a href="https://github.com/luckyking232/starfall-standalone">GitHub 仓库</a>
+    </nav>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">星落单机版<span>开发进度</span></h1>
+        <p id="milestone-summary" class="intro" role="status">启用 JavaScript 可查看动态台账。验收与构建文档在本页下方。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#evidence">查看验收</a>
+          <a class="button" href="#participate">构建与参与</a>
+        </div>
+      </div>
+      <aside id="milestone-facts" class="current" aria-labelledby="current-title" hidden>
+        <h2 id="current-title">当前开发范围</h2>
+        <p id="milestone-boundary"></p>
+        <dl class="facts">
+          <div><dt>资源版本</dt><dd id="resource-version"></dd></div>
+          <div><dt>独立包名</dt><dd id="package-name"></dd></div>
+          <div><dt>台账更新</dt><dd><time id="as-of"></time></dd></div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="section architecture" aria-labelledby="architecture-title">
+      <h2 id="architecture-title">离线运行路径</h2>
+      <ol class="architecture-list" role="list">
+        <li><h3>固定底包与 AB</h3><p>按清单准备原版底包和对应版本的冻结资源。</p></li>
+        <li><h3>组合 Lua 与打包</h3><p>在本地组合运行脚本和包内资源，并对 APK 签名。</p></li>
+        <li><h3>独立 Android APK</h3><p>使用单机版包名安装，从包内载入游戏资源。</p></li>
+        <li><h3>原客户端与本地存档</h3><p>本地账号进入原界面，进度写入设备存档。</p></li>
+      </ol>
+    </section>
+
+    <section id="evidence" class="section" aria-labelledby="evidence-title">
+      <div class="section-heading">
+        <h2 id="evidence-title">验证记录</h2>
+        <p class="section-note">每条记录标明验收环境、产物和操作范围。</p>
+      </div>
+      <div id="evidence-list" class="evidence-grid"></div>
+      <p id="evidence-fallback"><a href="https://github.com/luckyking232/starfall-standalone/blob/main/docs/standalone-home-acceptance.md">源码仓库的设备验收记录</a></p>
+    </section>
+
+    <section id="ledger" class="section" aria-labelledby="ledger-title">
+      <div class="section-heading">
+        <h2 id="ledger-title">开发台账</h2>
+        <p class="section-note">仅统计本站已登记条目。</p>
+      </div>
+      <dl id="stats" class="stats" hidden></dl>
+      <div id="ledger-controls" class="toolbar" hidden>
+        <div class="filters" role="group" aria-label="功能分类">
+          <button type="button" data-group="all" aria-pressed="true">全部</button>
+          <button type="button" data-group="runtime" aria-pressed="false">单机运行</button>
+          <button type="button" data-group="build" aria-pressed="false">构建与协作</button>
+          <button type="button" data-group="game" aria-pressed="false">游戏玩法</button>
+        </div>
+        <div class="search">
+          <label for="search">搜索功能</label>
+          <input id="search" type="search" placeholder="名称、编号或关键词" autocomplete="off">
+        </div>
+      </div>
+      <p id="result-count" class="section-note results" role="status" aria-atomic="true"></p>
+      <div id="empty" class="empty" hidden>
+        <p>没有匹配的功能。</p>
+        <button id="clear" type="button">清除搜索和分类</button>
+      </div>
+      <div id="feature-list" class="feature-list"></div>
+    </section>
+
+    <section id="participate" class="section" aria-labelledby="participate-title">
+      <h2 id="participate-title">构建与参与</h2>
+      <ul class="guide-list" role="list">
+        <li><a href="https://github.com/luckyking232/starfall-standalone/blob/main/docs/developer-guide.md"><strong>新开发者流程</strong><span>环境准备、验证与首次贡献</span></a></li>
+        <li><a href="https://github.com/luckyking232/starfall-standalone/blob/main/docs/build.md"><strong>构建手册</strong><span>准备固定输入并在本地构建、签名</span></a></li>
+        <li><a href="https://github.com/luckyking232/starfall-standalone/blob/main/docs/collaboration.md"><strong>协作手册</strong><span>功能 PR、测试与主分支晋级</span></a></li>
+        <li><a href="https://github.com/luckyking232/starfall-standalone/tree/main/resources"><strong>主仓库锁定的资源</strong><span>从源码树查看固定子模块版本</span></a></li>
+      </ul>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <strong>星落单机版</strong>
+        <div class="footer-links">
+          <a href="LICENSE">MIT 许可</a>
+          <a href="https://github.com/luckyking232/starfall-standalone/blob/main/NOTICE">署名与权属</a>
+        </div>
+      </div>
+      <div id="deployment" class="version" hidden></div>
+    </footer>
+  </main>
+</body>
+</html>
