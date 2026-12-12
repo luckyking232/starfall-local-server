@@ -80,3 +80,24 @@ resources/game/
 源码按功能 PR → `test`（Squash）→ `main`（Merge）交付，两个长期分支的 `Source checks` 和 PR 保护保持。Pages 只接受规范工作流中已通过检查的当前 `main`，打包后进入保留等待项的部署队列，发布前再次核对 `main` SHA。GitHub 实际运行及部署元数据是远端发布证据；本地浏览器检查不替代公开站点验收。
 
 公开页面：[星落单机版开发进度](https://luckyking232.github.io/starfall-standalone/)。其页脚标出部署源码和运行记录。[Actions](https://github.com/luckyking232/starfall-standalone/actions)保留托管检查与发布结果。维护者的原始构建、比较、浏览器和设备记录保存在忽略的 `.local/directory-integration/`、`.local/progress-restoration/`；APK、原始设备日志、个人档案和签名私钥不上传。
+
+## 公开发布验收基线
+
+本节记录首轮实际发布的固定基线。之后的文档回执沿同一 PR 和 CI 流程同步，最新部署源码以站点页脚及 `deployment.json` 为准；以下 SHA 是可追溯的验收版本。
+
+| 项目 | 公开记录 |
+| --- | --- |
+| 功能进入 test | [PR #14](https://github.com/luckyking232/starfall-standalone/pull/14)，Squash 为 `c0771a87183d2a055726f1633c85c79f71165e26` |
+| test 晋级 main | [PR #15](https://github.com/luckyking232/starfall-standalone/pull/15)，Merge 为 `3dc0ef96209bc5b999bc8cceed9a793ec6265f7c` |
+| 相同集成树 | main/test 树均为 `bdb07d0ca875cabd8d96ac0aa77cbc412b68c2bb`，资源 gitlink 均为 `f96e28b` |
+| 托管源码检查 | [PR 检查](https://github.com/luckyking232/starfall-standalone/actions/runs/48925148109)、[test 检查](https://github.com/luckyking232/starfall-standalone/actions/runs/48925304437)、[晋级 PR 检查](https://github.com/luckyking232/starfall-standalone/actions/runs/48925401016)、[main 检查](https://github.com/luckyking232/starfall-standalone/actions/runs/48925596003)全部成功 |
+| 首次 Pages 发布 | [运行 48925661832](https://github.com/luckyking232/starfall-standalone/actions/runs/48925661832)，打包与部署作业全部成功，发布源 SHA 精确为 `3dc0ef9…` |
+| 固定源码标签 | 无凭据的新浅克隆取得 `directory-baseline-2026-12-12`，HEAD 为 `bab0155…`，子模块 gitlink 为 `f96e28b…` |
+
+test 与 main 的托管源码检查各通过 **217 tests / 11 subtests**，跳过的 **8 项均为 Windows 专用路径用例**。Windows 因符号链接权限跳过的两项行为在 Linux 门禁中通过。源码检查没有拉取大型游戏资源。
+
+Pages 已恢复为公开 HTTPS、workflow 构建，无自定义域名，`github-pages` 环境仅允许 main 分支。六个线上文件均匿名返回 HTTP 200，五个静态源文件与已验收源码逐字节一致，部署元数据的 SHA 和运行链接也匹配。公开 Edge 在 1440、390、320 px 三种视口通过 **46/46** 项实际交互检查；18 个去重公开链接均 HTTP 200，三个 GitHub 片段锚点与源码标题匹配。受控屏蔽进度 JSON 后的错误状态及解除屏蔽后的恢复也通过。
+
+独立最终分支评审为 0 Critical / 0 Important，两个非阻塞边界已记录：环境变量资源根先解析真实路径，显式参数额外拒绝根路径重定向；独立 export 中断可能留下无清单目录，读取器拒绝，重试使用新输出目录。两条资源入口仍校验固定散列并隔离实际输出；常规准备及还原缓存采用验证后的文件发布。
+
+本轮已实装验收的同一签名 APK 另保存为维护者本机 `dist/starfall-standalone-home.apk`，大小和 SHA 与上表一致；没有创建 APK Release 或把生成 APK 提交 Git。

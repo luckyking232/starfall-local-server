@@ -182,6 +182,28 @@
           "url": "https://github.com/luckyking232/starfall-standalone/blob/main/docs/directory-base-acceptance.md#新-mumu-断网验收"
         }
       ]
+    },
+    {
+      "id": "source-ci-directory",
+      "kind": "source",
+      "result": "verified",
+      "title": "GitHub 源码检查 · 目录化发布基线",
+      "date": "2026-12-12",
+      "summary": "目录化集成在 PR、test 与 main 的规范 Source checks 上通过。test 和 main 各为 217 项测试、11 项子测试通过，8 项 Windows 专用路径用例在 Linux 跳过。",
+      "details": [
+        "源码 CI 使用小型夹具，不下载游戏资源；Windows 完整回归另有 311/55 记录。",
+        "本轮 Linux 已执行进度工件和历史分段的符号链接用例，覆盖 Windows 中因权限跳过的行为。"
+      ],
+      "links": [
+        {
+          "label": "目录化 test 检查",
+          "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48925304437"
+        },
+        {
+          "label": "目录化 main 检查",
+          "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48925596003"
+        }
+      ]
     }
   ],
   "features": [
@@ -386,9 +408,9 @@
       "boundary": "源码 CI 使用小型夹具。完整资源、真实 APK 构建和设备操作分别记录。",
       "host": {
         "outcome": "verified",
-        "summary": "历史迁移的两个长期分支已通过源码门禁；本轮门禁增加目录化和网页夹具，当前完整宿主回归已通过。",
+        "summary": "目录化发布基线的 test 和 main 各通过 217 项源码测试及 11 项子测试，8 项 Windows 专用用例在 Linux 跳过。",
         "records": [
-          "source-ci",
+          "source-ci-directory",
           "directory-tests"
         ]
       },
