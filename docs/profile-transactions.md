@@ -6,7 +6,7 @@
 
 ## 一次提交
 
-正式入口由 [组合器](../tools/compose_packed_runtime.py) 创建唯一的 [PackedStore](../runtime/PackedStore.lua)，并传给 [Bootstrap.install](../runtime/StandaloneBootstrap.lua)。新模块通过调用参数接收同一个 `store`。不要另开存档路径、缓存整份档案等待退出时写回，或从业务代码调用登录专用的 `save`。
+正式入口由 [组合器](../tools/compose_packed_runtime.py) 创建[存档管理器](save-manager.md)。登录选中一个档案后，[Bootstrap](../runtime/StandaloneBootstrap.lua) 使用对应的 [PackedStore](../runtime/PackedStore.lua)。新模块接收当前会话的 `store`，退出时释放引用，异步回调须检查会话是否仍然有效。不要缓存整份档案等待退出时写回，或从业务代码调用登录专用的 `save`。
 
 下面使用隔离测试档。测试预先在 `profile.example` 放入 `stock = 10`、`level = 1`、`progress = 0`。这些字段不写入正式初始档。
 
@@ -51,7 +51,7 @@ return saved.profile, saved.receipt.result, saved.replayed
 
 ## 文件、字段和升级
 
-`Application.persistentDataPath/StarfallStandalone/` 下维护 `profile.json` 和 `profile.backup.json`。同目录的 `.pending` 只用于写入，冷启动不采用未提交的临时文件。
+01 号档在 `Application.persistentDataPath/StarfallStandalone/` 下维护 `profile.json` 和 `profile.backup.json`。其他档各自保存在该目录的 `slots/<编号>/` 下。同目录的 `.pending` 只用于写入，冷启动不采用未提交的临时文件。
 
 | 字段 | 归属与要求 |
 | --- | --- |
@@ -68,7 +68,7 @@ return saved.profile, saved.receipt.result, saved.replayed
 
 | 情况 | 行为 |
 | --- | --- |
-| 主档和备份均不存在 | `load` 按本地种子创建新档。查询回执不建档 |
+| 主档和备份均不存在 | 管理器仅在玩家明确新建时初始化。浏览、登录和查询回执都不会建档。历史单档调用仍兼容原 `load` 行为 |
 | 主档损坏或缺失，备份有效 | 读取备份，`recovered = true`。在第一次写入前显示两秒进度回退提示。提示期间取消登录保留两份原文件，恢复写入中断时保留可用备份 |
 | 两份均不可用 | 停止登录，保留原件，返回 `STORAGE_INVALID_PROFILE` |
 | 任一份的外层、业务或存档元数据版本更高 | 返回 `STORAGE_NEWER_VERSION`，不写回、不降级 |
@@ -78,7 +78,7 @@ return saved.profile, saved.receipt.result, saved.replayed
 
 先验证候选内容，再将有效旧主档轮换到备份，最后用同目录重命名发布新主档。主档发布前中断可能已更新备份，但不会把业务变更发布一半。旧备份只能恢复到当时已有的进度和回执。文件刷新和关闭不保证突然断电时存储介质已经写稳。
 
-首版保留全部回执，读取和提交成本随档案增长。接入高频操作前应实测长档，按业务可重试期限设计归档策略。不要任意删除仍可重放的业务键。多档、导入导出与管理菜单继续由 D06 单独讨论。
+首版保留全部回执，读取和提交成本随档案增长。接入高频操作前应实测长档，按业务可重试期限设计归档策略。不要任意删除仍可重放的业务键。导入导出仍由 D06 单独讨论。
 
 ## 复测
 

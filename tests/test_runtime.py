@@ -46,6 +46,14 @@ def test_committed_profile_reaches_original_reader_and_survives_restart(tmp_path
     run_case("packed-replay", tmp_path)
 
 
+def test_packed_save_selection_management_and_switch(tmp_path):
+    (tmp_path / "StarfallStandalone/diagnostics").mkdir(parents=True)
+    for slot in range(2, 7):
+        (tmp_path / f"StarfallStandalone/slots/{slot}").mkdir(parents=True)
+    (tmp_path / "o").write_bytes(compose(ROOT / "runtime", ROOT / "config/local-seed.json"))
+    run_case("packed-slots", tmp_path)
+
+
 @pytest.mark.parametrize("case", ("json", "store", "home", "refusal", "broken-storage", "broken-seed"))
 def test_runtime(case, tmp_path):
     stage_runtime(tmp_path)

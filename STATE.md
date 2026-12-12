@@ -1,6 +1,16 @@
 # 星落单 APK 施工状态
 
-最后更新于 2026-12-12。当前功能分支 `feature/t01-profile-transactions` 从 `test c6261fe` 开发，认领记录为 [#24](https://github.com/luckyking232/starfall-standalone/issues/24)。下列 T01 结果对应本次候选，合入情况以 GitHub PR 为准。资源引用仍为 `ef06c70`。
+最后更新于 2026-12-12。功能分支 `feature/t01-profile-transactions` 从 `test c6261fe` 开发，[认领记录 #24](https://github.com/luckyking232/starfall-standalone/issues/24) 与 [PR #25](https://github.com/luckyking232/starfall-standalone/pull/25) 关联。资源引用仍为 `ef06c70`。本次在 T01 提交 `c45508f` 上继续接入 D06 多档管理，合入情况以 GitHub PR 为准。
+
+## D06 登录选档与本机存档管理
+
+- 用户已确认多档管理。原档使用 01 号，后续各档独立维护主档、备份、操作回执和编号。选档列表不创建账号。支持新建、重命名、切换、退出、移入回收站、恢复和确认后永久删除。
+- 正式组合器加入 `StandaloneSlots`、`StandaloneSaveMenu` 和 `StandaloneSaveView`，使用包内已有 FairyGUI 环境。先读[存档管理](docs/save-manager.md)和[事务接入](docs/profile-transactions.md)。不能用共享的 10001 账号 UID 判断当前存档。
+- Windows 全量通过 470 项和 55 个子测试，两个符号链接用例在 WSL 补验通过。
+- 完整候选 `dist/starfall-standalone-saves-v3.apk` 已在隔离 MuMu Android 15 同签升级。断网实点新建、改名、主页切档、成员页往返、退出、回收与恢复、分页、永久删除和退出游戏。强停冷启后四档可见，选档前六份文件未改写。01 的原业务数据保持一致。设备记录在 `.local/slots/v3/device`。
+- 独立复核发现故障档可能令当前会话退出、渲染失败可能残留遮罩，两项已修复并复测。导入导出、管理员发放及后续玩法仍未接入。
+
+以下 T01 单档记录属于多档功能接入之前的基线。
 
 ## T01 单档事务、操作回执与版本保护
 
@@ -8,7 +18,7 @@
 - 业务改动由 `store:transact` 提交，`store:receipt` 可查指定操作或最新本地动作。详细接口、动作身份和错误处理见[接入说明](docs/profile-transactions.md)。
 - Windows 全套 460 项通过、55 个子测试通过。两个符号链接用例在 WSL 补验通过。独立复核发现的高版本内容解析、路径别名重入和恢复提示时序问题均已修正并复验。
 - 完整候选 `dist/starfall-standalone-t01-storage.apk` 与旧版同签。设备和产物范围见[验收记录](docs/profile-acceptance.md)，本机证据在 `.local/t01/device/release`。初版提示裁剪，保留在本机作对照。
-- 仍无实际玩法写请求。下一步由 T02 接入提交后的刷新和通知，再接入实际资产和玩法。多档及导入导出留给 D06。长期分支按现有 PR 流程处理。
+- 仍无实际玩法写请求。下一步由 T02 接入提交后的刷新和通知，再接入实际资产和玩法。D06 的本机多档进展见上文。长期分支按现有 PR 流程处理。
 
 以下为前序交付的历史记录。
 

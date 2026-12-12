@@ -631,5 +631,172 @@ tests["alias-lock"] = function()
   assert(changed.revision == 3 and current:receipt("outer"))
 end
 
+local function library()
+  assert(type(store().inspect) == "function", "slot listing must not initialize the account")
+  local module = require("StandaloneSlots")
+  local function factory(id)
+    return PackedStore.new(root, json, seed, nil, validateActor, nil, id)
+  end
+  return module.new(factory)
+end
+
+tests["slot-empty"] = function()
+  local slots = library()
+  assert(#slots:list() == 0 and not io.open(main, "rb"))
+  expectError("INVALID_SLOT", slots:open("../"))
+  expectError("INVALID_SLOT", slots:open(-1))
+  expectError("PROFILE_UNINITIALIZED", slots:open(1))
+  expectError("INVALID_SLOT_NAME", slots:create("  "))
+  expectError("INVALID_SLOT_NAME", slots:create("过长的文字过长的文字过长的文字"))
+  assert(not io.open(main, "rb"))
+  local first = assert(slots:create("  测试一  "))
+  assert(first.name == "测试一" and first.id == 1 and first.session == 0)
+  local old = read(main)
+  local picked = assert(slots:open(1))
+  assert(picked:load().revision == 1 and read(main) == old)
+  assert(picked:beginSession(1, 1797000000))
+  assert(slots:list()[1].lastPlayed == 1797000000)
+  assert(not pcall(PackedStore.new, root, json, seed, nil, nil, nil, "../other"))
+end
+
+tests["slot-distinct"] = function()
+  local old, start = writable()
+  assert(old:transact(start.revision, "once", {}, upgrade))
+  local a, b = read(main), read(backup)
+  local slots = library()
+  assert(slots:list()[1].id == 1 and read(main) == a and read(backup) == b)
+  local second = assert(slots:create("二号"))
+  assert(second.id == 2)
+  local other = assert(slots:open(2))
+  local row = assert(other:load())
+  assert(row.profile.stock == nil and row.revision == 1 and row.session == 0)
+  expectError("RECEIPT_NOT_FOUND", other:receipt("once"))
+  assert(other:transact(1, "once", {}, function(p)
+    p.stock = 77
+    return {remaining = 77}
+  end))
+  expectError("ACTIVE_SLOT", slots:trash(second))
+  slots:close()
+  expectError("REVISION_CONFLICT", slots:rename(second, "stale"))
+  assert(slots:rename(slots:list()[2], "另一个存档"))
+  local again = library()
+  local rows = assert(again:list())
+  assert(#rows == 2 and rows[2].name == "另一个存档")
+  assert(again:open(2):receipt("once").result.remaining == 77)
+  again:close()
+  assert(again:open(1):receipt("once").result.remaining == 7)
+  assert(read(main) == a and read(backup) == b)
+end
+
+tests["slot-recycle"] = function()
+  local slots = library()
+  local entry = assert(slots:create("主档"))
+  local original = read(main)
+  local other = assert(slots:create("保留"))
+  assert(slots:trash(entry))
+  assert(read(main) == original)
+  expectError("SLOT_DELETED", slots:open(1))
+  local trash = library():list()
+  assert(trash[1].deleted and trash[2].id == other.id)
+  assert(slots:restore(trash[1]))
+  assert(read(main) == original)
+  expectError("SLOT_CHANGED", slots:purge(trash[1]))
+  write(directory .. "/untouched.txt", "keep")
+  assert(slots:trash(slots:list()[1]))
+  assert(slots:purge(slots:list()[1]))
+  assert(not io.open(main, "rb") and not io.open(backup, "rb"))
+  assert(read(directory .. "/untouched.txt") == "keep")
+  local after = library()
+  assert(#after:list() == 1 and after:list()[1].id == other.id)
+  assert(after:create("third").id == 3)
+end
+
+tests["slot-recover"] = function()
+  saved()
+  local before = read(backup)
+  write(main, "broken")
+  local slots = library()
+  local entry = slots:list()[1]
+  assert(entry.recovered and read(main) == "broken" and read(backup) == before)
+  expectError("RECOVER_FIRST", slots:rename(entry, "changed"))
+  local future = '{"schema":3}'
+  write(main, future)
+  local row = slots:list()[1]
+  assert(row.error == "STORAGE_NEWER_VERSION")
+  expectError("STORAGE_NEWER_VERSION", slots:open(1))
+  expectError("STORAGE_NEWER_VERSION", slots:trash(row))
+  assert(slots:create("另开").id == 2)
+  assert(read(main) == future and read(backup) == before)
+end
+
+tests["slot-fault"] = function()
+  local slots = library()
+  local entry = slots:create("sample")
+  local before = read(main)
+  local rename = os.rename
+  os.rename = function() return nil, "interrupted", 5 end
+  expectError("STORAGE_ERROR", slots:trash(entry))
+  os.rename = rename
+  assert(not library():list()[1].deleted and read(main) == before)
+  assert(slots:trash(entry))
+  local remove = os.remove
+  os.remove = function(path) if path == main then return nil, "busy", 5 end; return remove(path) end
+  expectError("STORAGE_ERROR", slots:purge(slots:list()[1]))
+  os.remove = remove
+  local partial = library():list()[1]
+  assert(partial.deleted and partial.purging)
+  expectError("SLOT_CHANGED", slots:restore(partial))
+  assert(slots:purge(partial) and #slots:list() == 0)
+end
+
+local function slotMenu()
+  CS = {UnityEngine = {Application = {}}, System = {IO = {Directory = {}}}}
+  local ui = dofile("tests/lua/menu_fixture.lua")(directory .. "/")
+  FloatTipsUtil = {ShowWarnTips = function(message) error(message) end}
+  local slots = library()
+  local view = require("StandaloneSaveView")
+  local menu = require("StandaloneSaveMenu").new(slots, view, function() end)
+  local opened
+  menu:bind(function(id) opened = id end)
+  return menu, ui, function() return opened end
+end
+
+tests["slot-menu"] = function()
+  local menu, ui, selected = slotMenu()
+  menu:show()
+  assert(ui.get("empty-action") and not io.open(main, "rb"))
+  ui.create("")
+  assert(ui.get("slot-1") and not selected())
+  local before = read(main)
+  ui.create("二")
+  ui.click("delete")
+  local stale = ui.get("confirm").onClick.handler
+  ui.click("cancel")
+  stale()
+  assert(ui.get("slot-2") and not ui.get("confirm"))
+  ui.click("delete")
+  ui.click("confirm")
+  ui.click("bin")
+  ui.click("restore")
+  ui.click("confirm")
+  ui.choose()
+  assert(selected() == 2 and read(main) == before)
+end
+
+tests["slot-read-error"] = function()
+  local menu, ui = slotMenu()
+  local open = io.open
+  io.open = function(path, mode)
+    if path == main then return nil, "io error", 5 end
+    return open(path, mode)
+  end
+  menu:show()
+  assert(ui.get("slot-error") and ui.get("retry") and not ui.get("create"))
+  assert(not ui.get("empty-action") and not ui.get("play"))
+  io.open = open
+  ui.click("retry")
+  assert(ui.get("create") and not ui.get("slot-error") and not io.open(main,"rb"))
+end
+
 assert(tests[case], case)()
 print("PACKED_STORE_OK " .. case)

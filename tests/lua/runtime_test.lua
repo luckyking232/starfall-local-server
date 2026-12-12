@@ -425,8 +425,10 @@ local function checkOriginalNavigation()
 end
 
 local packed = case:match("^packed%-") ~= nil
+local menu
 if packed then
   CS.System = {IO = {Directory = {CreateDirectory = function() return {} end}}}
+  menu = dofile(root .. "/tests/lua/menu_fixture.lua")(bridgePath)
   if package.config:sub(1, 1) == "\\" then
     os.rename = function(source, destination)
       return os.execute(('""%s" "tests/test_packed_store.py" --replace "%s" "%s""'):format(
@@ -471,7 +473,111 @@ elseif case == "last-initial-reply" then
 end
 
 local loginWindow = originalRequire("LoginWindow")
-if case == "packed-change" or case == "packed-replay" then
+if case == "packed-slots" then
+  local main = bridgePath .. "profile.json"
+  loginWindow.OnShowAnimationEnd()
+  assert(menu.get("save-manager"), "login must present save selection")
+  assert(not io.open(main, "rb") and beginHome == 0)
+  menu.click("close")
+  assert(not menu.get("save-manager"))
+  loginWindow.ClickEnterGame()
+  menu.create("第一份")
+  assert(menu.get("slot-1") and not Net.IsConnect())
+  local first = Json.decode(read(main))
+  first.profile.actor.level = 7
+  write(main, Json.encode(first))
+  menu.create("第二份")
+  menu.click("rename")
+  menu.get("label-input").text = "已改名"
+  menu.click("confirm")
+  local second = bridgePath .. "slots/2/profile.json"
+  assert(Json.decode(read(second)).profile._store.slotName == "已改名")
+  menu.click("delete")
+  menu.click("cancel")
+  assert(menu.get("slot-2"))
+  menu.click("delete")
+  menu.click("confirm")
+  assert(not menu.get("slot-2"))
+  menu.click("bin")
+  menu.click("restore")
+  menu.click("confirm")
+  assert(menu.get("slot-2"))
+  menu.click("slot-1")
+  menu.choose()
+  drain()
+  assert(beginHome == 1 and Net.IsConnect() and ActorData.GetLevel() == 7)
+  local firstBytes = read(main)
+  menu.attach()
+  menu.click("manage-saves")
+  assert(not menu.get("delete"), "cannot delete active slot")
+  local otherBytes = read(second)
+  write(second, '{"schema":3}')
+  menu.click("close")
+  menu.click("manage-saves")
+  menu.click("slot-2")
+  menu.click("play")
+  assert(menu.get("slot-error") and not menu.get("confirm") and Net.IsConnect(),
+    "checking a damaged slot must stay in the current session")
+  write(second, otherBytes)
+  menu.click("close")
+  menu.click("manage-saves")
+  menu.click("slot-2")
+  menu.choose()
+  write(second, '{"schema":3}')
+  menu.click("confirm")
+  assert(Net.IsConnect() and ActorData.GetLevel() == 7 and menu.get("slot-error"),
+    "the destination must still be readable at confirmation time")
+  write(second, otherBytes)
+  menu.click("close")
+  menu.click("manage-saves")
+  menu.click("slot-2")
+  menu.choose()
+  menu.click("confirm")
+  assert(not Net.IsConnect())
+  loginWindow.OnShowAnimationEnd()
+  drain()
+  assert(beginHome == 2 and ActorData.GetLevel() == 3 and read(main) == firstBytes)
+  menu.attach()
+  menu.click("manage-saves")
+  menu.click("logout")
+  menu.click("confirm")
+  loginWindow.OnShowAnimationEnd()
+  drain()
+  assert(not Net.IsConnect() and not waiting and menu.get("save-manager"))
+  menu.click("slot-1")
+  menu.choose()
+  drain()
+  assert(beginHome == 3 and ActorData.GetLevel() == 7)
+  menu.attach()
+  menu.click("manage-saves")
+  menu.click("logout")
+  menu.click("confirm")
+  loginWindow.OnShowAnimationEnd()
+  drain()
+  assert(not Net.IsConnect() and menu.get("save-manager"))
+  menu.create("三")
+  menu.create("四")
+  assert(menu.get("slot-4"))
+  menu.click("prev")
+  assert(menu.get("slot-1"))
+  menu.click("next")
+  menu.click("slot-4")
+  menu.click("delete")
+  menu.click("confirm")
+  menu.click("bin")
+  menu.click("purge")
+  menu.click("cancel")
+  assert(menu.get("slot-4"))
+  menu.click("purge")
+  menu.click("confirm")
+  assert(not menu.get("slot-4") and not io.open(bridgePath .. "slots/4/profile.json","rb"))
+  menu.click("quit")
+  menu.click("cancel")
+  assert(not menu.quit)
+  menu.click("quit")
+  menu.click("confirm")
+  assert(menu.quit)
+elseif case == "packed-change" or case == "packed-replay" then
   local bootstrap = require("StandaloneBootstrap")
   local storage = require("PackedStore").new(persistent, Json, seed, nil,
     bootstrap.validProfile, bootstrap.migrateLegacy)
@@ -488,6 +594,7 @@ if case == "packed-change" or case == "packed-replay" then
   local result = assert(storage:transact(1, "test:42", {cost = 3}, change))
   assert(result.replayed == not first and result.receipt.revision == 2)
   loginWindow.OnShowAnimationEnd()
+  menu.choose()
   drain()
   assert(not waiting and #dispatches == 0 and beginHome == 1 and ActorMgr.necessaryInfoSuccess)
   local latest = assert(storage:load())
@@ -518,6 +625,8 @@ elseif packed then
     end
   end
   loginWindow.OnShowAnimationEnd()
+  assert(read(main) == before and read(backup) == other)
+  menu.choose()
   if recovery then
     assert(not waiting and #userWarnings == 1 and beginHome == 0)
     assert(userWarnings[1] == "已读取备份，进度可能回退", "warn before any migration write")
@@ -529,6 +638,7 @@ elseif packed then
       LoginMgr.StopGame()
       if case:match("retry$") then
         loginWindow.ClickEnterGame()
+        if menu.get("save-manager") then menu.choose() end
         loginWindow.ClickEnterGame()
         if case == "packed-backup-cancel-retry" then LoginMgr.StopGame() end
       end
@@ -547,7 +657,7 @@ elseif packed then
     assert(read(main) == before and read(backup) == other)
     -- MuMu's login toast clips long prefixed messages at both ends.
     local message = case == "packed-newer" and "存档版本较高，请更新应用" or "存档和备份不可用，已保留原件"
-    assert(userWarnings[1] == message, tostring(userWarnings[1]))
+    assert(menu.get("slot-error") and menu.get("slot-error").text == message, "missing version or damage reason")
   else
     if case == "packed-backup-session-failure" then
       assert(#userWarnings == 2 and userWarnings[2]:find("读写失败", 1, true))
@@ -555,6 +665,7 @@ elseif packed then
       local partial = Json.decode(read(main))
       assert(partial.session == 4 and partial.revision == 8)
       loginWindow.ClickEnterGame()
+      menu.choose()
       drain()
       assert(not waiting and #waiter.waitMsgTable == 0)
     end

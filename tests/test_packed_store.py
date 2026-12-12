@@ -64,6 +64,16 @@ def test_committed_result_survives_lost_reply_and_process_restart(store_root):
     run_lua("resume-result", store_root)
 
 
+@pytest.mark.parametrize("case", (
+    "slot-empty", "slot-distinct", "slot-recycle", "slot-recover", "slot-fault",
+    "slot-menu", "slot-read-error",
+))
+def test_multiple_slots(case, store_root):
+    for index in range(2, 9):
+        (store_root / "StarfallStandalone" / "slots" / str(index)).mkdir(parents=True)
+    run_lua(case, store_root)
+
+
 def test_directory_can_be_supplied_by_the_caller(tmp_path):
     (tmp_path / "directory-for-store").mkdir()
     run_lua("create-directory", tmp_path)

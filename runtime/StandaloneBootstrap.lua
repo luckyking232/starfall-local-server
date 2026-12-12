@@ -178,14 +178,14 @@ local function buildReplies(profile, cards, fashions)
   return replies
 end
 
-function Bootstrap.install(store, trace)
+function Bootstrap.install(store, trace, menu)
   local net, pb = require("Net"), require("pb")
   if net.standalone then return end
   local loginWindow = require("LoginWindow")
   local waiter = require("MsgWaiter")
   local codes = ProtoEnum.RET_CODE
   local replies, generation, starting, skipAutoLogin = nil, 0, false, false
-  local loginWorker, retryGeneration
+  local loginWorker, retryGeneration, pendingSlot
 
   local function warn(reason)
     trace(reason)
@@ -197,6 +197,10 @@ function Bootstrap.install(store, trace)
     replies, starting = nil, false
     retryGeneration = nil
     net.isConnect = false
+    if menu then
+      menu:close()
+      menu.slots:close()
+    end
   end
 
   local function abortStartup(reason)
@@ -310,6 +314,7 @@ function Bootstrap.install(store, trace)
     skipAutoLogin = true
     waiter.HideWaitingWindow()
     LoginMgr.canTouch = true
+    if menu then menu.slots:close() end
     if storageMessages[reason] then
       trace(reason)
       FloatTipsUtil.ShowWarnTips(storageMessages[reason])
@@ -360,7 +365,7 @@ function Bootstrap.install(store, trace)
       if snapshot.revision ~= expectedRevision + 1 then return failLogin("REVISION_CONFLICT") end
     end
     local previousRevision = snapshot.revision
-    snapshot, failure = store:beginSession(previousRevision)
+    snapshot, failure = store:beginSession(previousRevision, menu and os.time() or nil)
     if current ~= generation then return end
     if not snapshot then return failLogin(failure) end
     if snapshot.revision ~= previousRevision + 1 then return failLogin("REVISION_CONFLICT") end
@@ -369,7 +374,7 @@ function Bootstrap.install(store, trace)
     replies = buildReplies(snapshot.profile, cards, fashions)
     starting = true
     net.reconnectEnable = true
-    trace("local-session " .. tostring(snapshot.session))
+    trace("local-session " .. tostring(snapshot.session) .. (menu and (" slot=" .. menu.slots.active) or ""))
     local timestamp = os.time()
     LoginData.ClearData()
     LoginData.SetSeverTime(timestamp)
@@ -390,6 +395,7 @@ function Bootstrap.install(store, trace)
 
   local function startLogin(manual)
     if net.IsConnect() then return end
+    if menu and not menu.slots.active then return menu:show() end
     if loginWorker then
       if manual == true and loginWorker.generation ~= generation then retryGeneration = generation end
       return
@@ -422,7 +428,37 @@ function Bootstrap.install(store, trace)
   end
 
   local function manualLogin()
+    if menu then
+      if not net.IsConnect() and (not loginWorker or loginWorker.generation ~= generation) then
+        menu:show()
+      end
+    else
+      startLogin(true)
+    end
+  end
+
+  local function enterSlot(id)
+    local selected, reason = menu.slots:open(id)
+    if not selected then
+      failLogin(reason)
+      return menu:show(reason)
+    end
+    store = selected
     startLogin(true)
+  end
+
+  if menu then
+    menu:bind(function(id)
+      if net.IsConnect() then
+        -- Tear down the old consumers and pending replies before another
+        -- store is allowed to provide the next login snapshot.
+        pendingSlot = id
+        LoginData.ClearData()
+        LoginMgr.ReturnToLogin(true)
+      elseif id then
+        enterSlot(id)
+      end
+    end)
   end
 
   local transitionIn = UIUtil.ChangeLoginScreenEffectIn
@@ -457,7 +493,13 @@ function Bootstrap.install(store, trace)
   loginWindow.ClickEnterGame = manualLogin
   loginWindow.OnShowAnimationEnd = function()
     LoginMgr.canTouch = true
-    if not skipAutoLogin then startLogin() end
+    if menu then
+      local requested = pendingSlot
+      pendingSlot = nil
+      if requested then enterSlot(requested) else manualLogin() end
+    elseif not skipAutoLogin then
+      startLogin()
+    end
   end
   trace("installed")
 end

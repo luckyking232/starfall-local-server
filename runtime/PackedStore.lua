@@ -1,7 +1,7 @@
 local PackedStore = {}
 local schema = 1
 local missingFile = 2 -- ENOENT on Android
-local busy = false -- One local profile. A second spelling of its path must not bypass the writer.
+local busy = false -- All slots share the same synchronous writer, including path aliases.
 
 local function isCounter(value)
   return math.type(value) == "integer" and value >= 0
@@ -118,7 +118,8 @@ local function decodeSnapshot(json, content, validateProfile, migrateLegacy)
     local checked, valid = pcall(validateProfile, profile, json)
     if not checked or valid ~= true then return nil end
   end
-  return {revision = envelope.revision, session = envelope.session, profile = profile}, nil, ledger
+  return {revision = envelope.revision, session = envelope.session, profile = profile,
+    slotName = ledger.slotName, lastPlayed = ledger.lastPlayed}, nil, ledger
 end
 
 local function readSnapshot(json, path, validateProfile, migrateLegacy)
@@ -149,18 +150,43 @@ local function copyObject(json, value)
   if json.isObject(copy) then return copy end
 end
 
-function PackedStore.new(root, json, seed, makeDirectory, validateProfile, migrateLegacy)
+function PackedStore.new(root, json, seed, makeDirectory, validateProfile, migrateLegacy, slot)
   json = json or require("StandaloneJson")
   local store = {}
   local directory = root .. "/StarfallStandalone"
+  if slot ~= nil then
+    assert(isCounter(slot) and slot > 0, "invalid slot")
+    if slot > 1 then directory = directory .. "/slots/" .. slot end
+  end
   local mainPath = directory .. "/profile.json"
   local backupPath = directory .. "/profile.backup.json"
+  local marker = directory .. "/deleted"
 
-  local function serialized(operation)
+  local function deletionState()
+    local file, _, errno = io.open(marker, "rb")
+    if not file then
+      if errno == missingFile then return "live" end
+      return nil, "STORAGE_ERROR"
+    end
+    local state = file:read("a")
+    if not file:close() or (state ~= "deleted" and state ~= "purging") then
+      return nil, "STORAGE_ERROR"
+    end
+    return state
+  end
+
+  local function serialized(operation, management)
     return function(_, ...)
       if busy then return nil, "STORAGE_BUSY" end
       busy = true
-      local ok, value, failure = pcall(operation, ...)
+      local ok, value, failure = pcall(function(...)
+        if not management then
+          local state, reason = deletionState()
+          if not state then return nil, reason end
+          if state ~= "live" then return nil, "SLOT_DELETED" end
+        end
+        return operation(...)
+      end, ...)
       busy = false
       if not ok then return nil, "STORAGE_ERROR" end
       return value, failure
@@ -215,11 +241,74 @@ function PackedStore.new(root, json, seed, makeDirectory, validateProfile, migra
   store.load = serialized(function(isCurrent)
     if isCurrent and not isCurrent() then return nil, "BRIDGE_READY_CANCELLED" end
     local current, failure = readCurrent()
-    if failure == "PROFILE_UNINITIALIZED" then
+    if failure == "PROFILE_UNINITIALIZED" and slot == nil then
       return commit(1, 0, seed, newLedger(), nil, "SEED_INVALID", true)
     end
     return current, failure
   end)
+
+  -- Scanning the chooser must not initialize or repair any files.
+  store.inspect = serialized(function()
+    local state, reason = deletionState()
+    if not state then return nil, reason end
+    local current, failure = readCurrent()
+    local row = {deleted = state ~= "live", purging = state == "purging", error = failure}
+    if current then
+      row.revision, row.session = current.revision, current.session
+      row.name, row.lastPlayed = current.slotName, current.lastPlayed
+      row.recovered = current.recovered
+      local actor = current.profile.actor or {}
+      row.player, row.level, row.created = actor.name, actor.level, actor.createStamp
+      row.members = #(current.profile.cards or {})
+    end
+    return row
+  end, true)
+
+  store.create = serialized(function(name)
+    local _, failure = readCurrent()
+    if failure ~= "PROFILE_UNINITIALIZED" then return nil, failure or "SLOT_EXISTS" end
+    local ledger = newLedger()
+    ledger.slotName = name
+    return commit(1, 0, seed, ledger, nil, "SEED_INVALID", true)
+  end)
+
+  store.rename = serialized(function(name, expectedRevision)
+    local current, failure, previousMain, ledger = readCurrent()
+    if not current then return nil, failure end
+    if current.recovered then return nil, "RECOVER_FIRST" end
+    if current.revision ~= expectedRevision then return nil, "REVISION_CONFLICT" end
+    if current.revision == math.maxinteger then return nil, "COUNTER_EXHAUSTED" end
+    ledger.slotName = name
+    return commit(current.revision + 1, current.session, current.profile, ledger, previousMain, "INVALID_PROFILE")
+  end)
+
+  store.changeDeletion = serialized(function(action, expected)
+    local state, reason = deletionState()
+    if not state then return nil, reason end
+    if (state ~= "live") ~= expected.deleted or (state == "purging") ~= expected.purging then
+      return nil, "SLOT_CHANGED"
+    end
+    local current, failure = readCurrent()
+    if failure and failure ~= "STORAGE_INVALID_PROFILE" then return nil, failure end
+    if (current and current.revision) ~= expected.revision or failure ~= expected.error
+        or (current and current.recovered) ~= expected.recovered then return nil, "SLOT_CHANGED" end
+    if action == "trash" and state == "live" then
+      if not publish(marker, "deleted") then return nil, "STORAGE_ERROR" end
+    elseif action == "restore" and state == "deleted" then
+      if not os.remove(marker) then return nil, "STORAGE_ERROR" end
+    elseif action == "purge" and state ~= "live" then
+      -- A stopped purge may be resumed, but never restored as a partial slot.
+      if state ~= "purging" and not publish(marker, "purging") then return nil, "STORAGE_ERROR" end
+      for _, path in ipairs({backupPath .. ".pending", mainPath .. ".pending",
+          marker .. ".pending", backupPath, mainPath}) do
+        local removed, _, errno = os.remove(path)
+        if not removed and errno ~= missingFile then return nil, "STORAGE_ERROR" end
+      end
+    else
+      return nil, "SLOT_CHANGED"
+    end
+    return true
+  end, true)
 
   -- Compatibility path for initial login and navigation migration only.
   store.save = serialized(function(profile, expectedRevision)
@@ -231,7 +320,7 @@ function PackedStore.new(root, json, seed, makeDirectory, validateProfile, migra
     return commit(current.revision + 1, current.session, profile, ledger, previousMain, "INVALID_PROFILE")
   end)
 
-  store.beginSession = serialized(function(expectedRevision)
+  store.beginSession = serialized(function(expectedRevision, playedAt)
     local current, failure, previousMain, ledger = readCurrent()
     if not current then return nil, failure end
     if expectedRevision ~= nil and (not isCounter(expectedRevision) or current.revision ~= expectedRevision) then
@@ -240,6 +329,7 @@ function PackedStore.new(root, json, seed, makeDirectory, validateProfile, migra
     if current.revision == math.maxinteger or current.session == math.maxinteger then
       return nil, "COUNTER_EXHAUSTED"
     end
+    if isCounter(playedAt) then ledger.lastPlayed = playedAt end
     return commit(current.revision + 1, current.session + 1, current.profile, ledger, previousMain, "STORAGE_INVALID_PROFILE")
   end)
 
