@@ -6,9 +6,11 @@
 
 ## 获取源码和固定资源
 
+**第一次参与开发请从[新开发者完整流程](docs/developer-guide.md)开始**，其中包含 Windows 命令、固定版本复现、资源准备、打包签名、MuMu 安装及两种权限模式的 PR 步骤。
+
 完整构建需要约 4.2 GB 原始输入。资源子模块保存官方底包的无损分段和固定版本的增量文件，准备工具验证资源并还原官方底包。打包器以该底包为输入，生成独立的单机 APK。
 
-先安装 Python 3.13，然后运行以下命令。Windows 可将 `python3.13` 换成 `py -3.13`，使用 `.\.venv\Scripts\Activate.ps1` 激活虚拟环境。
+先安装 Python 3.13。下面快速命令使用 Bash；Windows 请用[完整流程](docs/developer-guide.md)中的 PowerShell 命令，直接调用虚拟环境，无需激活脚本。
 
 ```sh
 git clone --recurse-submodules https://github.com/luckyking232/starfall-standalone.git
