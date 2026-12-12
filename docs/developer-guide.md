@@ -2,34 +2,33 @@
 
 本文面向第一次参加项目的开发者。按顺序完成第 1–8 节，可以在自己的电脑上构建、签名、安装并自行验收固定基线；从第 9 节开始进入日常开发。主流程使用 **Windows PowerShell**，命令在主仓库根目录运行。逐段执行，任一步失败先解决错误，再继续下一步。Linux/macOS 的命令差异见第 13 节。
 
-完整构建基线在 Windows x64、标准版 CPython 3.13.5 上实测；Windows 安装 Python 时选择 64 位常规构建。
+已验收的目录化版本使用 Windows x64 和标准版 CPython 3.13.5。Windows 安装 Python 时选择 64 位常规构建。
 
 源码仓库：[starfall-standalone](https://github.com/luckyking232/starfall-standalone)。固定输入仓库：[starfall-standalone-assets](https://github.com/luckyking232/starfall-standalone-assets)。两者均公开，读取不需要仓库写权限，资源使用普通 Git。
 
 ## 1. 先确认要复现的版本
 
-本文的构建基线是 2026-12-12 接入目录化底包的原主页版本。以后 `main` 会继续更新；需要复现这一版时，使用下表中的源码提交与它记录的子模块提交。游戏功能及未签名 APK 字节与此前验收版保持一致。
+本文按底包分仓后的布局构建原主页版本。主仓库保存原 APK 的程序和重建信息，`resources/game` 子模块保存原包资源及冻结增量。复现固定版本时，以[分仓验收记录](base-program-migration-acceptance.md)中的源码提交或公开标签为起点，并检出该提交记录的子模块。
 
-| 项目 | 已验收基线 |
+| 项目 | 固定输入及构建核对值 |
 | --- | --- |
-| 源码提交 | `bab0155d20ba48785c1b34f26e47582f4eba78e9`，固定标签 `directory-baseline-2026-12-12` |
-| 资源子模块提交 | `f96e28b37dc0c2bd95563bde4c46f1ef64e98db6` |
-| 资源总清单 | schema 2，21,665 个输入 / 4,351,672,830 字节；SHA-256 `65bd54bf56316b7e4c5e77db271799e6db7a4b3e92aac7cb3263ff1f7f220cf3` |
+| 主底包清单 | `base/official-build23/manifest.json`，`apk-directory-v1`，8,777,034 字节，SHA-256 `34ead8158c3558d6576207f0236ffbfa54ed26af7efba32acc9beb3636ee3f93` |
+| 资源清单 | `resources/game/inventory.json`，schema 3，20,815 个输入 / 4,141,645,155 字节，SHA-256 `8d54314f153d7ab2a4164b4db3cb1c73a2183727db5c480ec8de7618d066e689` |
 | 资源版本 | `134405862109014364` / `A162.D415.O170.V6` |
 | 官方底包 | 1,703,386,193 字节；SHA-256 `ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad` |
 | 未签名单机 APK | 4,194,644,518 字节；SHA-256 `3adafd68fd9377baff4e19ca9249b0f59f07e0170678fc3ca4953964ebb6079a` |
 | 应用身份 | `dev.fallstar.standalone`，桌面名称「星落单机版」 |
 | 当前功能 | 本地账号、原版主页、成员列表、初始角色详情及返回／主页／快捷菜单 |
 
-新账号为 UID 10001「单机玩家」，账号 3 级、初始角色 1 级。战斗、抽卡、完整养成等仍待开发。本轮固定输入、构建和新 MuMu 实测见[目录化接入验收](directory-base-acceptance.md)。前序协作迁移和设备记录分别保留在[迁移验收](repository-migration-acceptance.md)与[原主页验收](standalone-home-acceptance.md)。
+新账号为 UID 10001「单机玩家」，账号 3 级、初始角色 1 级。战斗、抽卡、完整养成等仍待开发。上表的 APK 身份用于比较分仓构建与前序验收产物，实际验证范围见[分仓验收记录](base-program-migration-acceptance.md)。
 
-本轮从新目录还原的底包构建并签名，仍得到 `0e499a…` 整包，在全新 MuMu 实例上完成断网首次准备、主页／成员／初始详情和原导航实点、断网冷启与业务档案全等核对。此前 `6e27…` 是后来撤回的早期候选；其历史证据不会替代本轮设备实测。自己生成的新签名包，应按第 8 节记录自己的设备结果。
+已签名的 `0e499a…` 在分仓前的目录化验收中完成 MuMu 断网首次准备、主页／成员／初始详情、原导航实点、断网冷启与业务档案核对。其源码、资源和设备范围见[目录化接入验收](directory-base-acceptance.md)，更早的设备记录见[原主页验收](standalone-home-acceptance.md)。自己生成的新签名包，应按第 8 节记录自己的设备结果。
 
 官方 APK 是构建输入，准备工具从真实 APK 文件、完整 bundle 与小型容器元数据中无损重建它。安装最终单机 APK 后，资源由 APK 自身提供，运行不需要再安装官方 App，也不需要电脑启动服务。
 
 ## 2. 准备工具和空间
 
-建议给工程所在磁盘预留 **40 GB 以上**可用空间。当前清单列出的原始输入约 4.35 GB，Git 的实际下载量由压缩和检出历史决定；Git 对象、资源工作树、底包缓存、扩展资源卷，以及未签名／对齐／已签名三个 APK 会同时占空间。下载和构建期间保留这些文件，便于校验与重试。
+建议给工程所在磁盘预留 **40 GB 以上**可用空间。两仓固定输入合计约 4.35 GB，Git 实际下载量由压缩和检出历史决定。Git 对象、工作树、底包缓存、扩展资源卷及未签名／对齐／已签名三个 APK 会同时占空间。下载和构建期间保留这些文件，便于校验与重试。
 
 | 工具 | 版本及用途 | 获取方式 |
 | --- | --- | --- |
@@ -48,29 +47,32 @@
 
 ## 3. 克隆源码并拉取对应资源
 
-先选择源码提交，再初始化它记录的资源子模块。在准备存放工程的父目录运行：
+以下示例克隆源码并检出[分仓验收记录](base-program-migration-acceptance.md)对应的固定标签，再同步该版本记录的资源。若要构建当前 `main`，跳过获取标签和 detached 检出的四行，直接同步 `main` 记录的子模块。
 
 ```powershell
 git clone https://github.com/luckyking232/starfall-standalone.git
-Set-Location starfall-standalone
-git fetch origin tag directory-baseline-2026-12-12
-if ($LASTEXITCODE) { throw 'fixed source tag fetch failed' }
-git switch --detach directory-baseline-2026-12-12
-if ($LASTEXITCODE) { throw 'fixed source checkout failed' }
+if ($LASTEXITCODE) { throw 'source clone failed' }
+Set-Location starfall-standalone -ErrorAction Stop
+git fetch origin tag base-split-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'baseline tag fetch failed' }
+git switch --detach base-split-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'baseline checkout failed' }
 git rev-parse HEAD
 git submodule sync --recursive
 git submodule update --init --recursive --depth 1
+if ($LASTEXITCODE) { throw 'fixed resource checkout failed' }
+git rev-parse HEAD:resources/game
 git -C resources/game rev-parse HEAD
 git submodule status resources/game
 ```
 
-资源提交应为 `f96e28b37dc0c2bd95563bde4c46f1ef64e98db6`。`git submodule status` 正常行以空格开头；`-` 表示尚未初始化，`+` 表示工作树版本与主仓库记录不同。先处理版本差异，再准备资源。
+两条资源提交查询应输出相同 SHA。`git submodule status` 正常行以空格开头，`-` 表示尚未初始化，`+` 表示工作树版本与主仓库记录不同。先处理版本差异，再准备资源。
 
-这里的 detached HEAD 用于复现固定快照，源码 SHA 应与表格一致。固定标签保留这份已实测的源码，功能分支以后 Squash 合并并删除也不影响获取。后面的开发步骤会从最新 `test` 创建有名称的功能分支。在浏览器中保留本页即可；切换源码快照时，本地文档也会回到该快照的内容。
+固定复现使用 detached HEAD。留存本次实际的主仓库和子模块 SHA，后面的开发步骤仍从最新 `test` 创建功能分支。要复现分仓前的 schema 2 版本，按[历史固定标签的检出命令](directory-base-acceptance.md#固定复现基线)切换后使用该快照内的构建文档。
 
-首次读取约 4.35 GB 原始输入对应的 Git 对象，耗时取决于网络。主仓库已设置浅子模块，命令显式加 `--depth 1`；旧 33 段仍保留在资源历史中，浅取可避免一并下载旧历史。已有完整资源克隆不会自动缩小。新检出可用 `git -C resources/game rev-parse --is-shallow-repository` 查看浅取状态。需要保留 `.git` 和 `resources/game`；GitHub 的 Download ZIP 不会自动带齐子模块。普通开发使用主仓库固定的资源，**不要运行 `git submodule update --remote` 追资源仓库最新分支**。
+首次读取约 4.35 GB 原始输入对应的 Git 对象，耗时取决于网络。主仓库已设置浅子模块，命令显式加 `--depth 1`。旧分段和分仓前的程序文件保留在资源历史中，浅取减少历史下载。已有完整资源克隆的旧对象仍在本地，可用 `git -C resources/game rev-parse --is-shallow-repository` 查看检出是否为浅克隆。需要保留 `.git` 和 `resources/game`，GitHub 的 Download ZIP 只提供主仓库文件。用上面的固定提交更新命令保持源码与资源匹配。
 
-若只想获取当时最新 `main`，可另用 `git clone --recurse-submodules --shallow-submodules https://github.com/luckyking232/starfall-standalone.git`；此时以实际检出的源码与资源版本为准。
+新克隆也可用 `git clone --recurse-submodules --shallow-submodules https://github.com/luckyking232/starfall-standalone.git` 一次完成，此时以实际检出的源码与资源版本为准。
 
 ## 4. 配置本机环境
 
@@ -122,16 +124,17 @@ if ($LASTEXITCODE) { throw 'resource preparation failed' }
 Get-FileHash -Algorithm SHA256 '.local/inputs/mumu-official-2.0.0-build23.apk'
 ```
 
-准备工具核对 schema 2 总清单、14,136 个底包目录文件及冻结资源，从真实文件重新生成原压缩流并验证整包 SHA-256，全部通过后才原子发布底包缓存；同时生成 43 份回归使用的原版 Lua／配置参考。正确缓存可复用，输入仍会重新校验。
+准备工具对照固定身份校验主底包清单和 schema 3 资源清单，逐项验证两侧文件、冻结输入及原目录映射。工具从两边真实文件重建官方 APK，通过整包 SHA-256 校验后才原子发布缓存，同时从冻结资源生成 43 份回归使用的原版 Lua／配置参考。复用正确底包缓存前仍会校验两侧输入。
 
 | 结果 | 位置 |
 | --- | --- |
-| 官方 APK 的原目录与完整 bundle | `resources/game/base/official-build23/apk/` 和 `bundles/`，容器信息在同级 `manifest.json`、`metadata/` |
+| 官方 APK 的程序与重建信息 | `base/official-build23/`，含 `apk/` 中的非 `assets/` 文件、`manifest.json`、`metadata/` |
+| 官方 APK 的原包资源与完整 bundle | `resources/game/base/official-build23/apk/assets/`、`resources/game/base/official-build23/bundles/` |
 | 原 AB／目录输入 | `resources/game/frozen/`，7,528 个散文件，保持原字节 |
 | 校验还原的官方底包 | `.local/inputs/mumu-official-2.0.0-build23.apk` |
 | 生成的 Lua／配置参考 | `.local/reference/` |
 
-底包 SHA-256 应与第 1 节一致。命令失败时先解决缺失文件、损坏、资源版本不一致或重压缩不兼容，保留错误信息；不要跳过校验，也不要改用普通 ZIP 重新压缩来代替固定底包。默认路径已经互相分离，按默认路径运行即可。
+底包 SHA-256 应与第 1 节一致。命令失败时先检查主仓库与子模块版本、两侧文件是否缺失或损坏，以及重压缩环境是否兼容。默认路径已把输入和输出分开。仅还原官方 APK、指定输入位置或排查输出路径时，见[构建手册](build.md#2-获取和校验固定输入)。
 
 此步骤准备的是**电脑上的构建输入**。设备安装最终 APK 后，首次启动的资源准备由 APK 自身完成，不需要手工向模拟器拷贝 AB。
 
@@ -144,7 +147,7 @@ Get-FileHash -Algorithm SHA256 '.local/inputs/mumu-official-2.0.0-build23.apk'
 if ($LASTEXITCODE) { throw 'regression tests failed' }
 ```
 
-本轮隔离克隆的测试数量、工具和跳过原因见[目录化接入验收](directory-base-acceptance.md#完整验证)。自己的结果若多出 SDK、Lua 或 LLVM 缺失导致的跳过，应补齐工具并记录实际结果。新增功能后测试数量可以增加。
+分仓后的回归范围见[分仓验收记录](base-program-migration-acceptance.md)，前序隔离克隆的测试数量、工具和跳过原因见[目录化接入验收](directory-base-acceptance.md#完整验证)。运行时按实际结果记录通过数、跳过项及原因。若需跑到 SDK、Lua 或 LLVM 相关用例，先补齐相应工具。
 
 正式构建运行：
 
@@ -237,9 +240,9 @@ if ($LASTEXITCODE) { throw 'APK installation failed' }
 4. 完全退出应用进程后，在断网状态冷启动；确认账号与已有存档保持。
 5. 记录首次准备、冷启、导航和持久化分别是否通过。只运行进程、看到启动图或通过宿主测试，不能填写为设备验收通过。
 
-ADB 仍连接时，可在首次启动和冷启前后执行 `& $adb -s $serial shell dumpsys connectivity` 保存网络状态。MuMu Android 15 本轮的断网输出为 `Active default network: none`；其他系统按实际输出判断。无输出或 ADB 断连本身不能作为断网证明。
+ADB 仍连接时，可在首次启动和冷启前后执行 `& $adb -s $serial shell dumpsys connectivity` 保存网络状态。目录化验收使用的 MuMu Android 15 在断网时输出 `Active default network: none`。遇到 ADB 断连时，通过下面的本机管理通道核对实际网络状态。
 
-本轮 MuMu 的 ADB 使用唯一的虚拟 Wi-Fi，关闭 Wi-Fi 会同时中断 ADB TCP 通道。此时保留断网，通过 MuMu 的本机管理通道查询和控制。以下路径换成本机实际安装位置，实例编号必须与刚安装的测试实例一致，先用 `info` 核对名称和端口。
+目录化验收使用的 MuMu 实例只有一张虚拟 Wi-Fi 网卡，关闭 Wi-Fi 会同时中断 ADB TCP 通道。此时保留断网，通过 MuMu 的本机管理通道查询和控制。以下路径换成本机实际安装位置，实例编号必须与刚安装的测试实例一致，先用 `info` 核对名称和端口。
 
 ```powershell
 $mumuManager = 'C:\Program Files\Netease\MuMu\nx_main\MuMuManager.exe'
@@ -259,7 +262,7 @@ $vmIndex = [int](Read-Host '输入刚安装APK的MuMu测试实例编号')
 & $mumuManager sh -v $vmIndex -c 'am start -W -n dev.fallstar.standalone/com.pn.sdk.activitys.PnAppStartUpActivity'
 ```
 
-强停后的 `pidof` 应为空；重新打开后需等待原加载结束并实际进入主页。验收后停止测试应用，将飞行模式、Wi-Fi 和移动数据恢复到测试前记录的值，再关闭该测试实例。本轮起点为 `0/1/1`，已恢复；其他人的设备以自己的起点为准。
+强停后的 `pidof` 应为空，重新打开后等待原加载结束并实际进入主页。验收后停止测试应用，将飞行模式、Wi-Fi 和移动数据恢复到测试前记录的值，再关闭该测试实例。
 
 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` 通常表示已有单机版使用另一把签名密钥。使用同一开发密钥重打，或先在独立测试实例安装；需要切换签名时先安排存档备份。不要为处理签名冲突直接清空已有用户数据，也不要卸载官方 App。
 
@@ -316,7 +319,8 @@ git remote -v
 | `config/local-seed.json` | 新账号初始状态；已有存档不会靠改 seed 自动重置 |
 | `tools/compose_packed_runtime.py`、`tools/build_packed.py` | 正式运行层组合及打包入口 |
 | `tests/` | Python、Lua、原版消费者、资源及打包回归 |
-| `resources/game/` | 固定输入子模块；普通源码任务保持其引用 |
+| `base/official-build23/` | 原 APK 的程序、容器元数据与重建清单 |
+| `resources/game/` | 原包资源与冻结增量子模块 |
 
 `host/`、`native/`、`tools/build.py` 等还保留早期实验与测试，正式产物以运行合同声明的 packed 入口为准。
 
@@ -404,7 +408,7 @@ gh pr create --repo luckyking232/starfall-standalone --base main --head test
 
 维护者确认实际来源为本仓库的 `test`，审查工作流修改，并等最新合并版本的 `Source checks` 通过；晋级选择 **Create a merge commit**。长期保留 `test` 和 `main`，只清理临时分支。`main` 允许 Merge 且不要求 `test` 先合回 `main` 的晋级提交，支持持续重复晋级。
 
-资源更新独立安排。先发布经过核验的资源仓库提交，再由主仓库 PR 更新子模块引用、清单身份及相关版本／格式约束，并完成固定输入准备、全量回归和构建。仅更新 gitlink 可能被当前固定清单校验拒绝；不要随意改资源来通过校验。具体引用命令见[协作手册](collaboration.md#更新资源)。
+资源仓库先经临时分支 PR → `test` → `main` 发布经过核验的提交。主仓库随后按相同流程更新子模块引用、清单身份及相关版本／格式约束，并完成固定输入准备、全量回归和构建。具体引用命令见[协作手册](collaboration.md#更新资源)。
 
 ## 13. Linux/macOS 命令差异
 
@@ -427,17 +431,17 @@ python="$PWD/.venv/bin/python"
 
 签名时使用 SDK `build-tools/35.0.0/zipalign` 和 `apksigner`，去掉 `.exe`／`.bat`；密钥、输入输出与参数顺序沿用第 7 节。ADB 位于 `platform-tools/adb`。比较散列可用 `sha256sum`，macOS 可用 `shasum -a 256`。
 
-Linux 的托管源码 CI 和 WSL 原底包完整重建已验证；完整单机 APK 构建、签名和 MuMu 验收在 Windows 完成。这里给出跨平台工具调用差异，Linux 的完整 APK 构建和 macOS 完整环境本轮未实测，安装依赖和本机工具后须记录实际结果。
+目录化历史基线的托管源码 CI 在 Linux 上通过，原底包在 WSL 完整重建，完整单机 APK 构建、签名和 MuMu 验收在 Windows 完成。分仓之后的实际测试环境见[分仓验收记录](base-program-migration-acceptance.md)。
 
 ## 14. 常见卡点
 
 | 现象 | 处理 |
 | --- | --- |
 | `resources/game` 是空目录 | 使用 Git 克隆，运行 `git submodule update --init --recursive --depth 1`；不要只下载源码 ZIP |
-| 清单、底包目录文件或冻结资源散列不匹配 | 核对主仓库记录的 gitlink 和子模块 HEAD，保留报错；恢复对应固定资源后重新准备，不跳过校验 |
+| 清单、底包目录文件或冻结资源散列不匹配 | 核对主仓库 `base/official-build23/`、记录的 gitlink 和子模块 HEAD，保留报错并恢复成对的固定输入后重新准备 |
 | PowerShell 禁止运行 `Activate.ps1` | 使用第 4 节的 `$python` 直接调用虚拟环境，无需改变系统执行策略 |
 | Lua/SDK/LLVM 测试跳过 | 看 `pytest -rs` 原因，补齐对应工具或明确说明范围；Lua 要求 5.4 |
-| `cache` 或输出路径被拒绝 | 使用默认 `.local` 布局；缓存、构建输出、参考目录与资源输入完全分离 |
+| `cache` 或输出路径被拒绝 | 使用默认 `.local` 布局，使缓存、构建输出和参考目录同时与主侧底包和资源侧输入分离 |
 | 签名或对齐后 byte 128 检查失败 | 核对 SDK 35.0.0、构建／对齐／签名顺序与当前生成的 runtime；保留候选，不用其他 ZIP 工具重压 |
 | APK 安装提示签名冲突 | 复用原开发密钥或改用新测试实例；先处理存档备份，再决定如何切换签名 |
 | push `test/main` 被拒绝，或 PR 目标误设 `main` | 从功能分支向 `test` 提 PR；晋级由同仓库 `test` 向 `main` 发起 |

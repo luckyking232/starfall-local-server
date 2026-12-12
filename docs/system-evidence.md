@@ -4,7 +4,7 @@
 
 ## 当前基线与支持范围
 
-本轮核对的本地远端引用：`test=f3b88f7b45ca3c5a4b677309c8b7b5b57cdb8a95`，`main=2bd43773d861f6c2d48d7545b77b3ceac48059a3`，二者树相同。资源 gitlink 为 `f96e28b37dc0c2bd95563bde4c46f1ef64e98db6`。这是本轮取证起点，不表示以后克隆时仍是最新提交。
+整理系统清单时核对的本地远端引用为 `test=f3b88f7b45ca3c5a4b677309c8b7b5b57cdb8a95`、`main=2bd43773d861f6c2d48d7545b77b3ceac48059a3`，二者树相同，资源 gitlink 为 `f96e28b37dc0c2bd95563bde4c46f1ef64e98db6`。当前构建从主仓库 `base/official-build23/` 读取原程序和底包重建信息，从固定子模块 `resources/game/` 读取原包资源和冻结输入，版本与迁移范围见[底包分仓验收](base-program-migration-acceptance.md)。
 
 冻结原版为 `2.0.0(23)_A162.D415.O170.V6`，资源版本 `134405862109014364`。原底包 SHA-256 为 `ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad`。本清单继续沿用完整包内资源与原客户端执行逻辑，独立应用名为“星落单机版”。
 
@@ -17,7 +17,7 @@
 | 原协议接线 | 34 个声明条目，33 个能按固定协议分发：13 个快照／派生／固定状态读，20 个初始空读 | 没有玩法写请求；成功空读不代表任务、招募、邮件等可玩 |
 | 战斗与各场景 | 原客户端战斗代码／资源保留，主线初始场景记录存在 | 单机准备／开战／结算／奖励／推进没有接通，不能用旧工程玩法原型替代此 APK 的证据 |
 
-历史验收详见[原主页验收](standalone-home-acceptance.md)、[目录化接入验收](directory-base-acceptance.md)和[开发者手册](developer-guide.md)。它们的测试数量、APK 和设备范围属于各自当时的产物，本轮不把历史通过数当作新增玩法测试结果。
+历史测试数量、APK 和设备范围见[原主页验收](standalone-home-acceptance.md)与[目录化接入验收](directory-base-acceptance.md)。当前准备与打包流程见[开发者手册](developer-guide.md)。
 
 ## 正式运行链和共享状态
 
