@@ -1,6 +1,13 @@
 # 星落单 APK 施工状态
 
-最后更新：2026-12-11。阶段：协作仓库切换及远端验收完成；原主页 APK 的功能范围保持原验收结果，后续玩法开发另开功能任务。
+最后更新：2026-12-12。阶段：协作仓库迁移已完成；正在整理开发者复现手册、研究底包目录化无损重建，并恢复适配单机架构的进度网页。原主页 APK 功能范围保持原验收结果。
+
+## 2026-12-12 当前任务
+
+- 完整开发者流程已写入 docs/developer-guide.md，覆盖克隆固定版本、环境、资源、回归、打包签名、MuMu 与两种权限模式的 PR；README/CONTRIBUTING/build/collaboration 已加入口。工作分支 docs/developer-onboarding，按 PR→test→main 交付。17 组 PowerShell 示例解析、33 个本地链接／锚点核对通过；独立复核 Approved，首次断网启动顺序与三份历史设备证据区别已修正。
+- 新建 .local/onboarding-validation/venv 安装锁定依赖后 pip check 干净；真实 prepare 生成43参考、组合29928B、现有 APK runtime byte128校验通过，完整213tests/55subtests通过、1Win symlink权限skip已Linux覆盖；重新核对未签名包4194644518B/SHA3adafd68…一致。证据 .local/onboarding-validation/validation.json 与 full-suite.txt。系统 Python 的其他项目依赖保持原状，本任务验证使用独立环境。
+- 底包真实目录化研究已实测成功：1265普通APK文件+12868完整原bundle+5元数据=14138文件/1856304442B，最大60807890B、均<100MiB；922Deflate在Python3.13.5/zlib1.3.1 level9精确重压，无原压缩副本，两份ZIP容器元数据共222469B。重建1703386193B/SHAab9a…、204个8MiB读块逐字节相同，SDK35 v1/v2/v3验签通过。公开结论 docs/base-apk-directory-research.md；详细脚本和证据 .local/apk-directory-study。生产方案尚未迁移；跨平台压缩、准备器硬化、资源仓库追加历史成本须另验，不能把研究当作已接入。
+- 用户已改变此前关闭网页的决定，要求恢复适配当前架构的进度页。旧site/progress/workflow研究已完成，.local/progress-site-study/report.md；设计为 docs/superpowers/specs/2026-12-12-progress-site-design.md。当前 Pages 仍关闭，页面结构确认问题已异步发给用户，等待答复后实现与发布；不要把此前关闭授权当作禁止恢复。沿用旧外观，按实现／宿主／设备证据分列，不虚构总完成率；根负责最终操作。
 
 ## 当前协作仓库
 
