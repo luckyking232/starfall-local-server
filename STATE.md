@@ -1,26 +1,26 @@
 # 星落单 APK 施工状态
 
-最后更新：2026-12-12。阶段：目录化资源／构建／网页实现与全部本地验收完成；最终独立评审、规范PR晋级和Pages公开部署待执行。不得重做已完成资源上传或MuMu验收。原主页APK玩法范围保持。
+最后更新：2026-12-12。阶段：底包目录化、资源／构建／协作文档更新、进度页恢复及首轮全部验收已完成。已发布基线 main=3dc0ef9、test=c0771a8，Pages=48925661832；本回执继续经正常PR同步，最新部署以站点页脚为准。不要重复资源迁移或旧MuMu验收。
 
-## 已授权执行：底包目录化与网页恢复
+## 目录化与进度页交付（已完成）
 
-- 用户已明确确认推荐网页方向，并要求底包目录化正式接入、资源仓库／构建／文档一起更新及完整验证。此前网页结构等待答复已解除，不再请求重复批准。
-- 当前主线 feature/directory-assets-progress，从已批准设计提交d637f35出发；已发布开发者手册／研究为 PR12→13、main=f31540c、test=6ae0ebb，两者同树。后续仍功能PR→test→main，无保护绕过。
-- 执行计划 docs/superpowers/plans/2026-12-12-apk-directory-integration.md 与 2026-12-12-progress-site-restoration.md。先生产codec/prepare接口和评审，再真实资源导出、跨平台还原与分批上传；网页独立任务之后接入最终证据，根负责完整验收与发布。
-- 保留资产旧历史与5e1ef9f，旧本地33段移到忽略备份；新检出请求浅子模块以减少历史流量，不重写资源历史。已告知新增目录约1.86GB、预估约1.7GB代理上传（以实际pack为准）。
-- 不变量：底包1703386193B/SHAab9a…；新未签名APK4194644518B/SHA3ada…；资源版本、游戏运行层及已有用户存档保持。完整验证包括新目录生成、Windows/WSL、隔离克隆、全量回归、实际构建签名与隔离MuMu断网/UI/持久化，并分别记录证据。
-- Directory Task1实现4b864d0、修复d8fb11a与5f62ba8，独立directory_codec_review最终Approved，0Critical/Important。恢复覆盖、目录映射认证及Windows尾点／空格／扩展前缀和DrvFS大小写别名检查已修。报告／review diff在.local/directory-integration/task-1-*；非阻塞限制为中断导出可能留下无清单目录，读取器拒绝，重试使用新目录。
-- 已验证生产导出树现已移动到E:/FallStar/starfall-standalone-assets/base/official-build23，不再位于.local/directory-integration/task1-export。manifest SHA34ead8158c3558d6576207f0236ffbfa54ed26af7efba32acc9beb3636ee3f93，14135输入+manifest=14136文件/1858773668B。Windows还原和204块逐字节比较、v1/v2/v3验签通过；最终5f62ba8的WSL完整还原task1-wsl-reviewed.apk同样为1703386193B/SHAab9a…。
-- WSL全部922压缩流在Python3.13.15/zlib1.3.2精确匹配；最终5f62ba8完整还原已通过。冻结4b先前160.49s、峰值63668KiB；之前一次ENOMEM未复现，没有改WSL配置。/tmp临时环境跨调用不可靠，持久Linux测试环境为/mnt/e/FallStar/starfall-standalone/.local/directory-integration/linux-venv/bin/python，requirements锁定且pipcheck干净；Windows用.local/onboarding-validation/venv/Scripts/python.exe。
-- 新建MuMu1“星落目录化验收”Android15，安装前官方和单机包均不存在，119G可用。新构建签名包0e499a…首次实装成功；断网1/0/0且Active default network:none后10:55:42启动PID3559，经原SDK／中文语音选择，自动准备并进入UID10001／账号Lv3主页、初始Lv1菲尼斯详情，原返回／城堡／快捷菜单已实际操作。11:03强停后新PID9178断网冷启，实际原主页和成员再次通过；profile业务字段全等、session1→2/revision3→4。原0号仍停止、其App／数据未操作。证据.local/directory-integration/device。
-- 资源根从干净5e1ef9f追加10个有界提交，最终f96e28b37dc0c2bd95563bde4c46f1ef64e98db6。旧33段及旧清单已无损移入已核实绝对路径的.local/base-before-directory-5e1ef9f，无递归删除／历史重写。新schema2 inventory SHA65bd54bf56316b7e4c5e77db271799e6db7a4b3e92aac7cb3263ff1f7f220cf3，21665输入/4351672830B，最大60807890B。独立实际Git blob审计0发现；全部批次正常推送成功，匿名无凭据助手ls-remote确认完整final。源constant／shallow及gitlink已匹配完整f96提交，通过本地审计对象更新，避免再次代理下载。
-- 从最终WSL还原底包实际构建unsigned4194644518B/SHA3adafd68…，zipalign -P16、维护证书v1/v2/v3及byte128均通过；signed4194765980B/SHA0e499ae3670150723c5f2e9d94fa276d02b716acbddaa19b7a9967c65e64b043，与既有接受签名包整包一致。独立父目录默认准备／构建已通过，311tests／55subtests通过、2项Windows符号链接权限skip，1264非签名条目逐字节一致。签名私钥只读沿用本机，不公开。
-- 网页Task1提交1e7c3bf、修复d3d267e均已完成，独立最终复审Approved（0Critical/Important/Minor）。异常链接与发布排队两项已修；Pages部署队列只在源验证后进入且queue:max，部署前重查mainSHA。actionlint1.7.12尚不识别queue字段，窄过滤该诊断，其余lint／8项门禁模拟通过。真实Edge桌面1440和小屏390/320共43项浏览器检查通过，favicon冷缓存404已修；实际Pages仍关闭，待源码正常晋级main后启用并核对公开部署。
-- MuMu1的唯一wlan0关闭会切断TCP ADB；管理器sh RPC不受影响。全部断网验收改用该本地管理通道，输出经base64透传保持原UTF8／PNG，不为控制而重新联网。另起过仅本任务的ADB5049对照同样失败；收尾只停这个自建server，保留全局5037及原实例。网络已恢复起点0/1/1、测试包及MuMu1已停止、自建ADB5049已停，全局5037与原MuMu0保留。
+- 用户已授权完整接入、公开资源及源码、恢复推荐进度页与完整验证；不等待重复批准。源码／资源仓库仍为公开starfall-standalone与starfall-standalone-assets，未新增玩法系统。
+- codec最终5f62ba8、网页1e7c3bf+d3d267e均独立复审Approved；完整功能分支810e0e4最终评审0Critical/Important，两个Minor为环境变量根预先resolve与独立export中断无清单目录，详情docs/directory-base-acceptance.md。运行层未改。
+- 资源最终f96e28b37dc0c2bd95563bde4c46f1ef64e98db6，schema2 inventory65bd54bf56316b7e4c5e77db271799e6db7a4b3e92aac7cb3263ff1f7f220cf3，21665输入/4351672830B。底包目录14136文件/1858773668B、manifest34ead8158c3558d6576207f0236ffbfa54ed26af7efba32acc9beb3636ee3f93。独立实际Git blob审计全部大小/SHA匹配，最大60807890B，无LFS。10个有界批次及匿名finalref通过。
+- 原5e1ef9f历史、冻结子树原样保留，旧33段本机移动到资源仓库.local/base-before-directory-5e1ef9f，不重写历史。主gitlink、inventory锁定与shallow=true匹配；新手册显式depth1，已有完整clone不自动缩小。原始录像仍不上传。
+- 原底包1703386193B/SHAab9a…；Windows3.13.5/zlib1.3.1完整还原204块逐字节及v123通过，最终WSL3.13.15/zlib1.3.2同SHA、922Deflate相同。WSL服务边界只受控重跑，无shutdown或配置变更；早期一次ENOMEM未复现。生产树已移动到资源base，不在旧task1-export。
+- 独立目录E:/FallStar/starfall-directory-validation/main，全新venv/defaultprepare43参考、浅历史1且无alternates，无旧APK/参考缓存；完整311pass/2Windowslinkskip/55subtests。首次私有验证脚本漏建pytest父目录，原日志保留，修正预条件后重跑通过。默认unsigned4194644518B/SHA3adafd68…，1264payload与实装签名包逐字节一致。
+- 维护证书只读签名、zipalign -P16/v123/29928B Lua byte128均通过，signed4194765980B/SHA0e499ae3670150723c5f2e9d94fa276d02b716acbddaa19b7a9967c65e64b043，整包与历史accepted相同。当前canonical dist/starfall-standalone-home.apk已保存并复核同SHA，生成包／私钥不入Git。
+- 新MuMu1 Android15此前无官方/单机App，从本轮APK首次实装；持续飞行1/WiFi0/data0/NoDefaultNetwork，PID3559原SDK中文选择、包内准备、UID10001账号Lv3主页/成员/初始Lv1菲尼斯详情/返回/城堡/快捷菜单实际通过。强停后PID9178断网冷启主页/成员，业务profile全字段一致，仅session1→2/revision3→4。测试网络0/1/1已恢复，MuMu1与自建ADB5049已关闭；原0始终停止，原App/档案与全局ADB5037未操作。
+- 断网导致唯一wlan0和TCP ADB掉线，实测使用MuMuManager sh本机RPC，全程保持断网，Base64透传原UTF8/PNG；手册已补此流程。历史6e27仍撤回，历史同签升级只按原证据说明，不冒充本轮。
+- 功能PR14 Squash→test c0771a87183d2a055726f1633c85c79f71165e26；晋级PR15 Merge→main3dc0ef96209bc5b999bc8cceed9a793ec6265f7c。首轮main/test树同bdb07d0ca875cabd8d96ac0aa77cbc412b68c2bb，资源pin同f96；PR/test/main托管检查48925148109/48925304437/48925401016/48925596003成功，Linux217pass/8Win-onlyskip/11subtests，覆盖Windows权限skip的符号链接用例。Source checks/app15368、PR/admin/conversation/noforce/nodelete/test strict+linear/main merge配置均读回复核未变。
+- 固定标签directory-baseline-2026-12-12→bab0155d20ba48785c1b34f26e47582f4eba78e9已公开；无凭据新浅克隆和gitlink验证通过，避免Squash删除feature后丢复现基线。手册显式fetch标签，保留浏览器中的当前说明。tag中的构建源码与当前相同。
+- Pages https://luckyking232.github.io/starfall-standalone/ 已恢复公开HTTPS/workflow、无CNAME，github-pages仅main；首轮发布48925661832成功，六个匿名文件200/静态字节及deployment SHA精确匹配3dc0ef9。公开Edge三视口46/46、18/18公开链接、3锚点通过；本地43/43，长包名/SHA在320px自然换行无溢出。错误JSON屏蔽/恢复实际通过。数据12功能，回执增加本轮CI后10证据；战斗/招募/完整养成/其他系统仍待开发。
+- docs/developer-guide.md完整克隆→资源→构建签名→MuMu→功能PR，目录化研究/构建/协作/验收已更新；21组PowerShell、49相对链接/锚点通过。原始报告在.local/directory-integration与.local/progress-restoration；后续文档回执只同步已验证事实，经正常PR/CI/Pages再验证当前部署，绝不绕过长期分支。
 
-- 完整隔离验证源码bab0155d20ba48785c1b34f26e47582f4eba78e9，资源f96，工作区E:/FallStar/starfall-directory-validation/main：浅历史1、无alternates、全新venv/pipcheck、无旧APK/参考缓存、43参考、311pass/2skip/55subtests、默认unsigned3ada、1264payload等同实装signed0e。首次私有脚本漏建pytest父目录导致fixture失败，保存日志后补齐重跑已过。报告.local/directory-integration/clean-clone-validation.json。
-- 新文档docs/directory-base-acceptance.md、当前开发者指南／构建／协作／研究更新齐；21组PowerShell解析和49个仓库相对链接／锚点通过。当前site12条功能／9条证据，已补真实目录/311回归/新MuMu记录；数据校验和48项site回归通过，1Win符号链接skip。最终公开浏览器检查尚待。
-- 固定源码须发布标签directory-baseline-2026-12-12→bab0155，保留已实测feature提交；手册显式fetch标签，避免Squash和临时分支删除后无法checkout基线。标签与正常功能PR一同发布，不创建APK Release。最终发布后用正常文档PR补实际CI/Pages验收回执，避免长期STATE仍停留在待发布。
+## 后续入口
+
+新玩法从最新test创建临时功能分支；先确定原作行为、共享状态和完整用户流程，覆盖成功、失败回滚、关联界面刷新、导航与重启持久化，逐系统验收。当前工作不授权继续实现战斗或抽卡。构建按照当前公开开发者手册；固定源码标签用于复现本轮APK。
 
 ## 2026-12-12 前序交付（历史快照，当前以上方为准）
 

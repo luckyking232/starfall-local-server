@@ -51,6 +51,8 @@ python -m tools.prepare_resources
 
 资源按普通 Git 保存，主仓库固定资源提交。新检出用浅子模块，避免下载仍被历史保留的旧 33 段；已有完整资源克隆不会自动缩小。首次检出、构建和签名会同时占用 Git 对象、资源工作树、底包缓存、扩展资源卷和多个约 4.2 GB 的 APK 文件，建议预留 40 GB 以上空间。
 
+环境变量入口先解析资源根的真实路径；显式 `--resource-root` 还会拒绝输入根自身的目录重定向，目录内条目和固定内容在两个入口都受校验。
+
 默认配置可以直接使用。若从其他路径读取同一版本资源，可设 `STARFALL_RESOURCE_ROOT` 供准备与构建共同使用，或分别给准备传 `--resource-root PATH`、给构建传 `--stage-root PATH/frozen`。若准备时另设 `--cache-root PATH`，构建时用 `--source PATH/mumu-official-2.0.0-build23.apk`。解析后的 APK 缓存目录和 `.local/reference` 都须与资源输入目录完全分离，双方均不得包含对方。例如，资源在 `resources/game` 时，`--cache-root ./resources` 会被拒绝。
 
 只研究底包还原时，也可直接调用目录化工具，输出路径须尚不存在：
