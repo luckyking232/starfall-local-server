@@ -1,5 +1,12 @@
 # Standalone APK task ledger
 
+## Directory inputs and progress page 2026-12-12
+
+- User explicitly approved recommended page design and production directory migration; no pending execution approval. Plans: docs/superpowers/plans/2026-12-12-apk-directory-integration.md and 2026-12-12-progress-site-restoration.md.
+- Start branch feature/directory-assets-progress from d637f35. Existing onboarding+research PR12/13 delivered mainf31540c/test6ae0ebb same tree. Do not redo research or migration tasks below.
+- Directory Task1 production codec+prepare: pending implementation/review. Task2 resource materialization/publication: pending. Task3 isolated full/build/device/docs/promote: pending.
+- Site Task1 static data/UI/builder/checks/workflow: pending after directory interface task review. Site Task2 browser/deployment/final evidence: pending. Root owns settings, uploads, pin updates and device work; independent sol-high agents own scoped implementation and review.
+
 ## Collaboration migration 2026-12-11
 
 - Approved design: docs/superpowers/specs/2026-12-11-collaboration-migration-design.md; implementation plan: docs/superpowers/plans/2026-12-11-collaboration-migration.md.

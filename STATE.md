@@ -2,6 +2,14 @@
 
 最后更新：2026-12-12。阶段：协作仓库迁移已完成；正在整理开发者复现手册、研究底包目录化无损重建，并恢复适配单机架构的进度网页。原主页 APK 功能范围保持原验收结果。
 
+## 已授权执行：底包目录化与网页恢复
+
+- 用户已明确确认推荐网页方向，并要求底包目录化正式接入、资源仓库／构建／文档一起更新及完整验证。此前网页结构等待答复已解除，不再请求重复批准。
+- 当前主线 feature/directory-assets-progress，从已批准设计提交d637f35出发；已发布开发者手册／研究为 PR12→13、main=f31540c、test=6ae0ebb，两者同树。后续仍功能PR→test→main，无保护绕过。
+- 执行计划 docs/superpowers/plans/2026-12-12-apk-directory-integration.md 与 2026-12-12-progress-site-restoration.md。先生产codec/prepare接口和评审，再真实资源导出、跨平台还原与分批上传；网页独立任务之后接入最终证据，根负责完整验收与发布。
+- 保留资产旧历史与5e1ef9f，旧本地33段移到忽略备份；新检出请求浅子模块以减少历史流量，不重写资源历史。已告知新增目录约1.86GB、预估约1.7GB代理上传（以实际pack为准）。
+- 不变量：底包1703386193B/SHAab9a…；新未签名APK4194644518B/SHA3ada…；资源版本、游戏运行层及已有用户存档保持。完整验证包括新目录生成、Windows/WSL、隔离克隆、全量回归、实际构建签名与隔离MuMu断网/UI/持久化，并分别记录证据。
+
 ## 2026-12-12 当前任务
 
 - 完整开发者流程已写入 docs/developer-guide.md，覆盖克隆固定版本、环境、资源、回归、打包签名、MuMu 与两种权限模式的 PR；README/CONTRIBUTING/build/collaboration 已加入口。工作分支 docs/developer-onboarding，按 PR→test→main 交付。17 组 PowerShell 示例解析、33 个本地链接／锚点核对通过；独立复核 Approved，首次断网启动顺序与三份历史设备证据区别已修正。
