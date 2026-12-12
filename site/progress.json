@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-12",
+  "milestone": {
+    "summary": "独立 Android APK 已通过断网冷启动验收。可用本地账号进入原主页，浏览成员与初始菲尼斯详情，并使用原客户端的返回、城堡和快捷菜单。",
+    "boundary": "编队与战斗、招募、完整角色养成及其他业务系统待开发。",
+    "resource_version": "A162.D415.O170.V6",
+    "package_name": "dev.fallstar.standalone"
+  },
+  "evidence": [
+    {
+      "id": "mumu-navigation",
+      "kind": "device",
+      "result": "verified",
+      "title": "MuMu · 导航修复签名包",
+      "date": "2026-12-11",
+      "summary": "Android 15 上实点原主页、成员与初始菲尼斯详情，验证返回、城堡直达和快捷菜单。同签覆盖升级与物理断网冷启动保持原账号和存档。",
+      "details": [
+        "验收产物为签名 APK，4,194,765,980 字节。",
+        "SHA-256 0e499ae3670150723c5f2e9d94fa276d02b716acbddaa19b7a9967c65e64b043"
+      ],
+      "links": [
+        {"label": "设备操作与产物验收", "url": "https://github.com/luckyking232/starfall-standalone/blob/f16596c882eea345c206d207a5c441d7797efd29/docs/standalone-home-acceptance.md"}
+      ]
+    },
+    {
+      "id": "mumu-early",
+      "kind": "device",
+      "result": "withdrawn",
+      "title": "MuMu · 早期清数据断网候选",
+      "date": "2026-12-11",
+      "summary": "早期签名候选 6e27… 在清数据、关闭 Wi-Fi 和移动数据后，从包内准备资源并进入原主页、成员与详情。后来发现公共导航缺失，候选撤回。",
+      "details": ["该候选还记录了已结束进程从最近任务恢复的轨迹。"],
+      "links": [
+        {"label": "早期首次启动与撤回记录", "url": "https://github.com/luckyking232/starfall-standalone/blob/f16596c882eea345c206d207a5c441d7797efd29/docs/standalone-home-acceptance.md#设备轨迹"}
+      ]
+    },
+    {
+      "id": "host-regressions",
+      "kind": "host",
+      "result": "verified",
+      "title": "宿主完整回归 · 迁移基线",
+      "date": "2026-12-11",
+      "summary": "在隔离克隆中，完整回归通过 213 项测试及 55 项子测试。Windows 有 1 项因符号链接创建权限跳过，相关行为在 Linux 补验通过。",
+      "details": [],
+      "links": [
+        {"label": "迁移验收与宿主测试记录", "url": "https://github.com/luckyking232/starfall-standalone/blob/f16596c882eea345c206d207a5c441d7797efd29/docs/repository-migration-acceptance.md"}
+      ]
+    },
+    {
+      "id": "migration-build",
+      "kind": "build",
+      "result": "verified",
+      "title": "本地 APK 构建 · 迁移基线",
+      "date": "2026-12-11",
+      "summary": "以旧固定资源子模块在隔离克隆中完成本地构建及对齐，和导航修复签名包的 1,264 个非目录、非签名条目逐字节相同。此次迁移的验收范围是宿主构建。",
+      "details": [
+        "产物为未签名 APK，4,194,644,518 字节。",
+        "SHA-256 3adafd68fd9377baff4e19ca9249b0f59f07e0170678fc3ca4953964ebb6079a"
+      ],
+      "links": [
+        {"label": "APK 复现与逐条比较", "url": "https://github.com/luckyking232/starfall-standalone/blob/f16596c882eea345c206d207a5c441d7797efd29/docs/repository-migration-acceptance.md"},
+        {"label": "旧固定输入版本", "url": "https://github.com/luckyking232/starfall-standalone-assets/tree/5e1ef9fff951403e3626267459708f691744530f"}
+      ]
+    },
+    {
+      "id": "source-ci",
+      "kind": "source",
+      "result": "verified",
+      "title": "GitHub 源码检查 · 迁移基线",
+      "date": "2026-12-11",
+      "summary": "迁移阶段的 main 和 test 源码检查各通过 126 项测试及 11 项子测试。检查使用小型夹具，覆盖源码与构建验证逻辑。",
+      "details": [],
+      "links": [
+        {"label": "main 源码检查", "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48802455318"},
+        {"label": "test 源码检查", "url": "https://github.com/luckyking232/starfall-standalone/actions/runs/48802041394"}
+      ]
+    },
+    {
+      "id": "directory-restore",
+      "kind": "host",
+      "result": "verified",
+      "title": "目录输入 · 官方底包还原",
+      "date": "2026-12-12",
+      "summary": "生产准备器已支持从真实 APK 文件与原版 Unity bundle 还原官方底包。Windows 上已完成真实目录的还原、整包逐字节比较和 Android v1、v2、v3 原签名校验。",
+      "details": [
+        "本地底包目录 14,136 个文件，1,858,773,668 字节。资源总清单采用 schema 2，覆盖 21,665 个固定输入，4,351,672,830 字节。",
+        "资源清单 SHA-256 65bd54bf56316b7e4c5e77db271799e6db7a4b3e92aac7cb3263ff1f7f220cf3",
+        "官方底包 SHA-256 ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad"
+      ],
+      "links": [
+        {"label": "目录还原实现", "url": "https://github.com/luckyking232/starfall-standalone/blob/5f62ba8b600de8da78957f83e6552b6f796b1fd0/tools/apk_directory.py"},
+        {"label": "原理与底包还原研究", "url": "https://github.com/luckyking232/starfall-standalone/blob/main/docs/base-apk-directory-research.md"}
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "RUN-01", "area": "install", "implementation": "available",
+      "title": "独立安装与包内资源",
+      "summary": "独立包名与官方版并存，原 Unity 与 xasset 直接从 APK 读取冻结资源。",
+      "keywords": ["APK", "Unity", "xasset", "资源", "首次启动"],
+      "boundary": "包内资源准备包括四份目录。旧候选完成清数据断网首次准备，导航修复包完成独立安装与后续冷启动验收。",
+      "host": {"outcome": "verified", "summary": "隔离克隆复现了迁移阶段 APK，并逐条核对非签名内容。", "records": ["migration-build"]},
+      "device": {"outcome": "verified", "summary": "签名包可与官方版并存，已验收运行时从包内读取资源。", "records": ["mumu-navigation", "mumu-early"]}
+    },
+    {
+      "id": "RUN-02", "area": "client", "implementation": "available",
+      "title": "原主页、成员与公共导航",
+      "summary": "原主页可打开成员列表和初始菲尼斯详情，原返回、城堡与快捷菜单已实点。",
+      "keywords": ["菲尼斯", "详情", "角色", "公共顶栏", "返回", "Castle"],
+      "boundary": "可操作范围是原主页、成员浏览、普通详情及上述导航。进入主页时初始账号 3 级，初始角色 1 级。",
+      "host": {"outcome": "verified", "summary": "原界面的账号等级门槛、导航回调和旧档迁移包含在宿主回归范围。", "records": ["host-regressions"]},
+      "device": {"outcome": "verified", "summary": "导航修复签名包完成主页、成员、详情及返回闭环。", "records": ["mumu-navigation"]}
+    },
+    {
+      "id": "RUN-03", "area": "profile", "implementation": "available",
+      "title": "断网冷启动与本地账号",
+      "summary": "本地账号进入原主页，同签升级与物理断网冷启动保留账号和原档业务字段。",
+      "keywords": ["离线", "本地身份", "存档", "升级", "UID", "冷启"],
+      "boundary": "同签覆盖升级将旧档账号等级从 1 迁移至 3，保留 UID 10001、创建时间和其余业务字段。",
+      "host": {"outcome": "verified", "summary": "本地运行时处理账号、会话和旧档迁移，宿主回归覆盖对应行为。", "records": ["host-regressions"]},
+      "device": {"outcome": "verified", "summary": "修复签名包在无默认网络时强停冷启动，实际进入原界面且存档保持。", "records": ["mumu-navigation"]}
+    },
+    {
+      "id": "RUN-04", "area": "profile", "implementation": "implemented",
+      "title": "本地档案保存与恢复",
+      "summary": "本地 JSON 主档和备份使用校验、原子发布与版本冲突检查。",
+      "keywords": ["存档", "备份", "64 位", "PackedStore", "CAS"],
+      "boundary": "宿主回归覆盖异常与恢复路径。设备验收覆盖同签升级和断网冷启中的档案保持。",
+      "host": {"outcome": "verified", "summary": "宿主回归覆盖主档、备份校验、版本冲突及 64 位字段行为。", "records": ["host-regressions", "source-ci"]},
+      "device": {"outcome": "verified", "summary": "签名包实测升级和冷启后的账号与业务字段保持。", "records": ["mumu-navigation"]}
+    },
+    {
+      "id": "RUN-05", "area": "members", "implementation": "available",
+      "title": "成员与初始角色详情",
+      "summary": "从原主页进入成员列表，打开初始 1 级菲尼斯的普通详情。",
+      "keywords": ["成员", "菲尼斯", "详情", "角色"],
+      "boundary": "已验收普通详情及返回路径。角色升级、技能、突破和换装分别验收。",
+      "host": {"outcome": "verified", "summary": "本地初始角色的档案与响应数据已纳入宿主回归。", "records": ["host-regressions"]},
+      "device": {"outcome": "verified", "summary": "导航修复签名包在 MuMu 实点成员列表与初始菲尼斯详情。", "records": ["mumu-navigation"]}
+    },
+    {
+      "id": "BUILD-01", "area": "build", "implementation": "implemented",
+      "title": "固定输入与隔离构建",
+      "summary": "从固定资源子模块克隆、准备输入、组合 Lua，构建独立 APK。",
+      "keywords": ["构建", "签名", "资源", "子模块", "复现", "旧底包分段"],
+      "boundary": "已复现的迁移基线使用历史子模块 5e1ef9f，共 7,563 个输入。目录化之后的构建验收见 BUILD-03。",
+      "host": {"outcome": "verified", "summary": "旧固定输入已在隔离克隆中完成完整回归、APK 构建与非签名条目比较。", "records": ["host-regressions", "migration-build"]},
+      "device": {"outcome": "not_applicable", "summary": "此记录为本地未签名构建。安装操作见签名包设备验收。", "records": []}
+    },
+    {
+      "id": "BUILD-02", "area": "build", "implementation": "implemented",
+      "title": "公开协作与源码 CI",
+      "summary": "功能分支经 PR 进入 test，验证后由同仓库 test 晋级 main。",
+      "keywords": ["GitHub", "PR", "Source checks", "协作", "测试"],
+      "boundary": "源码 CI 使用小型夹具。完整资源、真实 APK 构建和设备操作分别记录。",
+      "host": {"outcome": "verified", "summary": "迁移基线的两个长期分支各通过 126 项测试及 11 项子测试。", "records": ["source-ci"]},
+      "device": {"outcome": "not_applicable", "summary": "此记录覆盖源码检查与 PR 晋级。", "records": []}
+    },
+    {
+      "id": "BUILD-03", "area": "build", "implementation": "implemented",
+      "title": "固定官方底包目录化",
+      "summary": "从真实 APK 文件和原版 Unity bundle 重建固定官方底包，验证文件大小、整包 SHA-256 和原签名。",
+      "keywords": ["目录化", "apk-directory-v1", "schema 2", "底包", "还原", "Unity bundle"],
+      "boundary": "当前证据覆盖目录化准备入口与本地底包重建。新固定资源发布、全量单机 APK 构建及新设备验收待完成。",
+      "host": {"outcome": "verified", "summary": "真实目录的 Windows 还原已与原官方底包逐字节比较并通过原签名校验。", "records": ["directory-restore"]},
+      "device": {"outcome": "pending", "summary": "等待基于新目录固定输入构建的单机 APK 设备验收。", "records": []}
+    },
+    {
+      "id": "GAME-01", "area": "combat", "implementation": "planned",
+      "title": "编队、关卡与战斗",
+      "summary": "待实现编队、进入实际关卡、胜负结算、奖励发放和存档一致性。",
+      "keywords": ["关卡", "编队", "战斗", "结算", "奖励"],
+      "boundary": "验收覆盖实际进入关卡、完成战斗、返回界面及重启后的结果。",
+      "host": {"outcome": "pending", "summary": "待实现后加入宿主回归。", "records": []},
+      "device": {"outcome": "pending", "summary": "待实点编队至结算的完整流程。", "records": []}
+    },
+    {
+      "id": "GAME-02", "area": "growth", "implementation": "planned",
+      "title": "招募与保底",
+      "summary": "待实现招募、消耗、保底和获得角色后的跨界面持久化。",
+      "keywords": ["抽卡", "招募", "保底", "卡池", "角色"],
+      "boundary": "验收覆盖资源扣减、保底计数、取得角色、状态刷新及重启。",
+      "host": {"outcome": "pending", "summary": "待实现后加入宿主回归。", "records": []},
+      "device": {"outcome": "pending", "summary": "待实点招募与后续角色浏览。", "records": []}
+    },
+    {
+      "id": "GAME-03", "area": "growth", "implementation": "planned",
+      "title": "完整角色养成",
+      "summary": "待实现角色升级、技能、突破和相关状态更新。",
+      "keywords": ["养成", "突破", "技能", "升级", "角色详情"],
+      "boundary": "普通角色详情已在主页基座实点。培养操作需覆盖消耗、业务状态、界面更新和重启。",
+      "host": {"outcome": "pending", "summary": "待实现后加入宿主回归。", "records": []},
+      "device": {"outcome": "pending", "summary": "待实点升级、技能与突破操作。", "records": []}
+    },
+    {
+      "id": "GAME-04", "area": "other", "implementation": "planned",
+      "title": "背包、任务、商店与活动",
+      "summary": "待补齐背包消费、任务推进、商店交易和活动等业务。",
+      "keywords": ["背包", "任务", "商店", "活动", "换装"],
+      "boundary": "主页初始化中的空读和初态只服务于已验收场景。后续按每项业务更新状态、失败路径、导航和重启情况验收。",
+      "host": {"outcome": "pending", "summary": "待按各系统补齐宿主回归。", "records": []},
+      "device": {"outcome": "pending", "summary": "待逐个系统完成实测。", "records": []}
+    }
+  ]
+}
