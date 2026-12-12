@@ -1,6 +1,21 @@
 # 星落单 APK 施工状态
 
-最后更新：2026-12-12。阶段：底包目录化、资源／构建／协作文档更新、进度页恢复及首轮全部验收已完成。已发布基线 main=3dc0ef9、test=c0771a8，Pages=48925661832；本回执继续经正常PR同步，最新部署以站点页脚为准。不要重复资源迁移或旧MuMu验收。
+最后更新：2026-12-12。阶段：系统任务清单、任务页与本地验收已完成；按用户授权经正常 PR 同步 GitHub Pages，准确部署以当前 main 对应的 Pages 结果为准。没有开工游戏玩法。取证起点 main=2bd4377、test=f3b88f7（同树f5e0d12），资源 f96e28b；不要重复资源迁移或旧MuMu验收。
+
+## 系统任务梳理与任务页（实现与本地验收完成）
+
+- 用户要求先梳理缺失系统、依赖、开发顺序和验收，随后明确只列任务由大家自行认领，不按人数分配人员；又授权同步到现有 GitHub Pages。
+- docs/development-tasks.md 列 T00–T44 共45个工作单元、分阶段前置／子功能与验收；docs/system-acceptance.md 定义 G0–G7、E00–E18和分层证据；docs/system-evidence.md 划分现状／原版／历史证据／待确认单机规则。没有虚构总完成率。
+- 本轮原版初始目录核对39行系统／子系统；929行公开入口索引=281 BaseFeature＋251枚举＋39场景＋358请求编号（355唯一名）。5项Lv999和43结构未知项显式保留，T00/T37继续逐入口／活动归类，不能声称所有后台规则已取得。
+- 冻结两Lua bundle共14600 TextAsset，旧game-code仅插入Lua头0x54，归一化此插入后14600全部逐字节同源；14560源码文件名全部覆盖。不保证所有反编译语义完美，不宣称逐字读过全部自动生成文件。
+- 当前34声明/33可路由（13快照／派生／固定状态读＋20空读），无玩法写；GetAllNoticesReq无原映射，公告HTTP另接。PackedStore为正式生产链，旧Java/SQLite文件桥不能当生产玩法完成。
+- 独立复审发现的底座／下游验收反向依赖已拆为E00、E01-A/B/C、E02-A/B；保留后续消费者补验。未来主档被旧备份覆盖风险列T01待修，不在本轮改运行代码。通知／Rsp顺序按原消费者依赖，招募同参数不能当冷启幂等身份。
+- 已补主刻印增幅10214 Lv999、港口／探险队／私聊、WorldBoss每日前3次奖、预约礼／转盘和RaidBoss奖励去向范围。原始报告在.local/system-roadmap。
+- 网站实现计划 docs/superpowers/plans/2026-12-12-task-page.md；从单一任务文档生成静态可搜索／筛选页，认领记录在Issue/PR，不在个人浏览器伪共享。生成前校验3文档、7阶段、45任务、依赖／子项及输出边界，支持无JS正文。
+- 最终文档检查48内链／锚点、45任务／140子项、19用例／8门槛、929原源行及最小前置图无环通过；专项和最终独立评审问题全部关闭。站点63pass／1Win symlinkskip，最终源码CI同范围受控复跑238pass／2Win symlinkskip／11subtests；普通沙箱首次Lua进程WinError623，原参数受控重跑通过，未改Lua或游戏。
+- CUA Edge实际21项：7阶段、编号／中文搜索、空态清空、隐藏依赖自动显示、详情展开、直接hash重载、首页往返、1440／390／320px无溢出、0consoleerror。最终构建tasks.html与该浏览器候选逐字节一致，7允许文件；progress.json源／产物SHA cbd0434b…保持。记录 .local/system-roadmap/{browser-local.md,document-check.json,final-artifact.json,final-review.md}。
+- 本机Windows Git代理连接失败，WSL服务第一次普通沙箱E_ACCESSDENIED后原命令受控fetch成功；不shutdown或改WSL／代理配置。外网只传主源码，不下载／上传大型资源。
+- 按PR→test（Squash）→main（Merge）／Source checks／Pages发布并核公开任务页；精确提交、PR、CI／Pages运行号和公开复验写 .local/system-roadmap/publication.json，站点入口 tasks.html。后续从最新test自行认领T任务子项，不自动继续开发游戏。
 
 ## 目录化与进度页交付（已完成）
 

@@ -1,4 +1,4 @@
-"""Validate the progress ledger and stage a narrow GitHub Pages artifact."""
+"""Validate the progress and task ledgers and stage a narrow GitHub Pages artifact."""
 
 import argparse
 from datetime import date
@@ -9,11 +9,12 @@ import re
 from urllib.parse import urlsplit
 
 from .apk_directory import checked_path, separate_output
+from .task_page import TASK_DOCUMENT_LINKS, TASK_SOURCE, render_task_page
 
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/luckyking232/starfall-standalone"
-SITE_FILES = ("index.html", "style.css", "app.js", "progress.json")
+SITE_FILES = ("index.html", "style.css", "app.js", "progress.json", "tasks.js")
 AREAS = {"install", "profile", "client", "members", "combat", "growth", "other", "build"}
 IMPLEMENTATIONS = {"available", "implemented", "planned"}
 EVIDENCE_KINDS = {"source", "host", "build", "device"}
@@ -157,7 +158,7 @@ def validate_progress(data):
 def build_site(output, *, root=ROOT, source_sha=None, run_id=None):
     root = checked_path(Path(root))
     output = Path(output)
-    for protected in ("site", "LICENSE", ".git", "resources"):
+    for protected in ("site", "docs", "LICENSE", ".git", "resources"):
         output = separate_output(checked_path(root / protected), output, "site output")
 
     sources = {name: root / "site" / name for name in SITE_FILES}
@@ -177,6 +178,16 @@ def build_site(output, *, root=ROOT, source_sha=None, run_id=None):
         files["deployment.json"] = (json.dumps({
             "source_sha": source_sha, "run_url": f"{REPOSITORY}/actions/runs/{run_id}",
         }, indent=2) + "\n").encode("utf-8")
+
+    task_docs = {}
+    for filename, _ in TASK_DOCUMENT_LINKS:
+        doc_path = checked_path(root / "docs" / filename)
+        if not doc_path.is_file():
+            raise ValueError(f"missing site input: {doc_path}")
+        task_docs[filename] = doc_path
+    files["tasks.html"] = render_task_page(
+        task_docs[TASK_SOURCE].read_text(encoding="utf-8"), repository=REPOSITORY, ref=source_sha or "main",
+    ).encode("utf-8")
 
     try:
         output.mkdir(parents=True, exist_ok=False)
