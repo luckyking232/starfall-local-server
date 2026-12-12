@@ -1,0 +1,126 @@
+name: Publish progress site
+
+on:
+  workflow_run:
+    workflows: [Standalone checks]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  artifact:
+    name: Package validated main source
+    if: >-
+      github.repository == 'luckyking232/starfall-standalone' &&
+      ((github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - name: Verify the checked main commit
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
+          EVENT_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+        run: |
+          source_sha="${EVENT_HEAD_SHA:-$GITHUB_SHA}"
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
+          if [[ "$source_sha" != "$main_sha" || "$source_sha" != "$GITHUB_SHA" ]]; then
+            echo 'Only the current main commit for this publishing run can be deployed.' >&2
+            exit 1
+          fi
+
+          checks_workflow="repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            source_run=$(gh api --method GET "$checks_workflow/runs" \
+              -f branch=main -f event=push -f head_sha="$source_sha" -f status=success -f per_page=1 \
+              --jq '.workflow_runs[0].id // empty')
+          else
+            canonical_workflow_id=$(gh api "$checks_workflow" --jq .id)
+            if [[ "$EVENT_WORKFLOW_ID" != "$canonical_workflow_id" ]]; then
+              echo 'The triggering run must come from the canonical checks workflow.' >&2
+              exit 1
+            fi
+            source_run="$EVENT_RUN_ID"
+          fi
+
+          if [[ ! "$source_run" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'The current main SHA needs a successful Standalone checks push run.' >&2
+            exit 1
+          fi
+          source_jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$source_run/jobs?filter=latest&per_page=100" \
+            --jq '[.jobs[] | select(.name == "Source checks" and .conclusion == "success")] | length')
+          if [[ "$source_jobs" != 1 ]]; then
+            echo 'The canonical Source checks job must report success.' >&2
+            exit 1
+          fi
+          echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the verified commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+          persist-credentials: false
+          submodules: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Assemble the static files
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          python -m tools.build_site --output-dir "$RUNNER_TEMP/starfall-pages" \
+            --source-sha "$SOURCE_SHA" --run-id "$GITHUB_RUN_ID"
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/starfall-pages
+
+  deploy:
+    name: Deploy the progress site
+    needs: artifact
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Confirm the validated commit is still main
+        env:
+          SOURCE_SHA: ${{ needs.artifact.outputs.source_sha }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          remote_main=$(git ls-remote --exit-code "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main)
+          read -r main_sha _ <<< "$remote_main"
+          if [[ "$SOURCE_SHA" != "$main_sha" ]]; then
+            echo 'main advanced while the Pages artifact was being prepared.' >&2
+            exit 1
+          fi
+
+      - name: Publish the artifact
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

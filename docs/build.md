@@ -8,7 +8,7 @@
 
 | 用途 | 工具 |
 | --- | --- |
-| 准备资源和构建未签名 APK | Git、CPython 3.13（已验证 3.13.5）、[固定 Python 依赖](../requirements.txt) |
+| 准备资源和构建未签名 APK | Git、CPython 3.13（Windows 3.13.5/zlib 1.3.1 与 WSL 3.13.15/zlib 1.3.2 已验证底包重建）、[固定 Python 依赖](../requirements.txt) |
 | Lua 源码和原版消费者回归 | Lua 5.4（已验证 5.4.8）。显式设 `STARFALL_LUA`，或在 `PATH` 上提供 `lua5.4`、`lua54`、`lua` |
 | 本地签名及完整宿主测试 | JDK 17、Android SDK Build Tools 35.0.0。全量测试另需 Android SDK Platform 35 |
 | 历史原生宿主测试 | `PATH` 上的 LLVM `clang`、`ld.lld`、`llvm-readelf`（已验证 Clang 23.1.4） |
@@ -30,25 +30,36 @@ python -m pip install -r requirements.txt
 
 ## 2. 获取和校验固定输入
 
-首次执行 `git clone --recurse-submodules https://github.com/luckyking232/starfall-standalone.git` 并进入 `starfall-standalone`。已有源码仓库在切换分支或更新主仓库后同步子模块。
+首次执行 `git clone --recurse-submodules --shallow-submodules https://github.com/luckyking232/starfall-standalone.git` 并进入 `starfall-standalone`。已有源码仓库在切换分支或更新主仓库后同步子模块。
 
 ```sh
-git submodule update --init --recursive
+git submodule update --init --recursive --depth 1
 git submodule status resources/game
 python -m tools.prepare_resources
 ```
 
 | 项目 | 位置和校验 |
 | --- | --- |
-| 固定资源子模块 | `resources/game`，初始资源提交 `5e1ef9fff951403e3626267459708f691744530f`，主仓库记录当前版本 |
-| 原始资源清单 | `resources/game/inventory.json`，共 7,563 个输入文件，SHA-256 `6392921a571e687e9d166adb6035d65ee124e8f42820a437228ad2c74bc881fc` |
+| 固定资源子模块 | `resources/game`，目录化提交 `f96e28b37dc0c2bd95563bde4c46f1ef64e98db6`，主仓库记录当前版本 |
+| 原始资源清单 | `resources/game/inventory.json`，schema 2，共 21,665 个输入文件 / 4,351,672,830 字节，SHA-256 `65bd54bf56316b7e4c5e77db271799e6db7a4b3e92aac7cb3263ff1f7f220cf3` |
+| 目录化底包 | `resources/game/base/official-build23`，`apk-directory-v1`：1,265 个 APK 文件、12,868 个完整 bundle、两份二进制容器元数据及一份清单，共 14,136 文件 / 1,858,773,668 字节 |
 | 冻结增量 | `resources/game/frozen`，版本 `134405862109014364`（`A162.D415.O170.V6`），7,528 个散文件 |
 | 还原的官方底包 | `.local/inputs/mumu-official-2.0.0-build23.apk`，1,703,386,193 字节，SHA-256 `ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad` |
 | 测试参考 | `.local/reference`，从两份固定原版 bundle 提取 43 个 Lua 消费者与配置，并转换为标准 Lua 5.4 可读的格式以执行宿主回归 |
 
-准备工具逐项核对固定清单和内容，按顺序拼接 33 个分段，并在完整校验后才发布官方底包，可复用同一 SHA-256 的缓存。资源按普通 Git 保存，主仓库固定资源提交。首次检出、构建和签名会同时占用 Git 对象、资源工作树、底包缓存、扩展资源卷和多个约 4.2 GB 的 APK 文件，请按这几类文件合计预留磁盘空间。
+准备工具验证所有输入、原资源目录映射和容器布局，从真实文件重新生成原压缩流及完整官方 APK，在整包 SHA-256 校验后才原子发布缓存。已有正确底包缓存可以复用，输入仍会校验；缺失、损坏或不兼容的重压缩结果会明确报错。不要用普通 ZIP 工具重新压缩后代替固定底包。格式及验证结果见[目录化接入验收](directory-base-acceptance.md)。
+
+资源按普通 Git 保存，主仓库固定资源提交。新检出用浅子模块，避免下载仍被历史保留的旧 33 段；已有完整资源克隆不会自动缩小。首次检出、构建和签名会同时占用 Git 对象、资源工作树、底包缓存、扩展资源卷和多个约 4.2 GB 的 APK 文件，建议预留 40 GB 以上空间。
 
 默认配置可以直接使用。若从其他路径读取同一版本资源，可设 `STARFALL_RESOURCE_ROOT` 供准备与构建共同使用，或分别给准备传 `--resource-root PATH`、给构建传 `--stage-root PATH/frozen`。若准备时另设 `--cache-root PATH`，构建时用 `--source PATH/mumu-official-2.0.0-build23.apk`。解析后的 APK 缓存目录和 `.local/reference` 都须与资源输入目录完全分离，双方均不得包含对方。例如，资源在 `resources/game` 时，`--cache-root ./resources` 会被拒绝。
+
+只研究底包还原时，也可直接调用目录化工具，输出路径须尚不存在：
+
+```sh
+python -m tools.apk_directory restore --manifest resources/game/base/official-build23/manifest.json --output .local/directory-study/original.apk
+```
+
+日常构建继续使用 `tools.prepare_resources`，由它校验全部固定输入、管理缓存和生成参考。目录里的 APK 文件可以直接查看；固定清单会拒绝未经更新身份的内容改动。
 
 ## 3. 运行检查
 
@@ -58,7 +69,8 @@ GitHub Actions 的 `Source checks` 使用 Python 3.13、Lua 5.4 和小型测试�
 
 ```sh
 python -m pytest -q -rs --tb=short \
-  tests/test_package_apk.py tests/test_resource_chunks.py tests/test_prepare_resources.py \
+  tests/test_package_apk.py tests/test_resource_chunks.py tests/test_apk_directory.py \
+  tests/test_prepare_resources.py tests/test_progress_site.py \
   tests/test_packed_runtime.py tests/test_packed_store.py \
   tests/test_build_packed.py::test_large_offsets_keep_exact_integers_and_the_original_video_entry \
   tests/test_build_packed.py::test_duplicate_packed_key_is_rejected \
@@ -99,13 +111,13 @@ if (-not (Test-Path -LiteralPath $key)) {
     keytool -genkeypair -storetype JKS -keystore $key -alias local-dev -keyalg RSA -keysize 2048 -validity 10000
     if ($LASTEXITCODE) { throw 'keytool failed' }
 }
-& (Join-Path $buildTools 'zipalign.exe') -p -f 4 $unsigned $aligned
+& (Join-Path $buildTools 'zipalign.exe') -P 16 -f 4 $unsigned $aligned
 if ($LASTEXITCODE) { throw 'zipalign failed' }
 & (Join-Path $buildTools 'apksigner.bat') sign --ks $key --ks-key-alias local-dev --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out $signed $aligned
 if ($LASTEXITCODE) { throw 'apksigner sign failed' }
 & (Join-Path $buildTools 'apksigner.bat') verify --verbose --print-certs $signed
 if ($LASTEXITCODE) { throw 'apksigner verify failed' }
-& (Join-Path $buildTools 'zipalign.exe') -c -p 4 $signed
+& (Join-Path $buildTools 'zipalign.exe') -c -P 16 4 $signed
 if ($LASTEXITCODE) { throw 'zipalign verification failed' }
 python -m tools.build_packed --verify-apk $signed --runtime-source-file .local/packed-build/standalone.lua
 ```
