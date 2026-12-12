@@ -151,7 +151,7 @@ def test_manifest_rejects_malformed_and_aliased_paths(tmp_path, miniature, path)
 
 
 @pytest.mark.parametrize("damage", ["missing", "extra", "corrupt", "redirect"])
-def test_restore_rejects_bad_inputs_and_preserves_existing_output(tmp_path, miniature, damage):
+def test_restore_rejects_bad_inputs_without_publishing_output(tmp_path, miniature, damage):
     apk_directory, manifest, identity = export_fixture(tmp_path, miniature)
     target = manifest.parent / "apk/lib/nested/empty"
     if damage == "missing":
@@ -176,10 +176,9 @@ def test_restore_rejects_bad_inputs_and_preserves_existing_output(tmp_path, mini
         except PermissionError:
             pytest.skip("this environment cannot create directory redirects")
     rebuilt = tmp_path / "rebuilt.apk"
-    rebuilt.write_bytes(b"original output")
     with pytest.raises(ValueError, match="missing|unlisted|mismatch|redirect"):
         apk_directory.restore_apk(manifest, rebuilt, expected_identity=identity)
-    assert rebuilt.read_bytes() == b"original output"
+    assert not rebuilt.exists()
     assert not list(tmp_path.glob(".apk-directory-*"))
 
 
@@ -224,9 +223,87 @@ def test_restore_rejects_output_hardlink_to_input(tmp_path, miniature):
         os.link(manifest, alias)
     except PermissionError:
         pytest.skip("this environment cannot create hard links")
-    with pytest.raises(ValueError, match="alias|overlap"):
+    with pytest.raises((FileExistsError, ValueError), match="alias|overlap|already exists"):
         apk_directory.restore_apk(manifest, alias, expected_identity=identity)
     assert alias.samefile(manifest)
+
+
+def test_restore_refuses_existing_unrelated_output_with_valid_inputs(tmp_path, miniature):
+    apk_directory, manifest, identity = export_fixture(tmp_path, miniature)
+    output = tmp_path / "documentation.apk"
+    output.write_bytes(b"unrelated output")
+    with pytest.raises((ValueError, FileExistsError), match="already exists"):
+        apk_directory.restore_apk(manifest, output, expected_identity=identity)
+    assert output.read_bytes() == b"unrelated output"
+
+
+def test_restore_does_not_overwrite_an_output_created_during_replay(tmp_path, miniature, monkeypatch):
+    apk_directory, manifest, identity = export_fixture(tmp_path, miniature)
+    output = tmp_path / "restored.apk"
+    replay = apk_directory._replay
+
+    def replay_with_concurrent_writer(*args, **kwargs):
+        replay(*args, **kwargs)
+        output.write_bytes(b"written by another process")
+
+    monkeypatch.setattr(apk_directory, "_replay", replay_with_concurrent_writer)
+    with pytest.raises((ValueError, FileExistsError)):
+        apk_directory.restore_apk(manifest, output, expected_identity=identity)
+    assert output.read_bytes() == b"written by another process"
+
+
+def test_export_does_not_replace_a_directory_created_during_the_publish_step(tmp_path, miniature, monkeypatch):
+    from pathlib import Path
+
+    from tools import apk_directory
+
+    source, oracle, _ = miniature
+    output = tmp_path / "export"
+    rename, mkdir = Path.rename, Path.mkdir
+    competing_identity = None
+
+    def competing_mkdir(self, *args, **kwargs):
+        nonlocal competing_identity
+        if self == output:
+            mkdir(output)
+            competing_identity = output.stat()
+        return mkdir(self, *args, **kwargs)
+
+    def competing_rename(self, target):
+        nonlocal competing_identity
+        if target == output:
+            mkdir(output)
+            competing_identity = output.stat()
+        return rename(self, target)
+
+    monkeypatch.setattr(Path, "mkdir", competing_mkdir)
+    monkeypatch.setattr(Path, "rename", competing_rename)
+    with pytest.raises(FileExistsError):
+        apk_directory.export_apk(source, output, expected_identity=(len(oracle), sha(oracle)))
+    assert os.path.samestat(output.stat(), competing_identity)
+    assert not list(output.iterdir())
+
+
+@pytest.mark.parametrize("mutation", ["name", "category", "video name", "drop video"])
+def test_verify_checks_manifest_mapping_against_original_catalog(tmp_path, miniature, mutation):
+    apk_directory, manifest, identity = export_fixture(tmp_path, miniature)
+    value = json.loads(manifest.read_bytes())
+    volume = value["bundleVolume"]
+    if mutation == "name":
+        volume["bundles"][0]["catalogName"] = "invented name"
+    elif mutation == "category":
+        volume["bundles"][0]["category"] = "InventedCategory"
+    elif mutation == "video name":
+        volume["externalVideos"][0]["catalogName"] = "invented video"
+    else:
+        volume["externalVideos"].clear()
+    manifest.write_text(json.dumps(value), encoding="utf-8")
+    with pytest.raises(ValueError, match="original.*catalog|original.*index"):
+        apk_directory.verify_directory(manifest, expected_identity=identity)
+    restored = tmp_path / "restored.apk"
+    with pytest.raises(ValueError, match="original.*catalog|original.*index"):
+        apk_directory.restore_apk(manifest, restored, expected_identity=identity)
+    assert not restored.exists()
 
 
 def test_corrupt_deflate_stream_is_rejected_before_publication(tmp_path):

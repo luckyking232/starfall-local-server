@@ -85,7 +85,8 @@ def directory_resources(tiny_resources):
     return resources, inventory, oracle, manifest
 
 
-def test_preparation_restores_schema2_directory_and_reuses_valid_cache(directory_resources, tmp_path):
+def test_preparation_restores_schema2_directory_and_reuses_valid_cache(directory_resources, tmp_path, monkeypatch):
+    from tools import apk_directory
     from tools.prepare_resources import _prepare_inputs
 
     resources, inventory, oracle, _ = directory_resources
@@ -97,6 +98,16 @@ def test_preparation_restores_schema2_directory_and_reuses_valid_cache(directory
     assert _prepare_inputs(resources, cache, **identity) == result
     assert result.stat().st_mtime_ns == old_mtime
     result.write_bytes(b"damaged prior output")
+
+    restore = apk_directory.restore_apk
+
+    def restore_to_new_output(path, output, *, expected_identity):
+        assert output != result
+        assert not output.exists()
+        assert result.read_bytes() == b"damaged prior output"
+        return restore(path, output, expected_identity=expected_identity)
+
+    monkeypatch.setattr(apk_directory, "restore_apk", restore_to_new_output)
     assert _prepare_inputs(resources, cache, **identity) == result
     assert result.read_bytes() == oracle
 

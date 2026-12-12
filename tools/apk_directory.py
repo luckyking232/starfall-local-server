@@ -108,7 +108,7 @@ def _regular(path: Path) -> os.stat_result:
     return info
 
 
-def verify_tree(root: Path, expected: set[str], *, label: str = "input", output_stat: os.stat_result | None = None) -> None:
+def verify_tree(root: Path, expected: set[str], *, label: str = "input") -> None:
     """Check the physical file set without following directory redirects or extra trees."""
     root = checked_path(root)
     directories = {parent.as_posix() for name in expected
@@ -127,9 +127,6 @@ def verify_tree(root: Path, expected: set[str], *, label: str = "input", output_
                     if stat.S_ISDIR(info.st_mode) and relative in directories:
                         stack.append(path)
                     elif stat.S_ISREG(info.st_mode) and relative in remaining:
-                        # Windows DirEntry.stat() omits the file ID used for hard-link detection.
-                        if output_stat is not None and os.path.samestat(path.lstat(), output_stat):
-                            raise ValueError(f"output aliases an input file: {path}")
                         remaining.remove(relative)
                     else:
                         raise ValueError(f"unlisted or invalid {label} path: {relative}")
@@ -505,14 +502,14 @@ def _entry_data(stream, entries: dict, name: str) -> bytes:
     return output.getvalue()
 
 
-def _player_assets(stream, entries: dict) -> dict:
+def _player_assets(read_entry, entries: dict) -> dict:
     from .resource_reader import read_catalog_bytes
 
     volume = entries[VOLUME]
     if volume["method"] != zipfile.ZIP_STORED:
         raise ValueError("the original bundle volume must be stored in ZIP")
-    versions = _object(_json(_entry_data(stream, entries, PLAYER_ASSETS + "versions.json")), "PlayerAssets versions")
-    index = _object(_json(_entry_data(stream, entries, PLAYER_ASSETS + "playerassets.json")), "PlayerAssets index")
+    versions = _object(_json(read_entry(PLAYER_ASSETS + "versions.json")), "PlayerAssets versions")
+    index = _object(_json(read_entry(PLAYER_ASSETS + "playerassets.json")), "PlayerAssets index")
     catalog = {}
     for category in _rows(versions.get("data"), "catalogs", len(entries), minimum=1):
         name = category.get("name")
@@ -521,7 +518,7 @@ def _player_assets(stream, entries: dict) -> dict:
         key = _digest(category.get("hash"), "catalog MD5", MD5)
         size = _integer(category.get("size"), "catalog size", 1, MAX_METADATA)
         path = f"{PLAYER_ASSETS}{name.lower()}_{key}.json"
-        raw = _entry_data(stream, entries, path)
+        raw = read_entry(path)
         if (len(raw), hashlib.md5(raw, usedforsecurity=False).hexdigest()) != (size, key):
             raise ValueError(f"PlayerAssets catalog identity mismatch: {path}")
         for bundle in read_catalog_bytes(raw, name).bundles:
@@ -637,7 +634,7 @@ def _write_export(source, size: int, digest: str, directory: Path) -> dict:
         raise ValueError("ZIP tail metadata exceeds the size limit")
     tail = _read_at(source, end, size - end)
     by_name = {row["path"]: row for row in entries}
-    bundle_volume = _player_assets(source, by_name) if VOLUME in by_name else None
+    bundle_volume = _player_assets(lambda name: _entry_data(source, by_name, name), by_name) if VOLUME in by_name else None
     files = _export_payloads(source, entries, bundle_volume, directory)
     for key, data in (("localHeaders", headers), ("tail", tail)):
         path = METADATA[key]
@@ -663,6 +660,15 @@ def _write_export(source, size: int, digest: str, directory: Path) -> dict:
         raise ValueError("APK directory manifest exceeds the size limit")
     (directory / MANIFEST_NAME).write_bytes(data)
     return value
+
+
+def _publish_new_file(pending: Path, output: Path) -> None:
+    # Windows rename already refuses an existing target. On POSIX, link creation
+    # gives the same no-replace semantics on the output filesystem.
+    if os.name == "nt":
+        pending.rename(output)
+    else:
+        os.link(pending, output)
 
 
 def export_apk(source: Path, output_dir: Path, *, expected_identity: tuple[int, str] | None = None) -> dict:
@@ -693,20 +699,24 @@ def export_apk(source: Path, output_dir: Path, *, expected_identity: tuple[int, 
                     stamp.st_size, stamp.st_mtime_ns, stamp.st_ctime_ns):
                 raise ValueError("source APK changed during export")
             checked_path(output_dir)
-            if output_dir.exists():
-                raise ValueError(f"APK directory output already exists: {output_dir}")
-            pending.rename(output_dir)
+            # Claim the destination exclusively and place the manifest last. If
+            # interrupted during publication, readers can identify an incomplete tree.
+            output_dir.mkdir()
+            for child in sorted(pending.iterdir()):
+                if child.name != MANIFEST_NAME:
+                    child.rename(output_dir / child.name)
+            _publish_new_file(pending / MANIFEST_NAME, output_dir / MANIFEST_NAME)
     return value
 
 
-def _metadata_bytes(root: Path, path: str, identity: tuple[int, str]) -> bytes:
+def _input_bytes(root: Path, path: str, identity: tuple[int, str]) -> bytes:
     file = root / path
-    if _regular(file).st_size != identity[0]:
-        raise ValueError(f"container metadata size mismatch: {path}")
+    if identity[0] > MAX_METADATA or _regular(file).st_size != identity[0]:
+        raise ValueError(f"input size mismatch or metadata limit exceeded: {path}")
     with file.open("rb") as stream:
         data = stream.read(identity[0] + 1)
     if (len(data), hashlib.sha256(data).hexdigest()) != identity:
-        raise ValueError(f"container metadata identity mismatch: {path}")
+        raise ValueError(f"input identity mismatch: {path}")
     return data
 
 
@@ -815,11 +825,28 @@ def _replay(root: Path, value: dict, files: dict, headers: bytes, tail: bytes, o
                          f"expected {source_size} bytes / {original_sha}, got {position} bytes / {full.hexdigest()}")
 
 
-def _verified_inputs(path: Path, value: dict, files: dict, output_stat=None) -> tuple[bytes, bytes]:
-    verify_tree(path.parent, {path.name, *files}, output_stat=output_stat)
-    headers = _metadata_bytes(path.parent, METADATA["localHeaders"], files[METADATA["localHeaders"]])
-    tail = _metadata_bytes(path.parent, METADATA["tail"], files[METADATA["tail"]])
+def _verify_player_assets(root: Path, volume: dict, entries: list[dict], files: dict) -> None:
+    def read_entry(name: str) -> bytes:
+        path = f"apk/{name}"
+        if path not in files:
+            raise ValueError(f"missing original PlayerAssets catalog or index input: {name}")
+        return _input_bytes(root, path, files[path])
+
+    original = _player_assets(read_entry, {entry["path"]: entry for entry in entries})
+    # SHA-256 is produced during export. The original catalog supplies each MD5.
+    declared_bundles = [{key: val for key, val in row.items() if key != "sha256"} for row in volume["bundles"]]
+    declared_videos = sorted(volume["externalVideos"], key=lambda row: row["apkPath"])
+    if declared_bundles != original["bundles"] or declared_videos != original["externalVideos"]:
+        raise ValueError("bundle and external video mapping does not match the original PlayerAssets catalog and index")
+
+
+def _verified_inputs(path: Path, value: dict, files: dict) -> tuple[bytes, bytes]:
+    verify_tree(path.parent, {path.name, *files})
+    headers = _input_bytes(path.parent, METADATA["localHeaders"], files[METADATA["localHeaders"]])
+    tail = _input_bytes(path.parent, METADATA["tail"], files[METADATA["tail"]])
     _validate_container(value["entries"], headers, tail, value["source"]["size"])
+    if value["bundleVolume"] is not None:
+        _verify_player_assets(path.parent, value["bundleVolume"], value["entries"], files)
     return headers, tail
 
 
@@ -833,21 +860,22 @@ def verify_directory(manifest_path: Path, *, expected_identity: tuple[int, str] 
 
 
 def restore_apk(manifest_path: Path, output: Path, *, expected_identity: tuple[int, str] | None = None) -> dict:
-    """Stream the verified APK into a temporary sibling, then atomically publish it."""
+    """Atomically publish the verified APK to a new file without replacing any output."""
     path, value, files = _load_manifest(manifest_path)
     _check_identity(_identity(value["source"]), expected_identity)
     output = checked_path(output)
     if output.is_relative_to(path.parent) or path.parent.is_relative_to(output):
         raise ValueError("APK output must be outside the input directory and must not overlap it")
-    prior = _regular(output) if output.exists() else None
-    headers, tail = _verified_inputs(path, value, files, output_stat=prior)
+    if output.exists():
+        raise FileExistsError(f"APK output already exists: {output}")
+    headers, tail = _verified_inputs(path, value, files)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".apk-directory-", dir=output.parent) as scratch:
         pending = Path(scratch) / "apk"
         with pending.open("wb") as stream:
             _replay(path.parent, value, files, headers, tail, output=stream)
         checked_path(output)
-        os.replace(pending, output)
+        _publish_new_file(pending, output)
     return value
 
 

@@ -168,14 +168,15 @@ def _prepare_inputs(resource_root: Path, cache_root: Path, *,
     if apk.is_file() and apk.stat().st_size == expected_apk[0] and build.hash_file(apk)[:2] == expected_apk:
         return apk
     cache_root.mkdir(parents=True, exist_ok=True)
-    if schema == 2:
-        apk_directory.restore_apk(manifest, apk, expected_identity=expected_apk)
-        return apk
     with tempfile.TemporaryDirectory(prefix=".official-apk-", dir=cache_root) as directory:
         pending = Path(directory) / inputs.APK_NAME
-        resource_chunks.restore_file(manifest, pending)
+        if schema == 2:
+            apk_directory.restore_apk(manifest, pending, expected_identity=expected_apk)
+        else:
+            resource_chunks.restore_file(manifest, pending)
         if build.hash_file(pending)[:2] != expected_apk:
             raise ValueError("restored official APK identity differs from the fixed input")
+        apk_directory.checked_path(apk)
         os.replace(pending, apk)
     return apk
 
