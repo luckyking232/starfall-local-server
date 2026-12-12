@@ -10,14 +10,14 @@ import os
 from pathlib import Path
 import re
 import struct
+import sys
 import tempfile
 import zipfile
 
-if __package__:
-    from . import build, package_apk as apk
-else:
-    import build
-    import package_apk as apk
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools import apk_directory, build, package_apk as apk, project_inputs
 
 
 ASSETS = "assets/PlayerAssets/"
@@ -118,15 +118,22 @@ def runtime_extra() -> bytes:
     return struct.pack("<HHH", 0xD935, length - 4, RUNTIME_OFFSET) + bytes(length - 6)
 
 
+def _checked_output(path: Path, roots: tuple[Path, ...]) -> Path:
+    for root in dict.fromkeys(roots):
+        path = apk_directory.separate_output(apk_directory.checked_path(root), path, "packed build output")
+    return path
+
+
 @contextmanager
-def atomic_output(path: Path):
+def atomic_output(path: Path, roots: tuple[Path, ...] = ()):
+    path = _checked_output(path, roots)
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, prefix=f".{path.name}-") as stream:
         scratch = Path(stream.name)
         try:
             yield stream
             stream.close()
-            os.replace(scratch, path)
+            os.replace(scratch, _checked_output(path, roots))
         finally:
             stream.close()
             scratch.unlink(missing_ok=True)
@@ -150,7 +157,7 @@ def verify_runtime_entry(path: Path, runtime: bytes) -> int:
 
 
 def write_packed_zip(source: Path, output: Path, runtime: bytes, replacements: dict, additions: dict,
-                     removals: set[str]) -> dict[str, str]:
+                     removals: set[str], *, output_roots: tuple[Path, ...] = ()) -> dict[str, str]:
     all_inputs = [source, *(item for item in [*replacements.values(), *additions.values()] if isinstance(item, Path))]
     if any(apk.same_file(output, item) for item in all_inputs):
         raise ValueError("output APK aliases an input")
@@ -165,7 +172,7 @@ def write_packed_zip(source: Path, output: Path, runtime: bytes, replacements: d
             raise ValueError("APK replacement/addition/removal paths conflict")
         for name in [*names, *additions]:
             apk.validate_name(name)
-        with atomic_output(output) as sink:
+        with atomic_output(output, output_roots) as sink:
             first = apk.new_zipinfo(RUNTIME_ASSET, 0)
             payload_sha256[RUNTIME_ASSET] = apk.write_payload(sink, first, runtime_extra(), runtime)
             entries = [first]
@@ -251,7 +258,8 @@ def catalog_files(version_bytes: bytes) -> dict[str, tuple[int, str]]:
 
 
 def pack_contents(source: zipfile.ZipFile, path: Path, original_md5: str, stage_root: Path,
-                  staged: dict, sizes: dict, patched: bytes) -> tuple[dict, list[dict]]:
+                  staged: dict, sizes: dict, patched: bytes, *,
+                  output_roots: tuple[Path, ...] = ()) -> tuple[dict, list[dict]]:
     sha = hashlib.sha256()
 
     class PackWriter:
@@ -264,7 +272,7 @@ def pack_contents(source: zipfile.ZipFile, path: Path, original_md5: str, stage_
 
     resource_inventory = []
     stub_key = Path(build.STUB_RESOURCE).stem
-    with atomic_output(path) as stream:
+    with atomic_output(path, output_roots) as stream:
         output = PackWriter(stream)
         original_size = source.getinfo(PACK_ASSET).file_size
         with source.open(PACK_ASSET) as official:
@@ -289,7 +297,9 @@ def pack_contents(source: zipfile.ZipFile, path: Path, original_md5: str, stage_
 
 
 def prepare(source_path: Path, stage_root: Path, output_dir: Path, runtime: bytes,
-            patched_bundle: Path | None, write_apk: bool) -> dict:
+            patched_bundle: Path | None, write_apk: bool, *, output_roots: tuple[Path, ...] = ()) -> dict:
+    output_roots = (*output_roots, stage_root, project_inputs.resource_root(), project_inputs.base_root(),
+                    project_inputs.ROOT / "resources/game", project_inputs.BASE_ROOT)
     identity = build.PRODUCTION_IDENTITY
     stamp = build.source_stamp(source_path)
     measured = build.hash_file(source_path)[:2]
@@ -350,10 +360,11 @@ def prepare(source_path: Path, stage_root: Path, output_dir: Path, runtime: byte
             raise ValueError("source APK original pack size differs from the staged manifest")
         index, expected_pack_size = extend_offsets(config, original_size, required)
         pack_path = output_dir / "playerassets.assets"
-        pack, resource_inventory = pack_contents(source, pack_path, original_md5, stage_root, staged, required, patched_bytes)
+        pack, resource_inventory = pack_contents(source, pack_path, original_md5, stage_root, staged, required,
+                                                 patched_bytes, output_roots=output_roots)
         if pack["size"] != expected_pack_size:
             raise ValueError("packed output size differs from offset table")
-        with atomic_output(output_dir / "playerassets.json") as index_output:
+        with atomic_output(output_dir / "playerassets.json", output_roots) as index_output:
             index_output.write(index)
 
         inventory = {
@@ -387,7 +398,8 @@ def prepare(source_path: Path, stage_root: Path, output_dir: Path, runtime: byte
             stock.update(build.ORIGINAL_DEX | {build.SDK_CONFIG} | {ASSETS + key + ".bundle" for key in videos})
             before = build.compressed_digests(source_raw, source, stock)
             unsigned = output_dir / "starfall-packed-unsigned.apk"
-            payloads = write_packed_zip(source_path, unsigned, runtime, replacements, additions, removals)
+            payloads = write_packed_zip(source_path, unsigned, runtime, replacements, additions, removals,
+                                        output_roots=output_roots)
             verify_runtime_entry(unsigned, runtime)
             with unsigned.open("rb") as assembled_raw, zipfile.ZipFile(assembled_raw) as assembled:
                 if before != build.compressed_digests(assembled_raw, assembled, stock) or payloads[PACK_ASSET] != pack["sha256"]:
@@ -432,36 +444,39 @@ def main() -> None:
             print(f"Verified {RUNTIME_ASSET} at byte {offset} with {len(runtime)} bytes")
             return
         output_dir = args.output_dir.resolve()
-        resource_roots = {inputs.stage_root.parent.resolve()}
+        resource_roots = [inputs.stage_root.parent, project_inputs.ROOT / "resources/game"]
         if args.stage_root != inputs.stage_root:
             # An alternate published checkout has an inventory next to its frozen stage.
             for stage in (args.stage_root, args.stage_root.resolve()):
                 if stage.name == inputs.stage_root.name and (stage.parent / "inventory.json").is_file():
-                    resource_roots.add(stage.parent.resolve())
-        if any(output_dir.is_relative_to(root) for root in resource_roots):
+                    resource_roots.append(stage.parent)
+        if any(output_dir.is_relative_to(root.resolve()) for root in resource_roots):
             raise ValueError("packed build outputs must be outside the immutable resource tree")
+        base_roots = (project_inputs.base_root(), project_inputs.BASE_ROOT)
+        output_dir = _checked_output(args.output_dir, base_roots)
+        output_roots = (*base_roots, *resource_roots, args.stage_root)
         if args.emit_stub:
-            path = output_dir / "login-stub.lua"
+            path = _checked_output(output_dir / "login-stub.lua", output_roots)
             if apk.same_file(path, args.runtime_source_file):
                 raise ValueError("stub output aliases the runtime source")
-            with atomic_output(path) as output:
+            with atomic_output(path, output_roots) as output:
                 output.write(login_stub(len(runtime)))
             print(f"Wrote {path} ({STUB_SIZE} bytes)")
             return
         if args.source == inputs.source and not args.source.is_file():
             raise ValueError(f"Missing prepared APK: {args.source}. Run python -m tools.prepare_resources.")
         patched = args.patched_lua_bundle.resolve(strict=True) if args.patched_lua_bundle else None
-        output_paths = [output_dir / name for name in ("playerassets.assets", "playerassets.json", "inventory.json",
-                                                       "starfall-packed-unsigned.apk")]
+        output_paths = [_checked_output(output_dir / name, output_roots)
+                        for name in ("playerassets.assets", "playerassets.json", "inventory.json",
+                                     "starfall-packed-unsigned.apk")]
         inputs = [args.runtime_source_file, args.source, *(path for path in [patched] if path is not None)]
         if any(apk.same_file(output, item) for output in output_paths for item in inputs):
             raise ValueError("a packed build output aliases an input file")
         stage_root = args.stage_root.resolve(strict=True)
-        if any(path.resolve().is_relative_to(stage_root) for path in output_paths):
-            raise ValueError("packed build outputs must be outside the staged source tree")
         output_dir.mkdir(parents=True, exist_ok=True)
-        inventory = prepare(args.source.resolve(strict=True), stage_root, output_dir, runtime, patched, args.build)
-        with atomic_output(output_dir / "inventory.json") as output:
+        inventory = prepare(args.source.resolve(strict=True), stage_root, output_dir, runtime, patched, args.build,
+                            output_roots=output_roots)
+        with atomic_output(output_dir / "inventory.json", output_roots) as output:
             output.write(build.json_bytes(inventory) + b"\n")
         print(f"Prepared {len(inventory['resources'])} bundles, {inventory['packedVolume']['size']} packed bytes in {output_dir}")
         if args.build:

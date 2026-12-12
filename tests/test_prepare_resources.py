@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import zipfile
+from functools import partial
 
 import pytest
 
@@ -72,6 +73,7 @@ def directory_resources(tiny_resources):
     manifest.parent.rmdir()
     with zipfile.ZipFile(source, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         archive.writestr("assets/client.dat", b"original fixture payload" * 170)
+        archive.writestr("classes.dex", b"original fixture program")
     oracle = source.read_bytes()
     identity = (len(oracle), hashlib.sha256(oracle).hexdigest())
     apk_directory.export_apk(source, manifest.parent, expected_identity=identity)
@@ -83,6 +85,209 @@ def directory_resources(tiny_resources):
     json_file(resources / "inventory.json", inventory)
     source.unlink()
     return resources, inventory, oracle, manifest
+
+
+@pytest.fixture
+def split_resources(directory_resources, tmp_path):
+    resources, inventory, oracle, old_manifest = directory_resources
+    base = tmp_path / "checkout/base/official-build23"
+    (base / "apk").mkdir(parents=True)
+    old_manifest.replace(base / "manifest.json")
+    (old_manifest.parent / "apk/classes.dex").replace(base / "apk/classes.dex")
+    (old_manifest.parent / "metadata").replace(base / "metadata")
+    manifest = (base / "manifest.json").read_bytes()
+    inventory["schema"] = 3
+    inventory["officialApk"].update(manifestSize=len(manifest), manifestSha256=hashlib.sha256(manifest).hexdigest())
+    inventory["files"] = [row for row in inventory["files"]
+                          if row["path"].startswith(("base/official-build23/apk/assets/", "frozen/"))]
+    json_file(resources / "inventory.json", inventory)
+    return resources, inventory, oracle, base
+
+
+def split_identity(resources, inventory, base):
+    official = inventory["officialApk"]
+    return {**fixture_identity(resources, inventory), "base_root": base,
+            "expected_manifest_identity": (official["manifestSize"], official["manifestSha256"])}
+
+
+def test_schema3_restores_identical_apk_reuses_cache_and_repairs_damage(split_resources, tmp_path):
+    from tools.prepare_resources import _prepare_inputs
+
+    resources, inventory, oracle, base = split_resources
+    identity = split_identity(resources, inventory, base)
+    cache = tmp_path / "inputs"
+    paths = [path for root in (resources, base) for path in root.rglob("*") if path.is_file()]
+    before = {path: path.read_bytes() for path in paths}
+    restored = _prepare_inputs(resources, cache, **identity)
+    assert restored.read_bytes() == oracle
+    original_mtime = restored.stat().st_mtime_ns
+    assert _prepare_inputs(resources, cache, **identity) == restored
+    assert restored.stat().st_mtime_ns == original_mtime
+    restored.write_bytes(b"damaged cache")
+    assert _prepare_inputs(resources, cache, **identity) == restored
+    assert restored.read_bytes() == oracle
+    assert {path: path.read_bytes() for path in paths} == before
+
+
+@pytest.mark.parametrize("damage", [
+    "manifest", "program", "asset", "frozen", "inventory-pin", "reissued-manifest",
+    "cross-listed-program", "missing-asset-row", "wrong-asset-identity", "duplicate-program",
+    "asset-in-main", "manifest-in-resources", "wrong-base", "nested-base",
+])
+def test_schema3_bad_inputs_rejected_before_a_valid_cache_hit(split_resources, tmp_path, damage):
+    from tools import prepare_resources
+    from tools.project_inputs import APK_NAME
+
+    resources, inventory, oracle, base = split_resources
+    identity = split_identity(resources, inventory, base)
+    asset_base = resources / "base/official-build23"
+    cache = tmp_path / "inputs"
+    cache.mkdir()
+    output = cache / APK_NAME
+    output.write_bytes(oracle)
+    if damage in {"manifest", "reissued-manifest"}:
+        manifest = base / "manifest.json"
+        manifest.write_bytes(manifest.read_bytes() + b"\n")
+        if damage == "reissued-manifest":
+            inventory["officialApk"].update(manifestSize=manifest.stat().st_size,
+                                            manifestSha256=hashlib.sha256(manifest.read_bytes()).hexdigest())
+    elif damage == "program":
+        (base / "apk/classes.dex").write_bytes(b"foreign package program")
+    elif damage == "asset":
+        (asset_base / "apk/assets/client.dat").write_bytes(b"foreign package asset")
+    elif damage == "frozen":
+        (resources / "frozen/Bundles/test.bundle").write_bytes(b"foreign frozen version")
+    elif damage == "cross-listed-program":
+        program = (base / "apk/classes.dex").read_bytes()
+        inventory["files"].append({"path": "base/official-build23/apk/classes.dex", "size": len(program),
+                                   "sha256": hashlib.sha256(program).hexdigest()})
+    elif damage in {"missing-asset-row", "wrong-asset-identity"}:
+        row = next(row for row in inventory["files"] if row["path"].endswith("client.dat"))
+        if damage == "missing-asset-row":
+            inventory["files"].remove(row)
+        else:
+            row["sha256"] = "a" * 64
+    elif damage == "duplicate-program":
+        (asset_base / "apk/classes.dex").write_bytes((base / "apk/classes.dex").read_bytes())
+    elif damage == "asset-in-main":
+        (base / "apk/assets").mkdir()
+        (asset_base / "apk/assets/client.dat").replace(base / "apk/assets/client.dat")
+    elif damage == "manifest-in-resources":
+        (asset_base / "manifest.json").write_bytes((base / "manifest.json").read_bytes())
+    elif damage == "wrong-base":
+        identity["base_root"] = tmp_path / "somewhere-else"
+    elif damage == "nested-base":
+        identity["base_root"] = resources / "nested-base"
+    if damage == "inventory-pin":
+        path = resources / "inventory.json"
+        path.write_bytes(path.read_bytes() + b"\n")
+    elif damage in {"reissued-manifest", "cross-listed-program", "missing-asset-row", "wrong-asset-identity"}:
+        json_file(resources / "inventory.json", inventory)
+        identity.update(fixture_identity(resources, inventory))
+    with pytest.raises((ValueError, FileNotFoundError), match="manifest|inventory|mismatch|unlisted|missing|overlap"):
+        prepare_resources._prepare_inputs(resources, cache, **identity)
+    assert list(cache.iterdir()) == [output]
+    assert output.read_bytes() == oracle
+
+
+@pytest.mark.parametrize("placement", ["base child", "base ancestor", "cache member redirect"])
+def test_schema3_protects_program_tree_from_cache(split_resources, tmp_path, placement):
+    from tools import prepare_resources
+    from tools.project_inputs import APK_NAME
+
+    resources, inventory, _, base = split_resources
+    if placement == "base child":
+        cache = base / "generated"
+    elif placement == "base ancestor":
+        cache = base.parent
+    else:
+        cache = tmp_path / "inputs"
+        cache.mkdir()
+        link_directory(base, cache / APK_NAME)
+    before = {path: path.read_bytes() for path in base.rglob("*") if path.is_file()}
+    with pytest.raises(ValueError, match="APK cache.*(?:overlap|redirect)"):
+        prepare_resources._prepare_inputs(resources, cache, **split_identity(resources, inventory, base))
+    assert {path: path.read_bytes() for path in base.rglob("*") if path.is_file()} == before
+
+
+@pytest.mark.parametrize("target", ["root", "member"])
+def test_schema3_cli_checks_reference_before_cache_write(split_resources, tmp_path, monkeypatch, capsys, target):
+    from tools import prepare_resources
+
+    resources, _, _, base = split_resources
+    cache = tmp_path / "inputs"
+    if target == "root":
+        output = base / "reference"
+    else:
+        output = tmp_path / "reference"
+        output.mkdir()
+        link_directory(base, output / "Proto.lua")
+    monkeypatch.setattr(prepare_resources.inputs, "REFERENCE_ROOT", output)
+    monkeypatch.setattr(sys, "argv", ["prepare_resources", "--resource-root", str(resources),
+                                     "--base-root", str(base), "--cache-root", str(cache)])
+    with pytest.raises(SystemExit, match="1"):
+        prepare_resources.main()
+    assert "reference output" in capsys.readouterr().err
+    assert not cache.exists()
+
+
+@pytest.mark.parametrize("root_option", ["environment", "argument"])
+@pytest.mark.parametrize("placement", ["root", "asset child"])
+@pytest.mark.parametrize("output_kind", ["APK cache", "reference output"])
+def test_schema3_cli_protects_checkout_resources_with_an_alternate_input(
+        split_resources, tmp_path, monkeypatch, capsys, root_option, placement, output_kind):
+    from tools import prepare_resources
+
+    resources, inventory, _, base = split_resources
+    checkout = tmp_path / "checkout"
+    fixed_resources = checkout / "resources/game"
+    assets = fixed_resources / "base/official-build23/apk/assets"
+    assets.mkdir(parents=True)
+    (fixed_resources / "inventory.json").write_bytes(b"fixed resource inventory")
+    (assets / "client.dat").write_bytes(b"fixed asset")
+    before = {path: path.read_bytes() for path in fixed_resources.rglob("*") if path.is_file()}
+    target = fixed_resources if placement == "root" else assets
+    cache = target if output_kind == "APK cache" else tmp_path / "cache"
+    reference = target if output_kind == "reference output" else tmp_path / "reference"
+
+    monkeypatch.setattr(prepare_resources.inputs, "ROOT", checkout)
+    monkeypatch.setattr(prepare_resources.inputs, "REFERENCE_ROOT", reference)
+    monkeypatch.setattr(prepare_resources, "_prepare_inputs",
+                        partial(prepare_resources._prepare_inputs, **split_identity(resources, inventory, base)))
+    monkeypatch.setattr(prepare_resources, "_read_reference_bundle", lambda *args: {"Proto.lua": b"reference"})
+    args = ["prepare_resources", "--base-root", str(base), "--cache-root", str(cache)]
+    if root_option == "environment":
+        monkeypatch.setenv("STARFALL_RESOURCE_ROOT", str(resources))
+    else:
+        monkeypatch.delenv("STARFALL_RESOURCE_ROOT", raising=False)
+        args.extend(["--resource-root", str(resources)])
+    monkeypatch.setattr(sys, "argv", args)
+
+    with pytest.raises(SystemExit, match="^1$"):
+        prepare_resources.main()
+
+    assert f"{output_kind} must not overlap the input" in capsys.readouterr().err
+    assert {path: path.read_bytes() for path in fixed_resources.rglob("*") if path.is_file()} == before
+    assert not (reference / "Proto.lua").exists()
+    assert not (cache / prepare_resources.inputs.APK_NAME).exists()
+
+
+@pytest.mark.parametrize("side", ["resource", "base"])
+def test_environment_input_root_redirect_is_rejected(split_resources, tmp_path, monkeypatch, capsys, side):
+    from tools import prepare_resources
+
+    resources, _, _, base = split_resources
+    redirect = tmp_path / "redirect"
+    link_directory(resources if side == "resource" else base, redirect)
+    monkeypatch.setenv("STARFALL_RESOURCE_ROOT", str(redirect if side == "resource" else resources))
+    monkeypatch.setenv("STARFALL_BASE_ROOT", str(redirect if side == "base" else base))
+    cache = tmp_path / "inputs"
+    monkeypatch.setattr(prepare_resources.inputs, "REFERENCE_ROOT", tmp_path / "reference")
+    monkeypatch.setattr(sys, "argv", ["prepare_resources", "--cache-root", str(cache)])
+    with pytest.raises(SystemExit, match="1"):
+        prepare_resources.main()
+    assert "redirected path" in capsys.readouterr().err
+    assert not cache.exists()
 
 
 def test_preparation_restores_schema2_directory_and_reuses_valid_cache(directory_resources, tmp_path, monkeypatch):

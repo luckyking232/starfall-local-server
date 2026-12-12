@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 import pytest
 
@@ -82,3 +83,19 @@ def test_seed_rejects_numbers_unsupported_by_local_lua(tmp_path, number):
     seed.write_text('{"number":' + number + '}', encoding="utf-8")
     with pytest.raises(ValueError):
         compose(ROOT / "runtime", seed)
+
+
+@pytest.mark.parametrize("root_variable", ["STARFALL_BASE_ROOT", "STARFALL_RESOURCE_ROOT"])
+def test_compose_cli_protects_fixed_input_roots(tmp_path, monkeypatch, capsys, root_variable):
+    from tools import compose_packed_runtime
+
+    input_root = tmp_path / "fixed"
+    input_root.mkdir()
+    output = input_root / "standalone.lua"
+    output.write_bytes(b"fixed input")
+    monkeypatch.setenv(root_variable, str(input_root))
+    monkeypatch.setattr(sys, "argv", ["compose_packed_runtime", "--output", str(output)])
+    with pytest.raises(SystemExit, match="^1$"):
+        compose_packed_runtime.main()
+    assert "runtime output" in capsys.readouterr().err
+    assert output.read_bytes() == b"fixed input"
