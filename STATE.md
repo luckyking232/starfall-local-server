@@ -1,8 +1,8 @@
 # 星落单 APK 施工状态
 
-最后更新：2026-12-12。用户已批准底包程序／重建信息迁主仓库、AB／assets留资源子模块，并授权脚本／清单／文档更新、APK一致性验证和test→main发布；当前执行迁移。起点main98f1623、test90606df（同树a6f9d97），资源f96e28b。没有开工游戏玩法，不重复旧MuMu验收。
+最后更新：2026-12-12。底包程序／重建信息已迁主仓库，AB／assets继续通过资源子模块提供，脚本／清单／开发文档与完整APK一致性验收已发布。首轮main bcba785／test2d2ca01同树3177afa，资源ef06c70；当前仅补发布回执。没有新增游戏玩法，MuMu范围沿用相同字节产物的历史验收。
 
-## 底包程序分仓迁移（已授权，进行中）
+## 底包程序分仓迁移（已完成）
 
 - 用户已批准内容分界及实现／验收／发布。设计docs/superpowers/specs/2026-12-12-base-program-migration-design.md，计划docs/superpowers/plans/2026-12-12-base-program-migration.md；feature为refactor/base-program-in-main。
 - 主base/official-build23已保存850原文件／210027675B（847 APK非assets、2metadata、原manifest，6DEX/38libs），最大33048952B；全部复制及目标逐SHA通过后才逐项移除资源侧对应文件。资源保留apk/assets418项、展开bundles12868项及冻结7529项，共20815／4141645155B。
@@ -11,7 +11,9 @@
 - codec Windows受控95pass/0skip，修复前全套412pass/2符号链接权限skip/55subtests。独立发现替代资源根遗漏本检出资源保护，以14新用例RED后修复，相关两模块95pass/1签名夹具deselected；各任务与全分支独立评审Approved。普通沙箱Lua WinError623原命令受控通过，未改Lua规避。
 - 真实空缓存prepare312.64s、43参考；官方APK1703386193B/SHAab9a…且204块逐字节同，v1/v2/v3通过；新完整unsigned4194644518B/SHA3adafd68…，签名4194765980B/SHA0e499ae3…，各501块与旧产物逐字节一致，16KB对齐/v123/runtime29928B/byte128通过。未重做MuMu；原同字节候选的历史设备证据保留。详细.local/base-repository-migration/build-validation.json。
 - 资源PR1 Squash→test2246b0f、PR2 Merge→main ef06c70aa3fcdee9d0e84160a9c706f00664e723；主gitlink固定此公开pin，新资源tree98b8c41与已验候选相同。资源无托管测试工作流，文件／子树证据与源码CI分报。源码c435a0522e288778492f59cb5a9cfb50936f6465已公开上传，匿名两仓refs核对通过。
-- 全新隔离E:/FallStar/starfall-base-split-validation/main检出c435a05/ef06c70，资源浅历史1条、无alternates、全新venv/pip check、默认prepare43参考／默认完整packed及runtime通过，官方和unsigned同SHA；最终426pass/2 Windows符号链接权限skip/55subtests。源码、固定输入和运行逻辑已冻结，当前只补文档／网页验收回执，随后源码PR→test→main和Pages待执行。
+- 全新隔离E:/FallStar/starfall-base-split-validation/main检出c435a05/ef06c70，资源浅历史1条、无alternates、全新venv/pip check、默认prepare43参考／默认完整packed及runtime通过，官方和unsigned同SHA；最终426pass/2 Windows符号链接权限skip/55subtests。固定标签base-split-baseline-2026-12-12→141663592df2853000135aa2246d59332ef52fd5已公开且匿名核验；后续回执仅文档／网页／STATE，不改程序、输入或运行逻辑。
+- 源码PR20 Squash→test2d2ca015b1fdba2d8dffc99173c14672a609ecd6、同仓test PR21 Merge→main bcba7858f0adf468e15d40c631a2c50642b191ac；同树3177afac8a948cca438520d566a194effd2e11a4。功能/推test/晋级/推main检查48938742165/48938870849/48938898241/48939040002均成功，Linux326pass/14 Windows-only skip/11subtests；Windows完整结果分报。Source checks app15368、管理员/PR/conversation/no-force/no-delete及test strict+linear、main merge规则读回未改。
+- 首轮Pages48939123774成功，公开8文件全200且与本地同sourceSHA/run工件逐字节相同，deployment source为bcba785。资源临时分支已核SHA后清理，源码功能分支自动清理；两仓各保留main/test，旧历史和旧标签未重写。后续仅回执的PR继续经test→main和CI，最新部署以公开deployment.json及.local/base-repository-migration/publication.json核对。
 - GitHub URL专用代理旧7897覆盖通用项，单命令显式http.https://github.com.proxy=7688和既有GH helper上传成功；不改全局、不输出凭据。资源自动重打包已结束；源码首次上传前7MiB慢后自然加速至6MiB/s，840对象一次完成，没有重试／改协议或缓冲。.local/base-repository-migration保存备份、报告和精确命令。
 
 ## 系统任务梳理与任务页（实现与本地验收完成）
