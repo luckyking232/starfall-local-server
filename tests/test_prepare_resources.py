@@ -277,10 +277,24 @@ def test_preparation_rejects_cache_overlap(tiny_resources, tmp_path, overlap):
     if overlap == "junction":
         cache = tmp_path / "cache"
         link_directory(bundle.parent, cache)
-    with pytest.raises(ValueError, match="APK cache.*(?:overlap|outside)"):
+    with pytest.raises(ValueError, match="APK cache.*(?:overlap|outside|redirect)"):
         prepare_resources._prepare_inputs(resources, cache, **fixture_identity(resources, inventory))
     assert not (cache / APK_NAME).exists()
     assert bundle.read_bytes() == before
+
+
+@pytest.mark.skipif(os.name != "nt", reason="uses Windows path aliases")
+@pytest.mark.parametrize("spelling", ["trailing dot", "trailing space", "extended prefix"])
+def test_preparation_rejects_windows_alias_of_resource_ancestor(tiny_resources, spelling):
+    from test_apk_directory import windows_alias
+    from tools.prepare_resources import _prepare_inputs
+
+    resources, inventory, _, _ = tiny_resources
+    cache = windows_alias(resources, spelling) / "missing" / "inputs"
+    original_paths = set(resources.rglob("*"))
+    with pytest.raises(ValueError, match="APK cache.*overlap"):
+        _prepare_inputs(resources, cache, **fixture_identity(resources, inventory))
+    assert set(resources.rglob("*")) == original_paths
 
 
 def test_production_defaults_and_resource_override_are_checkout_local(monkeypatch, tmp_path):

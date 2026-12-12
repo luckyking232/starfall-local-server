@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+from pathlib import Path
 import struct
 import subprocess
 import sys
@@ -216,6 +217,41 @@ def test_output_must_remain_outside_the_input_tree(tmp_path, miniature):
     assert not (manifest.parent / "new").exists()
 
 
+def windows_alias(path, spelling):
+    if spelling == "extended prefix":
+        alias = Path("\\\\?\\" + str(path))
+    else:
+        alias = path.with_name(path.name + {"trailing dot": ".", "trailing space": " "}[spelling])
+    assert alias.samefile(path), f"expected a real Windows alias for {path}"
+    return alias
+
+
+@pytest.mark.skipif(os.name != "nt", reason="uses Windows path aliases")
+@pytest.mark.parametrize("spelling", ["trailing dot", "trailing space", "extended prefix"])
+def test_restore_rejects_windows_alias_of_input_ancestor(tmp_path, miniature, spelling):
+    apk_directory, manifest, identity = export_fixture(tmp_path, miniature)
+    tree = manifest.parent
+    alias = windows_alias(tree, spelling)
+    original_paths = set(tree.rglob("*"))
+    with pytest.raises(ValueError, match="overlap|outside"):
+        apk_directory.restore_apk(manifest, alias / "overlap.apk", expected_identity=identity)
+    assert set(tree.rglob("*")) == original_paths
+
+
+@pytest.mark.skipif(os.name != "nt", reason="uses Windows path aliases")
+def test_export_rejects_windows_alias_of_source_ancestor(tmp_path):
+    from tools import apk_directory
+
+    folder = tmp_path / "existing"
+    folder.mkdir()
+    source = folder / "base.apk"
+    data, _ = fixture_zip([("payload", zipfile.ZIP_STORED, b"fixture")])
+    source.write_bytes(data)
+    with pytest.raises(ValueError, match="overlap"):
+        apk_directory.export_apk(source, windows_alias(folder, "extended prefix"))
+    assert list(folder.iterdir()) == [source]
+
+
 def test_restore_rejects_output_hardlink_to_input(tmp_path, miniature):
     apk_directory, manifest, identity = export_fixture(tmp_path, miniature)
     alias = tmp_path / "hardlink.apk"
@@ -253,8 +289,6 @@ def test_restore_does_not_overwrite_an_output_created_during_replay(tmp_path, mi
 
 
 def test_export_does_not_replace_a_directory_created_during_the_publish_step(tmp_path, miniature, monkeypatch):
-    from pathlib import Path
-
     from tools import apk_directory
 
     source, oracle, _ = miniature

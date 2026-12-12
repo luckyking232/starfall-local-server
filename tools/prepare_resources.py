@@ -151,20 +151,13 @@ def _verify_chunks(root: Path, manifest_data: bytes, files: dict, expected: set[
         raise ValueError("ordered official APK chunks do not match the fixed official APK identity")
 
 
-def _output_directory(resource_root: Path, output: Path, label: str) -> Path:
-    directory = output.resolve()
-    if directory.is_relative_to(resource_root) or resource_root.is_relative_to(directory):
-        raise ValueError(f"{label} must not overlap the resource checkout: {output}")
-    return apk_directory.checked_path(output)
-
-
 def _prepare_inputs(resource_root: Path, cache_root: Path, *,
                     expected_apk: tuple[int, str] = inputs.APK_IDENTITY,
                     expected_inventory_sha256: str = inputs.INVENTORY_SHA256) -> Path:
-    resource_root = apk_directory.checked_path(resource_root).resolve(strict=True)
-    cache_root = _output_directory(resource_root, cache_root, "APK cache")
+    resource_root = apk_directory.checked_path(resource_root)
+    cache_root = apk_directory.separate_output(resource_root, cache_root, "APK cache")
     schema, manifest = _verify_inventory(resource_root, expected_apk, expected_inventory_sha256)
-    apk = apk_directory.checked_path(cache_root / inputs.APK_NAME)
+    apk = apk_directory.separate_output(resource_root, cache_root / inputs.APK_NAME, "APK cache")
     if apk.is_file() and apk.stat().st_size == expected_apk[0] and build.hash_file(apk)[:2] == expected_apk:
         return apk
     cache_root.mkdir(parents=True, exist_ok=True)
@@ -176,7 +169,7 @@ def _prepare_inputs(resource_root: Path, cache_root: Path, *,
             resource_chunks.restore_file(manifest, pending)
         if build.hash_file(pending)[:2] != expected_apk:
             raise ValueError("restored official APK identity differs from the fixed input")
-        apk_directory.checked_path(apk)
+        apk = apk_directory.separate_output(resource_root, apk, "APK cache")
         os.replace(pending, apk)
     return apk
 
@@ -204,18 +197,17 @@ def _read_reference_bundle(bundle: Path, digest: str, modules: list[str]) -> dic
 
 
 def _reference_output(resource_root: Path, output: Path) -> Path:
-    directory = _output_directory(resource_root, output, "reference output")
+    directory = apk_directory.separate_output(resource_root, output, "reference output")
     for module in (*LUA_CONSUMERS, *LUA_TABLES):
         target = directory / (module + ".lua")
-        if target.is_symlink() or target.resolve() != target:
-            raise ValueError(f"redirected reference output file: {target}")
+        apk_directory.separate_output(resource_root, target, "reference output")
     return directory
 
 
 def _prepare_reference(stage: Path, output: Path) -> int:
     from .patch_packed_login import ORIGINAL_SHA256
 
-    output = _reference_output(stage.parent.resolve(strict=True), output)
+    output = _reference_output(apk_directory.checked_path(stage.parent), output)
     selected = _read_reference_bundle(stage / inputs.LOGIN_BUNDLE, ORIGINAL_SHA256, LUA_CONSUMERS)
     selected.update(_read_reference_bundle(stage / LUA_CONFIG_BUNDLE, LUA_CONFIG_SHA256, LUA_TABLES))
     output.mkdir(parents=True, exist_ok=True)
@@ -233,7 +225,7 @@ def main() -> None:
     parser.add_argument("--cache-root", type=Path, default=inputs.CACHE_ROOT)
     args = parser.parse_args()
     try:
-        resource_root = apk_directory.checked_path(args.resource_root).resolve(strict=True)
+        resource_root = apk_directory.checked_path(args.resource_root)
         _reference_output(resource_root, inputs.REFERENCE_ROOT)
         apk = _prepare_inputs(resource_root, args.cache_root)
         count = _prepare_reference(resource_root / inputs.FROZEN_STAGE, inputs.REFERENCE_ROOT)

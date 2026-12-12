@@ -84,16 +84,50 @@ def _reject_redirect(path: Path, info: os.stat_result) -> None:
 
 
 def checked_path(path: Path) -> Path:
-    """Return an absolute path after checking for redirects through any existing component."""
+    """Reject redirects, then resolve the deepest existing component before appending any new suffix."""
     path = path.absolute()
     if ".." in path.parts:
         raise ValueError(f"upward component in path: {path}")
+    existing = None
     for component in (*reversed(path.parents), path):
         try:
             info = component.lstat()
-        except FileNotFoundError:
+        except (FileNotFoundError, NotADirectoryError):
             break
         _reject_redirect(component, info)
+        existing = component
+        if not stat.S_ISDIR(info.st_mode):
+            break
+    if existing is None:
+        return path
+    return existing.resolve(strict=True).joinpath(*path.relative_to(existing).parts)
+
+
+def _contains_identity(ancestor: Path, path: Path) -> bool:
+    try:
+        identity = ancestor.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    for candidate in (path, *path.parents):
+        try:
+            if os.path.samestat(identity, candidate.lstat()):
+                return True
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+    return False
+
+
+def separate_output(input_path: Path, output: Path, label: str) -> Path:
+    """Keep an output disjoint from an already checked input, including filesystem aliases."""
+    try:
+        path = checked_path(output)
+    except ValueError as error:
+        raise ValueError(f"{label}: {error}") from error
+    # Distinct canonical strings can still name the same directory, for example
+    # with a Windows device prefix or a case-insensitive Windows drive in WSL.
+    if (path.is_relative_to(input_path) or input_path.is_relative_to(path)
+            or _contains_identity(path, input_path) or _contains_identity(input_path, path)):
+        raise ValueError(f"{label} must not overlap the input: {output}")
     return path
 
 
@@ -674,9 +708,7 @@ def _publish_new_file(pending: Path, output: Path) -> None:
 def export_apk(source: Path, output_dir: Path, *, expected_identity: tuple[int, str] | None = None) -> dict:
     """Export logical files, complete bundles and the original ZIP container metadata."""
     source = checked_path(source)
-    output_dir = checked_path(output_dir)
-    if source.is_relative_to(output_dir) or output_dir.is_relative_to(source):
-        raise ValueError("APK source and directory output must not overlap")
+    output_dir = separate_output(source, output_dir, "APK directory output")
     if output_dir.exists():
         raise ValueError(f"APK directory output already exists: {output_dir}")
     original = _regular(source)
@@ -698,7 +730,7 @@ def export_apk(source: Path, output_dir: Path, *, expected_identity: tuple[int, 
             if (current.st_size, current.st_mtime_ns, current.st_ctime_ns) != (
                     stamp.st_size, stamp.st_mtime_ns, stamp.st_ctime_ns):
                 raise ValueError("source APK changed during export")
-            checked_path(output_dir)
+            output_dir = separate_output(source, output_dir, "APK directory output")
             # Claim the destination exclusively and place the manifest last. If
             # interrupted during publication, readers can identify an incomplete tree.
             output_dir.mkdir()
@@ -863,9 +895,7 @@ def restore_apk(manifest_path: Path, output: Path, *, expected_identity: tuple[i
     """Atomically publish the verified APK to a new file without replacing any output."""
     path, value, files = _load_manifest(manifest_path)
     _check_identity(_identity(value["source"]), expected_identity)
-    output = checked_path(output)
-    if output.is_relative_to(path.parent) or path.parent.is_relative_to(output):
-        raise ValueError("APK output must be outside the input directory and must not overlap it")
+    output = separate_output(path.parent, output, "APK output")
     if output.exists():
         raise FileExistsError(f"APK output already exists: {output}")
     headers, tail = _verified_inputs(path, value, files)
@@ -874,7 +904,7 @@ def restore_apk(manifest_path: Path, output: Path, *, expected_identity: tuple[i
         pending = Path(scratch) / "apk"
         with pending.open("wb") as stream:
             _replay(path.parent, value, files, headers, tail, output=stream)
-        checked_path(output)
+        output = separate_output(path.parent, output, "APK output")
         _publish_new_file(pending, output)
     return value
 
