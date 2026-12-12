@@ -29,7 +29,7 @@
 
 ### Task 2: Final data, browser QA and public deployment (root)
 
-- [ ] Update data from final actual directory/resource/build/device acceptance and documentation. Validate again. Review full diff and inspect workflow source/pins/permissions without claiming precheck immutable.
-- [ ] Preview via HTTP at project subpath, actual browser desktop and320–390px: inspect page, click filters, search matching/nonmatching/intersection, expand a feature, clear empty results, check navigation/docs links and console/network. Fix observed issues with scoped tests.
+- [x] Update data from final actual directory/resource/build/device acceptance and documentation. Validate again. Review full diff and inspect workflow source/pins/permissions without claiming precheck immutable.
+- [x] Preview via HTTP at project subpath, actual browser desktop and320–390px: inspect page, click filters, search matching/nonmatching/intersection, expand a feature, clear empty results, check navigation/docs links and console/network. Fix observed issues with scoped tests.
 - [ ] Snapshot Pages/environment settings. Restore workflow/public HTTPS site with no CNAME, environment main-only where applicable. Publish source through normal PR→test→main, never bypass checks/admin protection.
 - [ ] Wait Pages deployment success for exact promoted SHA. Anonymous fetch index/style/script/data and deployed metadata; actually verify hosted interactions. Verify main/test final tree and resource pin, public repos and branch protection, final docs/STATE. Return literal public URL with build/device evidence and remaining gameplay scope.

@@ -28,17 +28,17 @@
 
 ## 更新资源
 
-`resources/game` 指向 [资源仓库](https://github.com/luckyking232/starfall-standalone-assets)。普通源码改动使用该固定提交。更新确有需要时，先在资源仓库提交并推送可访问的资源版本，保留分段和 AB 的二进制属性。主仓库的同一 PR 更新子模块引用、清单身份和所涉及的版本／格式校验，并记录资源来源和影响。提交前从固定子模块完成一次准备和相应测试。
+`resources/game` 指向 [资源仓库](https://github.com/luckyking232/starfall-standalone-assets)。普通源码改动使用该固定提交。更新确有需要时，先在资源仓库提交并推送可访问的资源版本，保留 APK 原文件和 AB 的二进制属性；仅根文档及指定清单可按 LF 文本处理，不要给 APK 内的 JSON／文本套用通配文本属性。主仓库的同一 PR 更新子模块引用、清单身份和所涉及的版本／格式校验，并记录资源来源和影响。提交前从固定子模块完成一次准备和相应测试。
 
 ```sh
-git -C resources/game fetch origin
+git -C resources/game fetch --depth 1 origin REVIEWED_COMMIT
 git -C resources/game checkout --detach REVIEWED_COMMIT
 git add resources/game
 ```
 
 将 `REVIEWED_COMMIT` 换成已经发布的资源提交 SHA。
 
-收到已合入的资源更新后，使用 `git submodule update --init --recursive` 检出主仓库记录的版本。
+收到已合入的资源更新后，使用 `git submodule update --init --recursive --depth 1` 检出主仓库记录的版本。旧分段已移出目录化提交的当前树，仍可从历史查阅；浅取用于减少新克隆的旧历史流量。当前生产格式及验收见[目录化接入验收](directory-base-acceptance.md)。
 
 只提交可公开的源码、测试夹具、资源清单和公开参考链接。签名私钥、口令、真实账号和存档、原始抓包及设备日志、录像原文件和生成的 APK 留在本地。PR 中可提供脱敏的复现步骤、日志摘要和产物散列。
 

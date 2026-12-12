@@ -8,27 +8,28 @@
 
 ## 1. 先确认要复现的版本
 
-本文的构建基线是 2026-12-11 完成协作迁移的原主页版本。以后 `main` 会继续更新；需要复现这一版时，使用下表中的源码提交与它记录的子模块提交。
+本文的构建基线是 2026-12-12 接入目录化底包的原主页版本。以后 `main` 会继续更新；需要复现这一版时，使用下表中的源码提交与它记录的子模块提交。游戏功能及未签名 APK 字节与此前验收版保持一致。
 
 | 项目 | 已验收基线 |
 | --- | --- |
-| 源码提交 | `f16596c882eea345c206d207a5c441d7797efd29` |
-| 资源子模块提交 | `5e1ef9fff951403e3626267459708f691744530f` |
+| 源码提交 | `bab0155d20ba48785c1b34f26e47582f4eba78e9`，固定标签 `directory-baseline-2026-12-12` |
+| 资源子模块提交 | `f96e28b37dc0c2bd95563bde4c46f1ef64e98db6` |
+| 资源总清单 | schema 2，21,665 个输入 / 4,351,672,830 字节；SHA-256 `65bd54bf56316b7e4c5e77db271799e6db7a4b3e92aac7cb3263ff1f7f220cf3` |
 | 资源版本 | `134405862109014364` / `A162.D415.O170.V6` |
 | 官方底包 | 1,703,386,193 字节；SHA-256 `ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad` |
 | 未签名单机 APK | 4,194,644,518 字节；SHA-256 `3adafd68fd9377baff4e19ca9249b0f59f07e0170678fc3ca4953964ebb6079a` |
 | 应用身份 | `dev.fallstar.standalone`，桌面名称「星落单机版」 |
 | 当前功能 | 本地账号、原版主页、成员列表、初始角色详情及返回／主页／快捷菜单 |
 
-新账号为 UID 10001「单机玩家」，账号 3 级、初始角色 1 级。战斗、抽卡、完整养成等仍待开发。迁移的本地与 GitHub 验收见[验收记录](repository-migration-acceptance.md)，原 MuMu 实测范围见[原主页验收](standalone-home-acceptance.md)。
+新账号为 UID 10001「单机玩家」，账号 3 级、初始角色 1 级。战斗、抽卡、完整养成等仍待开发。本轮固定输入、构建和新 MuMu 实测见[目录化接入验收](directory-base-acceptance.md)。前序协作迁移和设备记录分别保留在[迁移验收](repository-migration-acceptance.md)与[原主页验收](standalone-home-acceptance.md)。
 
-历史记录中，清数据后的物理断网首次准备对应早期 `6e27…` 候选，该候选随后因公共导航问题撤回；修复签名包 `0e499a…` 对应导航实点、保留旧档的升级和物理断网冷启。迁移未签名包完成了本地构建及条目一致性验证。自己生成的新签名包，应按第 8 节另行记录设备结果。
+本轮从新目录还原的底包构建并签名，仍得到 `0e499a…` 整包，在全新 MuMu 实例上完成断网首次准备、主页／成员／初始详情和原导航实点、断网冷启与业务档案全等核对。此前 `6e27…` 是后来撤回的早期候选；其历史证据不会替代本轮设备实测。自己生成的新签名包，应按第 8 节记录自己的设备结果。
 
-官方 APK 是构建输入，准备工具会从资源仓库的分段中还原它。安装最终单机 APK 后，资源由 APK 自身提供，运行不需要再安装官方 App，也不需要电脑启动服务。
+官方 APK 是构建输入，准备工具从真实 APK 文件、完整 bundle 与小型容器元数据中无损重建它。安装最终单机 APK 后，资源由 APK 自身提供，运行不需要再安装官方 App，也不需要电脑启动服务。
 
 ## 2. 准备工具和空间
 
-建议给工程所在磁盘预留 **40 GB 以上**可用空间。首次拉取约 4.2 GB 原始输入；Git 对象、资源工作树、底包缓存、扩展资源卷，以及未签名／对齐／已签名三个 APK 会同时占空间。下载和构建期间保留这些文件，便于校验与重试。
+建议给工程所在磁盘预留 **40 GB 以上**可用空间。当前清单列出的原始输入约 4.35 GB，Git 的实际下载量由压缩和检出历史决定；Git 对象、资源工作树、底包缓存、扩展资源卷，以及未签名／对齐／已签名三个 APK 会同时占空间。下载和构建期间保留这些文件，便于校验与重试。
 
 | 工具 | 版本及用途 | 获取方式 |
 | --- | --- | --- |
@@ -52,20 +53,24 @@
 ```powershell
 git clone https://github.com/luckyking232/starfall-standalone.git
 Set-Location starfall-standalone
-git switch --detach f16596c882eea345c206d207a5c441d7797efd29
+git fetch origin tag directory-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'fixed source tag fetch failed' }
+git switch --detach directory-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'fixed source checkout failed' }
+git rev-parse HEAD
 git submodule sync --recursive
-git submodule update --init --recursive
+git submodule update --init --recursive --depth 1
 git -C resources/game rev-parse HEAD
 git submodule status resources/game
 ```
 
-资源提交应为 `5e1ef9fff951403e3626267459708f691744530f`。`git submodule status` 正常行以空格开头；`-` 表示尚未初始化，`+` 表示工作树版本与主仓库记录不同。先处理版本差异，再准备资源。
+资源提交应为 `f96e28b37dc0c2bd95563bde4c46f1ef64e98db6`。`git submodule status` 正常行以空格开头；`-` 表示尚未初始化，`+` 表示工作树版本与主仓库记录不同。先处理版本差异，再准备资源。
 
-这里的 detached HEAD 用于复现固定快照。后面的开发步骤会从最新 `test` 创建有名称的功能分支。在浏览器中保留本页即可；切换源码快照时，本地文档也会回到该快照的内容。
+这里的 detached HEAD 用于复现固定快照，源码 SHA 应与表格一致。固定标签保留这份已实测的源码，功能分支以后 Squash 合并并删除也不影响获取。后面的开发步骤会从最新 `test` 创建有名称的功能分支。在浏览器中保留本页即可；切换源码快照时，本地文档也会回到该快照的内容。
 
-首次读取约 4.2 GB 输入，耗时取决于网络。需要保留 `.git` 和 `resources/game`；GitHub 的 Download ZIP 不会自动带齐子模块。普通开发使用主仓库固定的资源，**不要运行 `git submodule update --remote` 追资源仓库最新分支**。
+首次读取约 4.35 GB 原始输入对应的 Git 对象，耗时取决于网络。主仓库已设置浅子模块，命令显式加 `--depth 1`；旧 33 段仍保留在资源历史中，浅取可避免一并下载旧历史。已有完整资源克隆不会自动缩小。新检出可用 `git -C resources/game rev-parse --is-shallow-repository` 查看浅取状态。需要保留 `.git` 和 `resources/game`；GitHub 的 Download ZIP 不会自动带齐子模块。普通开发使用主仓库固定的资源，**不要运行 `git submodule update --remote` 追资源仓库最新分支**。
 
-若只想获取当时最新 `main`，可另用 `git clone --recurse-submodules https://github.com/luckyking232/starfall-standalone.git`；此时以实际检出的源码与资源版本为准。
+若只想获取当时最新 `main`，可另用 `git clone --recurse-submodules --shallow-submodules https://github.com/luckyking232/starfall-standalone.git`；此时以实际检出的源码与资源版本为准。
 
 ## 4. 配置本机环境
 
@@ -117,15 +122,16 @@ if ($LASTEXITCODE) { throw 'resource preparation failed' }
 Get-FileHash -Algorithm SHA256 '.local/inputs/mumu-official-2.0.0-build23.apk'
 ```
 
-准备工具核对资源清单与内容，校验 33 个底包分段，完整还原后再发布到缓存；同时生成 43 份回归使用的原版 Lua／配置参考。
+准备工具核对 schema 2 总清单、14,136 个底包目录文件及冻结资源，从真实文件重新生成原压缩流并验证整包 SHA-256，全部通过后才原子发布底包缓存；同时生成 43 份回归使用的原版 Lua／配置参考。正确缓存可复用，输入仍会重新校验。
 
 | 结果 | 位置 |
 | --- | --- |
+| 官方 APK 的原目录与完整 bundle | `resources/game/base/official-build23/apk/` 和 `bundles/`，容器信息在同级 `manifest.json`、`metadata/` |
 | 原 AB／目录输入 | `resources/game/frozen/`，7,528 个散文件，保持原字节 |
 | 校验还原的官方底包 | `.local/inputs/mumu-official-2.0.0-build23.apk` |
 | 生成的 Lua／配置参考 | `.local/reference/` |
 
-底包 SHA-256 应与第 1 节一致。命令失败时先解决缺段、损坏或资源版本不一致，保留错误信息；不要跳过校验。默认路径已经互相分离，按默认路径运行即可。
+底包 SHA-256 应与第 1 节一致。命令失败时先解决缺失文件、损坏、资源版本不一致或重压缩不兼容，保留错误信息；不要跳过校验，也不要改用普通 ZIP 重新压缩来代替固定底包。默认路径已经互相分离，按默认路径运行即可。
 
 此步骤准备的是**电脑上的构建输入**。设备安装最终 APK 后，首次启动的资源准备由 APK 自身完成，不需要手工向模拟器拷贝 AB。
 
@@ -138,7 +144,7 @@ Get-FileHash -Algorithm SHA256 '.local/inputs/mumu-official-2.0.0-build23.apk'
 if ($LASTEXITCODE) { throw 'regression tests failed' }
 ```
 
-基线在 Windows 隔离克隆中为 **213 项测试、55 项子测试通过，1 项符号链接创建权限跳过**；该符号链接行为另在 Linux 验证。自己的结果若多出 SDK、Lua 或 LLVM 缺失导致的跳过，应补齐工具并记录实际结果。新增功能后测试数量可以增加。
+本轮隔离克隆的测试数量、工具和跳过原因见[目录化接入验收](directory-base-acceptance.md#完整验证)。自己的结果若多出 SDK、Lua 或 LLVM 缺失导致的跳过，应补齐工具并记录实际结果。新增功能后测试数量可以增加。
 
 正式构建运行：
 
@@ -178,13 +184,13 @@ if (-not (Test-Path -LiteralPath $key)) {
     keytool -genkeypair -storetype JKS -keystore $key -alias local-dev -keyalg RSA -keysize 2048 -validity 10000
     if ($LASTEXITCODE) { throw 'keytool failed' }
 }
-& (Join-Path $buildTools 'zipalign.exe') -p -f 4 $unsigned $aligned
+& (Join-Path $buildTools 'zipalign.exe') -P 16 -f 4 $unsigned $aligned
 if ($LASTEXITCODE) { throw 'zipalign failed' }
 & (Join-Path $buildTools 'apksigner.bat') sign --ks $key --ks-key-alias local-dev --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out $signed $aligned
 if ($LASTEXITCODE) { throw 'APK signing failed' }
 & (Join-Path $buildTools 'apksigner.bat') verify --verbose --print-certs $signed
 if ($LASTEXITCODE) { throw 'signature verification failed' }
-& (Join-Path $buildTools 'zipalign.exe') -c -p 4 $signed
+& (Join-Path $buildTools 'zipalign.exe') -c -P 16 4 $signed
 if ($LASTEXITCODE) { throw 'alignment verification failed' }
 & $python -m tools.build_packed --verify-apk $signed --runtime-source-file .local/packed-build/standalone.lua
 if ($LASTEXITCODE) { throw 'runtime verification failed' }
@@ -231,7 +237,29 @@ if ($LASTEXITCODE) { throw 'APK installation failed' }
 4. 完全退出应用进程后，在断网状态冷启动；确认账号与已有存档保持。
 5. 记录首次准备、冷启、导航和持久化分别是否通过。只运行进程、看到启动图或通过宿主测试，不能填写为设备验收通过。
 
-ADB 仍连接时，可在首次启动和冷启前后执行 `& $adb -s $serial shell dumpsys connectivity` 保存网络状态。MuMu Android 15 的既有记录中，断网为 `Active default network: none`；其他系统按其实际输出判断。无输出或 ADB 断连本身不能作为断网证明，需保留设备系统网络状态和操作轨迹。
+ADB 仍连接时，可在首次启动和冷启前后执行 `& $adb -s $serial shell dumpsys connectivity` 保存网络状态。MuMu Android 15 本轮的断网输出为 `Active default network: none`；其他系统按实际输出判断。无输出或 ADB 断连本身不能作为断网证明。
+
+本轮 MuMu 的 ADB 使用唯一的虚拟 Wi-Fi，关闭 Wi-Fi 会同时中断 ADB TCP 通道。此时保留断网，通过 MuMu 的本机管理通道查询和控制。以下路径换成本机实际安装位置，实例编号必须与刚安装的测试实例一致，先用 `info` 核对名称和端口。
+
+```powershell
+$mumuManager = 'C:\Program Files\Netease\MuMu\nx_main\MuMuManager.exe'
+$vmIndex = [int](Read-Host '输入刚安装APK的MuMu测试实例编号')
+& $mumuManager info -v $vmIndex
+& $mumuManager sh -v $vmIndex -c 'settings get global airplane_mode_on'
+& $mumuManager sh -v $vmIndex -c 'settings get global wifi_on'
+& $mumuManager sh -v $vmIndex -c 'settings get global mobile_data'
+& $mumuManager sh -v $vmIndex -c 'dumpsys connectivity'
+```
+
+保存首启前和冷启前后的输出。飞行模式、Wi-Fi、移动数据应分别为 `1`、`0`、`0`，并确认无默认网络。继续在模拟器窗口中点「星落单机版」，实测主页、成员、详情和导航。冷启时可以使用同一本机管理通道，先确认进程被停，再重新打开原启动 Activity：
+
+```powershell
+& $mumuManager sh -v $vmIndex -c 'am force-stop dev.fallstar.standalone'
+& $mumuManager sh -v $vmIndex -c 'pidof dev.fallstar.standalone'
+& $mumuManager sh -v $vmIndex -c 'am start -W -n dev.fallstar.standalone/com.pn.sdk.activitys.PnAppStartUpActivity'
+```
+
+强停后的 `pidof` 应为空；重新打开后需等待原加载结束并实际进入主页。验收后停止测试应用，将飞行模式、Wi-Fi 和移动数据恢复到测试前记录的值，再关闭该测试实例。本轮起点为 `0/1/1`，已恢复；其他人的设备以自己的起点为准。
 
 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` 通常表示已有单机版使用另一把签名密钥。使用同一开发密钥重打，或先在独立测试实例安装；需要切换签名时先安排存档备份。不要为处理签名冲突直接清空已有用户数据，也不要卸载官方 App。
 
@@ -257,7 +285,7 @@ $featureBranch = 'feature/yourname-member-detail'
 $sourceRemote = 'origin'
 git fetch origin
 git switch --no-track -c $featureBranch origin/test
-git submodule update --init --recursive
+git submodule update --init --recursive --depth 1
 ```
 
 ### B. 没有主仓库写权限的 Fork 贡献者
@@ -271,7 +299,7 @@ git remote add origin "https://github.com/$githubUser/starfall-standalone.git"
 $sourceRemote = 'upstream'
 git fetch upstream
 git switch --no-track -c $featureBranch upstream/test
-git submodule update --init --recursive
+git submodule update --init --recursive --depth 1
 git remote -v
 ```
 
@@ -356,7 +384,7 @@ git fetch $sourceRemote
 if ($LASTEXITCODE) { throw 'fetch failed' }
 git merge "$sourceRemote/test"
 if ($LASTEXITCODE) { throw 'Resolve and commit merge conflicts, then rerun validation before pushing' }
-git submodule update --init --recursive
+git submodule update --init --recursive --depth 1
 if ($LASTEXITCODE) { throw 'submodule update failed' }
 & $python -m pytest -q -rs --tb=short
 if ($LASTEXITCODE) { throw 'updated branch regression failed' }
@@ -399,20 +427,21 @@ python="$PWD/.venv/bin/python"
 
 签名时使用 SDK `build-tools/35.0.0/zipalign` 和 `apksigner`，去掉 `.exe`／`.bat`；密钥、输入输出与参数顺序沿用第 7 节。ADB 位于 `platform-tools/adb`。比较散列可用 `sha256sum`，macOS 可用 `shasum -a 256`。
 
-Linux 的源码 CI 已运行通过；完整 APK 构建与既有设备验收在 Windows 完成。这里给出跨平台工具调用差异，macOS 完整环境本轮未实测，安装依赖和本机工具后须记录实际结果。
+Linux 的托管源码 CI 和 WSL 原底包完整重建已验证；完整单机 APK 构建、签名和 MuMu 验收在 Windows 完成。这里给出跨平台工具调用差异，Linux 的完整 APK 构建和 macOS 完整环境本轮未实测，安装依赖和本机工具后须记录实际结果。
 
 ## 14. 常见卡点
 
 | 现象 | 处理 |
 | --- | --- |
-| `resources/game` 是空目录 | 使用 Git 克隆，运行 `git submodule update --init --recursive`；不要只下载源码 ZIP |
-| 清单、分段或冻结资源散列不匹配 | 核对主仓库记录的 gitlink 和子模块 HEAD，保留报错；恢复对应固定资源后重新准备，不跳过校验 |
+| `resources/game` 是空目录 | 使用 Git 克隆，运行 `git submodule update --init --recursive --depth 1`；不要只下载源码 ZIP |
+| 清单、底包目录文件或冻结资源散列不匹配 | 核对主仓库记录的 gitlink 和子模块 HEAD，保留报错；恢复对应固定资源后重新准备，不跳过校验 |
 | PowerShell 禁止运行 `Activate.ps1` | 使用第 4 节的 `$python` 直接调用虚拟环境，无需改变系统执行策略 |
 | Lua/SDK/LLVM 测试跳过 | 看 `pytest -rs` 原因，补齐对应工具或明确说明范围；Lua 要求 5.4 |
 | `cache` 或输出路径被拒绝 | 使用默认 `.local` 布局；缓存、构建输出、参考目录与资源输入完全分离 |
 | 签名或对齐后 byte 128 检查失败 | 核对 SDK 35.0.0、构建／对齐／签名顺序与当前生成的 runtime；保留候选，不用其他 ZIP 工具重压 |
 | APK 安装提示签名冲突 | 复用原开发密钥或改用新测试实例；先处理存档备份，再决定如何切换签名 |
 | push `test/main` 被拒绝，或 PR 目标误设 `main` | 从功能分支向 `test` 提 PR；晋级由同仓库 `test` 向 `main` 发起 |
-| GitHub 下载连接失败 | 检查自己的网络与代理。需要时只对该次 Git 命令设置代理，端口使用自己的配置；首次资源下载约 4.2 GB，注意所用网络流量 |
+| GitHub 下载连接失败 | 检查自己的网络与代理。需要时只对该次 Git 命令设置代理，端口使用自己的配置；原始输入约 4.35 GB，使用浅子模块并注意流量 |
+| MuMu 断网后 ADB 一直等待或变成 offline | 保持设备断网，改用第 8 节的 `MuMuManager sh` 本机管理通道，不以断连代替网络状态证明 |
 
 复现问题时提供源码提交、子模块提交、工具版本、完整命令、错误和测试跳过原因；涉及设备时补充 APK SHA-256 与实际操作。敏感原始数据留在本地，PR 只写可公开的复现摘要。
