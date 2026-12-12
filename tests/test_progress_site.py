@@ -322,7 +322,7 @@ def test_builder_validates_before_creating_output(source, tmp_path):
 
 @pytest.mark.parametrize("relative", [
     ".", "site", "site/generated", "docs", "docs/generated", "docs/development-tasks.md",
-    "LICENSE", "resources/game", ".git/demo",
+    "LICENSE", "resources/game", ".git/demo", "base", "base/official-build23", "base/official-build23/generated",
 ])
 def test_builder_refuses_to_write_over_inputs(source, relative):
     from tools.build_site import build_site

@@ -152,26 +152,33 @@ def test_login_stub_stays_in_the_textasset_slot():
     ("configured", "redirected"),
     ("explicit", "root"),
     ("explicit", "nested"),
+    ("checkout", "root"),
+    ("checkout", "nested"),
 ])
 def test_packed_cli_keeps_outputs_outside_fixed_resources(
         tmp_path, monkeypatch, capsys, mode, stage_layout, placement):
     from test_prepare_resources import link_directory
 
+    checkout = tmp_path / "checkout"
+    monkeypatch.setattr(packed.project_inputs, "ROOT", checkout)
     configured = tmp_path / "configured"
     monkeypatch.setenv("STARFALL_RESOURCE_ROOT", str(configured))
-    resources = configured if stage_layout == "configured" else tmp_path / "alternate"
+    resources = tmp_path / "alternate" if stage_layout == "explicit" else configured
     stage = resources / "frozen"
     stage.mkdir(parents=True)
-    inventory = resources / "inventory.json"
+    protected = checkout / "resources/game" if stage_layout == "checkout" else resources
+    protected.mkdir(parents=True, exist_ok=True)
+    inventory = protected / "inventory.json"
     original = b'{"kind":"fixed resource inventory"}\n'
     inventory.write_bytes(original)
+    fixed_paths = set(protected.rglob("*"))
     runtime = tmp_path / "runtime.lua"
     runtime.write_bytes(b"return 42\n")
     source = tmp_path / "fixture.apk"
     source.touch()
-    output = resources
+    output = protected
     if placement == "nested":
-        output = resources / "generated" / "nested"
+        output = protected / "generated" / "nested"
     elif placement == "redirected":
         redirect = tmp_path / "redirect"
         link_directory(resources, redirect)
@@ -179,7 +186,7 @@ def test_packed_cli_keeps_outputs_outside_fixed_resources(
 
     prepare_calls = []
 
-    def prepare(*args):
+    def prepare(*args, **kwargs):
         prepare_calls.append(args)
         return {"resources": [], "packedVolume": {"size": 0}, "unsignedApk": {"path": "fixture.apk", "size": 0}}
 
@@ -196,7 +203,7 @@ def test_packed_cli_keeps_outputs_outside_fixed_resources(
     assert "outside the immutable resource" in capsys.readouterr().err
     assert not prepare_calls
     assert inventory.read_bytes() == original
-    assert set(resources.rglob("*")) == {stage, inventory}
+    assert set(protected.rglob("*")) == fixed_paths
 
 
 def test_packed_cli_emits_stub_in_output_parent_of_resources(tmp_path, monkeypatch):
@@ -212,6 +219,39 @@ def test_packed_cli_emits_stub_in_output_parent_of_resources(tmp_path, monkeypat
 
     assert (tmp_path / "login-stub.lua").read_bytes() == packed.login_stub(len(runtime.read_bytes()))
     assert not list(resources.iterdir())
+
+
+@pytest.mark.parametrize("mode", ["--emit-stub", "--prepare", "--build"])
+@pytest.mark.parametrize("placement", ["base child", "redirected target"])
+def test_packed_cli_protects_the_program_base(tmp_path, monkeypatch, capsys, mode, placement):
+    from test_prepare_resources import link_directory
+
+    base = tmp_path / "base/official-build23"
+    base.mkdir(parents=True)
+    fixed = base / "manifest.json"
+    fixed.write_bytes(b"immutable program manifest")
+    monkeypatch.setenv("STARFALL_BASE_ROOT", str(base))
+    resources = tmp_path / "resources"
+    stage = resources / "frozen"
+    stage.mkdir(parents=True)
+    monkeypatch.setenv("STARFALL_RESOURCE_ROOT", str(resources))
+    runtime = tmp_path / "runtime.lua"
+    runtime.write_bytes(b"return 42\n")
+    source = tmp_path / "source.apk"
+    source.touch()
+    output = base / "generated"
+    if placement == "redirected target":
+        output = tmp_path / "output"
+        output.mkdir()
+        target = "login-stub.lua" if mode == "--emit-stub" else "inventory.json"
+        link_directory(base, output / target)
+    monkeypatch.setattr(sys, "argv", ["build_packed", mode, "--source", str(source), "--runtime-source-file",
+                                     str(runtime), "--output-dir", str(output)])
+    with pytest.raises(SystemExit, match="^1$"):
+        packed.main()
+    assert "packed build output" in capsys.readouterr().err
+    assert fixed.read_bytes() == b"immutable program manifest"
+    assert list(base.iterdir()) == [fixed]
 
 
 def test_runtime_position_survives_android_zipalign_and_signing(tmp_path):

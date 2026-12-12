@@ -1,6 +1,17 @@
 # 星落单 APK 施工状态
 
-最后更新：2026-12-12。阶段：系统任务清单、任务页与本地验收已完成；按用户授权经正常 PR 同步 GitHub Pages，准确部署以当前 main 对应的 Pages 结果为准。没有开工游戏玩法。取证起点 main=2bd4377、test=f3b88f7（同树f5e0d12），资源 f96e28b；不要重复资源迁移或旧MuMu验收。
+最后更新：2026-12-12。用户已批准底包程序／重建信息迁主仓库、AB／assets留资源子模块，并授权脚本／清单／文档更新、APK一致性验证和test→main发布；当前执行迁移。起点main98f1623、test90606df（同树a6f9d97），资源f96e28b。没有开工游戏玩法，不重复旧MuMu验收。
+
+## 底包程序分仓迁移（已授权，进行中）
+
+- 用户已批准内容分界及实现／验收／发布。设计docs/superpowers/specs/2026-12-12-base-program-migration-design.md，计划docs/superpowers/plans/2026-12-12-base-program-migration.md；feature为refactor/base-program-in-main。
+- 主base/official-build23已保存850原文件／210027675B（847 APK非assets、2metadata、原manifest，6DEX/38libs），最大33048952B；全部复制及目标逐SHA通过后才逐项移除资源侧对应文件。资源保留apk/assets418项、展开bundles12868项及冻结7529项，共20815／4141645155B。
+- 原manifest保持8777034B/SHA34ead815…，schema3 inventory SHA8d54314f…只列资源侧并锁定主manifest。双根按apk/assets/和bundles/唯一归属，无存在性回退；旧schema1/2兼容。prepare缓存、参考及packed/compose/site输出保护两侧和当前检出固定根，发布前复查。
+- 主/base/** binary -filter，850个暂存Git blob逐SHA与原清单及工作树一致；7个CRLF文本保持。并集21665逻辑输入身份不变，资源assets/bundles/frozen子树不变，冻结树28e5940。资源旧历史仍为新main祖先；源旧main/test已bundle备份。
+- codec Windows受控95pass/0skip，修复前全套412pass/2符号链接权限skip/55subtests。独立发现替代资源根遗漏本检出资源保护，以14新用例RED后修复，相关两模块95pass/1签名夹具deselected；各任务与全分支独立评审Approved。普通沙箱Lua WinError623原命令受控通过，未改Lua规避。
+- 真实空缓存prepare312.64s、43参考；官方APK1703386193B/SHAab9a…且204块逐字节同，v1/v2/v3通过；新完整unsigned4194644518B/SHA3adafd68…，签名4194765980B/SHA0e499ae3…，各501块与旧产物逐字节一致，16KB对齐/v123/runtime29928B/byte128通过。未重做MuMu；原同字节候选的历史设备证据保留。详细.local/base-repository-migration/build-validation.json。
+- 资源PR1 Squash→test2246b0f、PR2 Merge→main ef06c70aa3fcdee9d0e84160a9c706f00664e723；主gitlink暂存此公开pin，新资源tree98b8c41与已验候选相同。资源无托管测试工作流，文件／子树证据与源码CI分报；源码尚未推送，隔离检出复现及源码test→main／Pages待执行。
+- GitHub URL专用代理旧7897覆盖通用项，单命令显式http.https://github.com.proxy=7688和既有GH helper上传成功；不改全局、不输出凭据。资源commit触发本机自动重打包仍在运行，提交已成功不重复；后续Git仅本进程禁自动维护。.local/base-repository-migration保存备份、报告和精确命令。
 
 ## 系统任务梳理与任务页（实现与本地验收完成）
 

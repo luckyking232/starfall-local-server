@@ -2,3 +2,4 @@
 *.apk binary -filter
 *.bundle binary -filter
 *.pb binary -filter
+/base/** binary -filter

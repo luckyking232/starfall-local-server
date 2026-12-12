@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from . import project_inputs
 from .apk_directory import checked_path, separate_output
 from .task_page import TASK_DOCUMENT_LINKS, TASK_SOURCE, render_task_page
 
@@ -157,10 +158,16 @@ def validate_progress(data):
 
 def build_site(output, *, root=ROOT, source_sha=None, run_id=None):
     root = checked_path(Path(root))
-    output = Path(output)
-    for protected in ("site", "docs", "LICENSE", ".git", "resources"):
-        output = separate_output(checked_path(root / protected), output, "site output")
+    protected = tuple(root / name for name in ("site", "docs", "LICENSE", ".git", "resources",
+                                               Path(project_inputs.APK_MANIFEST).parent))
+    protected += (project_inputs.base_root(), project_inputs.resource_root())
 
+    def site_output(path: Path) -> Path:
+        for source in dict.fromkeys(protected):
+            path = separate_output(checked_path(source), path, "site output")
+        return path
+
+    output = site_output(Path(output))
     sources = {name: root / "site" / name for name in SITE_FILES}
     sources["LICENSE"] = root / "LICENSE"
     files = {}
@@ -190,11 +197,12 @@ def build_site(output, *, root=ROOT, source_sha=None, run_id=None):
     ).encode("utf-8")
 
     try:
+        output = site_output(output)
         output.mkdir(parents=True, exist_ok=False)
     except FileExistsError as error:
         raise ValueError(f"site output already exists: {output}") from error
     for name, content in files.items():
-        with (output / name).open("xb") as destination:
+        with site_output(output / name).open("xb") as destination:
             destination.write(content)
     return output
 

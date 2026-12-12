@@ -8,7 +8,7 @@
 
 | 用途 | 工具 |
 | --- | --- |
-| 准备资源和构建未签名 APK | Git、CPython 3.13（Windows 3.13.5/zlib 1.3.1 与 WSL 3.13.15/zlib 1.3.2 已验证底包重建）、[固定 Python 依赖](../requirements.txt) |
+| 准备资源和构建未签名 APK | Git、CPython 3.13、[固定 Python 依赖](../requirements.txt)。目录化历史基线使用 Windows 3.13.5/zlib 1.3.1 与 WSL 3.13.15/zlib 1.3.2 验证底包重建 |
 | Lua 源码和原版消费者回归 | Lua 5.4（已验证 5.4.8）。显式设 `STARFALL_LUA`，或在 `PATH` 上提供 `lua5.4`、`lua54`、`lua` |
 | 本地签名及完整宿主测试 | JDK 17、Android SDK Build Tools 35.0.0。全量测试另需 Android SDK Platform 35 |
 | 历史原生宿主测试 | `PATH` 上的 LLVM `clang`、`ld.lld`、`llvm-readelf`（已验证 Clang 23.1.4） |
@@ -40,28 +40,33 @@ python -m tools.prepare_resources
 
 | 项目 | 位置和校验 |
 | --- | --- |
-| 固定资源子模块 | `resources/game`，目录化提交 `f96e28b37dc0c2bd95563bde4c46f1ef64e98db6`，主仓库记录当前版本 |
-| 原始资源清单 | `resources/game/inventory.json`，schema 2，共 21,665 个输入文件 / 4,351,672,830 字节，SHA-256 `65bd54bf56316b7e4c5e77db271799e6db7a4b3e92aac7cb3263ff1f7f220cf3` |
-| 目录化底包 | `resources/game/base/official-build23`，`apk-directory-v1`：1,265 个 APK 文件、12,868 个完整 bundle、两份二进制容器元数据及一份清单，共 14,136 文件 / 1,858,773,668 字节 |
+| 主底包目录 | `base/official-build23`，含原 `apk/` 的非 `assets/` 文件、两份二进制容器元数据和原清单，共 850 文件 / 210,027,675 字节 |
+| 主底包清单 | `base/official-build23/manifest.json`，`apk-directory-v1`，8,777,034 字节，SHA-256 `34ead8158c3558d6576207f0236ffbfa54ed26af7efba32acc9beb3636ee3f93` |
+| 资源底包目录 | `resources/game/base/official-build23`，含 `apk/assets/` 和 `bundles/`。子模块提交由主仓库 gitlink 固定 |
+| 固定资源清单 | `resources/game/inventory.json`，schema 3，只列资源侧文件，共 20,815 项 / 4,141,645,155 字节，SHA-256 `8d54314f153d7ab2a4164b4db3cb1c73a2183727db5c480ec8de7618d066e689` |
 | 冻结增量 | `resources/game/frozen`，版本 `134405862109014364`（`A162.D415.O170.V6`），7,528 个散文件 |
 | 还原的官方底包 | `.local/inputs/mumu-official-2.0.0-build23.apk`，1,703,386,193 字节，SHA-256 `ab9a6977a701aa6e7c4bef8777d47f0dde18910cfff21d8bc88c73908cdeb7ad` |
 | 测试参考 | `.local/reference`，从两份固定原版 bundle 提取 43 个 Lua 消费者与配置，并转换为标准 Lua 5.4 可读的格式以执行宿主回归 |
 
-准备工具验证所有输入、原资源目录映射和容器布局，从真实文件重新生成原压缩流及完整官方 APK，在整包 SHA-256 校验后才原子发布缓存。已有正确底包缓存可以复用，输入仍会校验；缺失、损坏或不兼容的重压缩结果会明确报错。不要用普通 ZIP 工具重新压缩后代替固定底包。格式及验证结果见[目录化接入验收](directory-base-acceptance.md)。
+`tools.prepare_resources` 根据主仓库的固定身份校验主底包清单和资源清单。资源清单的 `officialApk` 也记录主清单的大小和 SHA-256。底包文件按逻辑路径绑定到唯一来源，`apk/assets/` 和 `bundles/` 从资源侧读，其余从主侧读。工具验证两边的文件集合、逐项散列、冻结清单、原 `PlayerAssets` 路径映射及容器布局，从真实文件生成原压缩流与完整官方 APK。原包整包校验通过后才原子发布缓存。已有缓存命中前也先验证固定输入，任一侧缺失、损坏、错放或多出文件均会报错。未签名构建的对照身份与实测范围见[底包分仓验收](base-program-migration-acceptance.md)。
 
-资源按普通 Git 保存，主仓库固定资源提交。新检出用浅子模块，避免下载仍被历史保留的旧 33 段；已有完整资源克隆不会自动缩小。首次检出、构建和签名会同时占用 Git 对象、资源工作树、底包缓存、扩展资源卷和多个约 4.2 GB 的 APK 文件，建议预留 40 GB 以上空间。
+两边均用普通 Git 保存。主仓库 `/base/**` 用 `binary -filter` 保留原字节，包括 7 个含 CRLF 的原文件。旧 33 段和分仓前的程序文件留在 Git 历史中，浅子模块减少新克隆的历史下载，已有完整资源克隆继续保留旧对象。首次检出、构建和签名会同时占用 Git 对象、工作树、底包缓存、扩展资源卷和多个约 4.2 GB 的 APK 文件，建议预留 40 GB 以上空间。
 
-环境变量入口先解析资源根的真实路径；显式 `--resource-root` 还会拒绝输入根自身的目录重定向，目录内条目和固定内容在两个入口都受校验。
+默认从当前源码检出的 `base/official-build23` 和 `resources/game` 读取。准备器的 `--base-root` 或 `STARFALL_BASE_ROOT` 可以指定同一版主底包目录。`STARFALL_RESOURCE_ROOT` 仍可供准备与构建共同使用，也可分别给准备传 `--resource-root PATH`、给构建传 `--stage-root PATH/frozen`。参数和环境变量都接受原始入口路径并检查重定向。两侧输入须是互不重叠的普通目录，工具拒绝链接、junction 和路径别名。
 
-默认配置可以直接使用。若从其他路径读取同一版本资源，可设 `STARFALL_RESOURCE_ROOT` 供准备与构建共同使用，或分别给准备传 `--resource-root PATH`、给构建传 `--stage-root PATH/frozen`。若准备时另设 `--cache-root PATH`，构建时用 `--source PATH/mumu-official-2.0.0-build23.apk`。解析后的 APK 缓存目录和 `.local/reference` 都须与资源输入目录完全分离，双方均不得包含对方。例如，资源在 `resources/game` 时，`--cache-root ./resources` 会被拒绝。
+```sh
+python -m tools.prepare_resources --base-root base/official-build23 --resource-root resources/game
+```
+
+若准备时另设 `--cache-root PATH`，构建时用 `--source PATH/mumu-official-2.0.0-build23.apk`。缓存、参考、组合 Lua 和打包输出需与两侧的固定输入目录分开，输出目录和输入目录互不包含。例如资源在 `resources/game` 时，`--cache-root ./resources` 会被拒绝。
 
 只研究底包还原时，也可直接调用目录化工具，输出路径须尚不存在：
 
 ```sh
-python -m tools.apk_directory restore --manifest resources/game/base/official-build23/manifest.json --output .local/directory-study/original.apk
+python -m tools.apk_directory restore --manifest base/official-build23/manifest.json --asset-root resources/game/base/official-build23 --output .local/restore/original.apk
 ```
 
-日常构建继续使用 `tools.prepare_resources`，由它校验全部固定输入、管理缓存和生成参考。目录里的 APK 文件可以直接查看；固定清单会拒绝未经更新身份的内容改动。
+日常构建使用 `tools.prepare_resources`，由它校验两份固定清单、管理缓存和生成参考。准备器继续支持旧 schema 1 的分段输入和 schema 2 的单目录输入。需要原样复现 schema 2 基线时，使用[历史固定标签](directory-base-acceptance.md#固定复现基线)及该标签内的手册。
 
 ## 3. 运行检查
 
@@ -80,7 +85,8 @@ python -m pytest -q -rs --tb=short \
   tests/test_build_packed.py::test_first_entry_is_stored_at_128_and_preserves_original_payloads \
   tests/test_build_packed.py::test_login_stub_stays_in_the_textasset_slot \
   tests/test_build_packed.py::test_packed_cli_keeps_outputs_outside_fixed_resources \
-  tests/test_build_packed.py::test_packed_cli_emits_stub_in_output_parent_of_resources
+  tests/test_build_packed.py::test_packed_cli_emits_stub_in_output_parent_of_resources \
+  tests/test_build_packed.py::test_packed_cli_protects_the_program_base
 ```
 
 ### 本地全量测试

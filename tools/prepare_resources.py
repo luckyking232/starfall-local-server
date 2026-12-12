@@ -71,19 +71,30 @@ def _manifest_bytes(root: Path, relative: str, files: dict[str, tuple[int, str]]
     return data
 
 
-def _verify_inventory(root: Path, expected_apk: tuple[int, str], expected_inventory_sha256: str) -> tuple[int, Path]:
+def _verify_inventory(root: Path, expected_apk: tuple[int, str], expected_inventory_sha256: str, *,
+                      base_root: Path, expected_manifest_identity: tuple[int, str]) -> tuple[int, Path]:
     contents = _read_inventory_file(root, "inventory.json")
     if hashlib.sha256(contents).hexdigest() != expected_inventory_sha256:
         raise ValueError("resource checkout does not match the fixed resource inventory SHA-256")
     inventory = build.read_json(contents)
-    if (not isinstance(inventory, dict) or type(inventory.get("schema")) is not int or inventory["schema"] not in (1, 2)
+    if (not isinstance(inventory, dict) or type(inventory.get("schema")) is not int or inventory["schema"] not in (1, 2, 3)
             or inventory.get("resourceVersion") != inputs.RESOURCE_VERSION
             or inventory.get("stageRoot") != inputs.FROZEN_STAGE):
         raise ValueError("invalid resource inventory schema, stage root or frozen resource version")
     manifest_name = inputs.APK_MANIFEST
+    schema = inventory["schema"]
     official = inventory.get("officialApk")
-    if (not isinstance(official, dict) or type(official.get("size")) is not int
-            or official != dict(manifest=manifest_name, size=expected_apk[0], sha256=expected_apk[1])):
+    expected_official = dict(manifest=manifest_name, size=expected_apk[0], sha256=expected_apk[1])
+    if not isinstance(official, dict) or type(official.get("size")) is not int:
+        raise ValueError("resource inventory does not match the fixed official APK identity")
+    if schema == 3:
+        manifest_size, manifest_sha = expected_manifest_identity
+        expected_official.update(manifestSize=manifest_size, manifestSha256=manifest_sha)
+        if type(official.get("manifestSize")) is not int or (
+                official.get("manifestSize"), official.get("manifestSha256")) != expected_manifest_identity:
+            raise ValueError("resource inventory does not match the fixed APK manifest identity")
+        base_root = apk_directory.separate_output(root, base_root, "program base")
+    if official != expected_official:
         raise ValueError("resource inventory does not match the fixed official APK identity")
     files = _inventory_files(inventory)
 
@@ -91,7 +102,7 @@ def _verify_inventory(root: Path, expected_apk: tuple[int, str], expected_invent
     stage_manifest = _manifest_bytes(root, stage_name, files)
     stage_rows = {name: size for name, (size, _) in build.stage_rows(stage_manifest).items() if name.startswith("Bundles/")}
     stage = {f"{inputs.FROZEN_STAGE}/{name}": size for name, size in stage_rows.items()}
-    expected = {stage_name, manifest_name, *stage}
+    expected = {stage_name, *stage}
     apk_directory.verify_tree(root / inputs.FROZEN_STAGE, {inputs.STAGE_MANIFEST, *stage_rows},
                               label="frozen resource inventory")
     for name, size in stage.items():
@@ -100,10 +111,22 @@ def _verify_inventory(root: Path, expected_apk: tuple[int, str], expected_invent
                 or build.hash_file(path)[:2] != files[name]):
             raise ValueError(f"frozen resource inventory mismatch: {name}")
 
+    base = manifest_name.rsplit("/", 1)[0]
+    if schema == 3:
+        manifest_path = base_root / apk_directory.MANIFEST_NAME
+        manifest_files = apk_directory.input_inventory(manifest_path, expected_manifest_identity=expected_manifest_identity)
+        apk_files = {f"{base}/{name}": identity for name, identity in manifest_files.items()
+                     if apk_directory.asset_input(name)}
+        if files.keys() != expected | apk_files.keys() or any(files[name] != identity for name, identity in apk_files.items()):
+            raise ValueError("resource inventory must match exactly the frozen inputs and APK asset files")
+        apk_directory.verify_directory(manifest_path, expected_identity=expected_apk, asset_root=root / base,
+                                       expected_manifest_identity=expected_manifest_identity)
+        return schema, manifest_path
+
     manifest_path = root / manifest_name
     manifest_data = _manifest_bytes(root, manifest_name, files)
-    base = manifest_name.rsplit("/", 1)[0]
-    if inventory["schema"] == 2:
+    expected.add(manifest_name)
+    if schema == 2:
         apk_files = {f"{base}/{name}": identity for name, identity in apk_directory.input_inventory(manifest_path).items()}
         if files.keys() != expected | apk_files.keys() or any(files[name] != identity for name, identity in apk_files.items()):
             raise ValueError("resource inventory must match exactly the frozen inputs and APK directory files")
@@ -151,25 +174,40 @@ def _verify_chunks(root: Path, manifest_data: bytes, files: dict, expected: set[
         raise ValueError("ordered official APK chunks do not match the fixed official APK identity")
 
 
-def _prepare_inputs(resource_root: Path, cache_root: Path, *,
+def _protected_output(resource_root: Path, base_root: Path, output: Path, label: str) -> Path:
+    for root in dict.fromkeys((resource_root, inputs.ROOT / "resources/game", base_root, inputs.BASE_ROOT)):
+        output = apk_directory.separate_output(apk_directory.checked_path(root), output, label)
+    return output
+
+
+def _prepare_inputs(resource_root: Path, cache_root: Path, *, base_root: Path | None = None,
                     expected_apk: tuple[int, str] = inputs.APK_IDENTITY,
-                    expected_inventory_sha256: str = inputs.INVENTORY_SHA256) -> Path:
+                    expected_inventory_sha256: str = inputs.INVENTORY_SHA256,
+                    expected_manifest_identity: tuple[int, str] = inputs.APK_MANIFEST_IDENTITY) -> Path:
     resource_root = apk_directory.checked_path(resource_root)
-    cache_root = apk_directory.separate_output(resource_root, cache_root, "APK cache")
-    schema, manifest = _verify_inventory(resource_root, expected_apk, expected_inventory_sha256)
-    apk = apk_directory.separate_output(resource_root, cache_root / inputs.APK_NAME, "APK cache")
+    base_root = apk_directory.checked_path(inputs.base_root() if base_root is None else base_root)
+    cache_root = _protected_output(resource_root, base_root, cache_root, "APK cache")
+    apk = _protected_output(resource_root, base_root, cache_root / inputs.APK_NAME, "APK cache")
+    schema, manifest = _verify_inventory(resource_root, expected_apk, expected_inventory_sha256, base_root=base_root,
+                                         expected_manifest_identity=expected_manifest_identity)
     if apk.is_file() and apk.stat().st_size == expected_apk[0] and build.hash_file(apk)[:2] == expected_apk:
+        _protected_output(resource_root, base_root, apk, "APK cache")
         return apk
+    cache_root = _protected_output(resource_root, base_root, cache_root, "APK cache")
     cache_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".official-apk-", dir=cache_root) as directory:
         pending = Path(directory) / inputs.APK_NAME
-        if schema == 2:
+        if schema == 3:
+            apk_directory.restore_apk(manifest, pending, expected_identity=expected_apk,
+                                      asset_root=resource_root / Path(inputs.APK_MANIFEST).parent,
+                                      expected_manifest_identity=expected_manifest_identity)
+        elif schema == 2:
             apk_directory.restore_apk(manifest, pending, expected_identity=expected_apk)
         else:
             resource_chunks.restore_file(manifest, pending)
         if build.hash_file(pending)[:2] != expected_apk:
             raise ValueError("restored official APK identity differs from the fixed input")
-        apk = apk_directory.separate_output(resource_root, apk, "APK cache")
+        apk = _protected_output(resource_root, base_root, apk, "APK cache")
         os.replace(pending, apk)
     return apk
 
@@ -196,39 +234,46 @@ def _read_reference_bundle(bundle: Path, digest: str, modules: list[str]) -> dic
     return selected
 
 
-def _reference_output(resource_root: Path, output: Path) -> Path:
-    directory = apk_directory.separate_output(resource_root, output, "reference output")
+def _reference_output(resource_root: Path, base_root: Path, output: Path) -> Path:
+    directory = _protected_output(resource_root, base_root, output, "reference output")
     for module in (*LUA_CONSUMERS, *LUA_TABLES):
         target = directory / (module + ".lua")
-        apk_directory.separate_output(resource_root, target, "reference output")
+        _protected_output(resource_root, base_root, target, "reference output")
     return directory
 
 
-def _prepare_reference(stage: Path, output: Path) -> int:
+def _prepare_reference(stage: Path, output: Path, *, base_root: Path | None = None) -> int:
     from .patch_packed_login import ORIGINAL_SHA256
 
-    output = _reference_output(apk_directory.checked_path(stage.parent), output)
+    resource_root = apk_directory.checked_path(stage.parent)
+    base_root = apk_directory.checked_path(inputs.base_root() if base_root is None else base_root)
+    output = _reference_output(resource_root, base_root, output)
     selected = _read_reference_bundle(stage / inputs.LOGIN_BUNDLE, ORIGINAL_SHA256, LUA_CONSUMERS)
     selected.update(_read_reference_bundle(stage / LUA_CONFIG_BUNDLE, LUA_CONFIG_SHA256, LUA_TABLES))
+    output = _reference_output(resource_root, base_root, output)
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".reference-", dir=output.parent) as directory:
         for name, payload in selected.items():
             pending = Path(directory) / name
             pending.write_bytes(payload)
-            os.replace(pending, output / name)
+            target = _protected_output(resource_root, base_root, output / name, "reference output")
+            os.replace(pending, target)
     return len(selected)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resource-root", type=Path, default=inputs.resource_root())
+    parser.add_argument("--base-root", type=Path, default=inputs.base_root(),
+                        help="program directory containing the fixed APK manifest")
     parser.add_argument("--cache-root", type=Path, default=inputs.CACHE_ROOT)
     args = parser.parse_args()
     try:
         resource_root = apk_directory.checked_path(args.resource_root)
-        _reference_output(resource_root, inputs.REFERENCE_ROOT)
-        apk = _prepare_inputs(resource_root, args.cache_root)
-        count = _prepare_reference(resource_root / inputs.FROZEN_STAGE, inputs.REFERENCE_ROOT)
+        base_root = apk_directory.checked_path(args.base_root)
+        _reference_output(resource_root, base_root, inputs.REFERENCE_ROOT)
+        apk = _prepare_inputs(resource_root, args.cache_root, base_root=base_root)
+        count = _prepare_reference(resource_root / inputs.FROZEN_STAGE, inputs.REFERENCE_ROOT, base_root=base_root)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(f"Verified fixed resources: {args.resource_root}")

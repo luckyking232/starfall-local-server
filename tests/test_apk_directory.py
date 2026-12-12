@@ -140,6 +140,238 @@ def test_exact_roundtrip_from_real_logical_files_without_original(tmp_path, mini
     assert rebuilt.read_bytes() == oracle
 
 
+@pytest.fixture
+def split_miniature(tmp_path, miniature):
+    apk_directory, manifest, identity = export_fixture(tmp_path, miniature)
+    source, oracle, _ = miniature
+    source.unlink()
+    assets = tmp_path / "resource-base"
+    (assets / "apk").mkdir(parents=True)
+    (manifest.parent / "apk/assets").rename(assets / "apk/assets")
+    (manifest.parent / "bundles").rename(assets / "bundles")
+    manifest_bytes = manifest.read_bytes()
+    return apk_directory, manifest, assets, oracle, {
+        "expected_identity": identity,
+        "expected_manifest_identity": (len(manifest_bytes), sha(manifest_bytes)),
+        "asset_root": assets,
+    }
+
+
+def test_split_roots_roundtrip_to_original_bytes(tmp_path, split_miniature):
+    codec, manifest, _, oracle, options = split_miniature
+    pin = options["expected_manifest_identity"]
+    parsed = codec.read_manifest(manifest, expected_manifest_identity=pin)
+    assert codec.input_inventory(manifest, expected_manifest_identity=pin) == {
+        row["path"]: (row["size"], row["sha256"]) for row in parsed["files"]
+    }
+    assert codec.verify_directory(manifest, **options) == parsed
+    rebuilt = tmp_path / "rebuilt.apk"
+    assert codec.restore_apk(manifest, rebuilt, **options) == parsed
+    assert rebuilt.read_bytes() == oracle
+
+
+@pytest.mark.parametrize(("relative", "expected"), [
+    ("apk/assets/PlayerAssets/playerassets.json", True),
+    ("bundles/ab/value.bundle", True),
+    ("apk/classes.dex", False),
+    ("metadata/headers.bin", False),
+    ("apk/assets-extra/name.bin", False),
+    ("apk/Assets/name.bin", False),
+    ("apk/lib/bundles/value.bundle", False),
+    ("manifest.json", False),
+])
+def test_asset_input_uses_fixed_logical_prefixes(relative, expected):
+    from tools import apk_directory
+
+    assert apk_directory.asset_input(relative) is expected
+
+
+@pytest.mark.parametrize("relative", ["assets/mixed.bin", "Assets/mixed.bin", "ASSETS/mixed.bin"])
+def test_split_tree_requires_exact_asset_prefix_spelling(tmp_path, relative):
+    from tools import apk_directory
+
+    original = tmp_path / "original.apk"
+    oracle, _ = fixture_zip([(relative, zipfile.ZIP_STORED, b"fixture")])
+    original.write_bytes(oracle)
+    primary, assets = tmp_path / "primary", tmp_path / "assets"
+    apk_directory.export_apk(original, primary)
+    apk_directory.verify_directory(primary / "manifest.json")
+    (assets / "apk").mkdir(parents=True)
+    (primary / "apk" / Path(relative).parent).rename(assets / "apk" / Path(relative).parent)
+    (primary / "apk").rmdir()
+    if relative.startswith("assets/"):
+        apk_directory.verify_directory(primary / "manifest.json", asset_root=assets)
+    else:
+        with pytest.raises(ValueError, match="case|prefix"):
+            apk_directory.verify_directory(primary / "manifest.json", asset_root=assets)
+
+
+@pytest.mark.parametrize(("side", "damage"), [
+    (side, damage)
+    for side in ("primary", "asset")
+    for damage in ("missing", "corrupt", "wrong root", "duplicate", "extra")
+])
+def test_split_roots_reject_damaged_or_misplaced_inputs(tmp_path, split_miniature, side, damage):
+    codec, manifest, assets, _, options = split_miniature
+    primary = manifest.parent
+    if side == "primary":
+        root, other, relative = primary, assets, "apk/readme.bin"
+    else:
+        root, other, relative = assets, primary, "apk/assets/PlayerAssets/versions.json"
+    path = root / relative
+    if damage == "missing":
+        path.unlink()
+    elif damage == "corrupt":
+        data = path.read_bytes()
+        path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+    elif damage in ("wrong root", "duplicate"):
+        displaced = other / relative
+        displaced.parent.mkdir(parents=True, exist_ok=True)
+        if damage == "wrong root":
+            path.rename(displaced)
+        else:
+            displaced.write_bytes(path.read_bytes())
+    else:
+        (root / "unlisted.bin").write_bytes(b"extra")
+
+    output = tmp_path / "rejected.apk"
+    match = {"missing": "missing", "corrupt": "identity mismatch|catalog", "wrong root": "missing|unlisted",
+             "duplicate": "unlisted", "extra": "unlisted"}[damage]
+    with pytest.raises(ValueError, match=match):
+        codec.verify_directory(manifest, **options)
+    with pytest.raises(ValueError, match=match):
+        codec.restore_apk(manifest, output, **options)
+    assert not output.exists()
+    assert not list(tmp_path.glob(".apk-directory-*"))
+
+
+@pytest.mark.parametrize(("side", "pattern"), [
+    ("primary", "metadata/local-header-records.bin"),
+    ("primary", "metadata/signing-and-central-directory.bin"),
+    ("asset", "apk/assets/**/playerassets.json"),
+    ("asset", "apk/assets/**/test_*.json"),
+    ("asset", "apk/assets/**/*.bundle"),
+    ("asset", "bundles/**/*.bundle"),
+])
+def test_split_roots_verify_each_source_payload(tmp_path, split_miniature, side, pattern):
+    codec, manifest, assets, _, options = split_miniature
+    path = next((manifest.parent if side == "primary" else assets).glob(pattern))
+    data = path.read_bytes()
+    path.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    output = tmp_path / "rejected.apk"
+    with pytest.raises(ValueError, match="identity mismatch|header mismatch"):
+        codec.restore_apk(manifest, output, **options)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("api", ["read_manifest", "input_inventory", "verify_directory", "restore_apk"])
+def test_manifest_identity_is_checked_before_parsing(tmp_path, split_miniature, api):
+    codec, manifest, _, _, options = split_miniature
+    data = manifest.read_bytes()
+    manifest.write_bytes(b"!" + data[1:])
+    output = tmp_path / "rejected.apk"
+    kwargs = options if api in ("verify_directory", "restore_apk") else {
+        "expected_manifest_identity": options["expected_manifest_identity"],
+    }
+    args = (manifest, output) if api == "restore_apk" else (manifest,)
+    with pytest.raises(ValueError, match="manifest identity"):
+        getattr(codec, api)(*args, **kwargs)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("root", ["same", "ancestor", "descendant"])
+def test_split_roots_must_be_disjoint(split_miniature, root):
+    codec, manifest, _, _, options = split_miniature
+    primary = manifest.parent
+    with pytest.raises(ValueError, match="overlap"):
+        codec.verify_directory(manifest, **dict(options, asset_root={
+            "same": primary, "ancestor": primary.parent, "descendant": primary / "apk",
+        }[root]))
+
+
+@pytest.mark.parametrize(("side", "location"), [
+    ("primary", "root"), ("primary", "descendant"), ("asset", "root"), ("asset", "descendant"),
+    ("primary", "ancestor"),
+])
+def test_split_restore_protects_both_input_roots(split_miniature, side, location):
+    codec, manifest, assets, _, options = split_miniature
+    root = manifest.parent if side == "primary" else assets
+    output = {"root": root, "descendant": root / "new" / "restored.apk", "ancestor": root.parent}[location]
+    with pytest.raises(ValueError, match="overlap"):
+        codec.restore_apk(manifest, output, **options)
+    assert not (root / "new").exists()
+
+
+def test_split_restore_keeps_existing_output(tmp_path, split_miniature):
+    codec, manifest, _, _, options = split_miniature
+    output = tmp_path / "existing.apk"
+    output.write_bytes(b"existing file")
+    with pytest.raises(FileExistsError, match="already exists"):
+        codec.restore_apk(manifest, output, **options)
+    assert output.read_bytes() == b"existing file"
+
+
+def directory_redirect(link, destination):
+    try:
+        if os.name == "nt":
+            from _winapi import CreateJunction
+
+            CreateJunction(str(destination), str(link))
+        else:
+            link.symlink_to(destination, target_is_directory=True)
+    except (OSError, NotImplementedError) as error:
+        pytest.skip(f"this environment cannot create directory redirects ({error})")
+
+
+@pytest.mark.parametrize("side", ["primary", "asset", "asset member"])
+def test_split_roots_reject_redirects(tmp_path, split_miniature, side):
+    codec, manifest, assets, _, options = split_miniature
+    if side == "asset member":
+        path = assets / "bundles"
+        moved = tmp_path / "moved"
+        path.rename(moved)
+        link, destination = path, moved
+    else:
+        link, destination = tmp_path / "alias", manifest.parent if side == "primary" else assets
+    directory_redirect(link, destination)
+    if side == "primary":
+        manifest = link / manifest.name
+    elif side == "asset":
+        options = dict(options, asset_root=link)
+    with pytest.raises(ValueError, match="redirected path"):
+        codec.verify_directory(manifest, **options)
+
+
+@pytest.mark.parametrize("side", ["primary", "asset"])
+def test_split_restore_rejects_redirect_created_during_replay(tmp_path, split_miniature, monkeypatch, side):
+    codec, manifest, assets, _, options = split_miniature
+    output = tmp_path / "restored.apk"
+    root = manifest.parent if side == "primary" else assets
+    replay = codec._replay
+    inputs = {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+    def replay_with_redirect(*args, **kwargs):
+        replay(*args, **kwargs)
+        directory_redirect(output, root)
+
+    monkeypatch.setattr(codec, "_replay", replay_with_redirect)
+    with pytest.raises(ValueError, match="APK output.*redirected path"):
+        codec.restore_apk(manifest, output, **options)
+    assert output.samefile(root)
+    assert {path: path.read_bytes() for path in root.rglob("*") if path.is_file()} == inputs
+    assert not list(tmp_path.glob(".apk-directory-*"))
+
+
+def test_split_restore_cli_passes_asset_root(tmp_path, split_miniature, monkeypatch):
+    codec, manifest, assets, oracle, options = split_miniature
+    output = tmp_path / "restored.apk"
+    monkeypatch.setattr(codec.project_inputs, "APK_IDENTITY", options["expected_identity"])
+    monkeypatch.setattr(sys, "argv", ["apk_directory", "restore", "--manifest", str(manifest),
+                                    "--asset-root", str(assets), "--output", str(output)])
+    codec.main()
+    assert output.read_bytes() == oracle
+
+
 @pytest.mark.parametrize("path", ["/outside", "C:/outside", "apk/../outside", "apk//x", "apk/./x", "apk\\x",
                                   "apk/NUL.txt", "apk/name.", "apk/name ", "apk/README.bin", "APK/other"])
 def test_manifest_rejects_malformed_and_aliased_paths(tmp_path, miniature, path):
@@ -236,6 +468,25 @@ def test_restore_rejects_windows_alias_of_input_ancestor(tmp_path, miniature, sp
     with pytest.raises(ValueError, match="overlap|outside"):
         apk_directory.restore_apk(manifest, alias / "overlap.apk", expected_identity=identity)
     assert set(tree.rglob("*")) == original_paths
+
+
+@pytest.mark.skipif(os.name != "nt", reason="uses Windows path aliases")
+@pytest.mark.parametrize("spelling", ["trailing dot", "trailing space", "extended prefix"])
+def test_split_restore_rejects_windows_alias_of_asset_root(split_miniature, spelling):
+    codec, manifest, assets, _, options = split_miniature
+    alias = windows_alias(assets, spelling)
+    with pytest.raises(ValueError, match="overlap"):
+        codec.restore_apk(manifest, alias / "overlap.apk", **options)
+    assert not (assets / "overlap.apk").exists()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="uses Windows path aliases")
+@pytest.mark.parametrize("spelling", ["trailing dot", "trailing space", "extended prefix"])
+def test_split_roots_reject_windows_alias_of_primary_root(split_miniature, spelling):
+    codec, manifest, _, _, options = split_miniature
+    alias = windows_alias(manifest.parent, spelling)
+    with pytest.raises(ValueError, match="overlap"):
+        codec.verify_directory(manifest, **dict(options, asset_root=alias))
 
 
 @pytest.mark.skipif(os.name != "nt", reason="uses Windows path aliases")

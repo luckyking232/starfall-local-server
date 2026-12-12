@@ -41,6 +41,11 @@ EOCD = struct.Struct("<4s4H2IH")
 ZIP_FIELDS = ("path", "flags", "method", "crc32", "compressedSize", "size", "headerOffset")
 
 
+def asset_input(relative: str) -> bool:
+    """Identify logical APK inputs assigned to the separate asset tree."""
+    return relative.startswith(("apk/assets/", "bundles/"))
+
+
 def relative_parts(value: object) -> list[str]:
     """Validate paths that will also be materialized on case-insensitive filesystems."""
     if not isinstance(value, str) or not value or len(value) > 4096:
@@ -341,7 +346,9 @@ def _validate_manifest(value) -> dict[str, tuple[int, str]]:
     return _file_rows(value, source_size)
 
 
-def _load_manifest(path: Path) -> tuple[Path, dict, dict]:
+def _load_manifest(
+    path: Path, *, expected_manifest_identity: tuple[int, str] | None = None,
+) -> tuple[Path, dict, dict]:
     path = checked_path(path)
     if _regular(path).st_size > MAX_MANIFEST:
         raise ValueError("APK directory manifest exceeds the size limit")
@@ -349,18 +356,24 @@ def _load_manifest(path: Path) -> tuple[Path, dict, dict]:
         data = stream.read(MAX_MANIFEST + 1)
     if len(data) > MAX_MANIFEST:
         raise ValueError("APK directory manifest exceeds the size limit")
+    if expected_manifest_identity is not None:
+        identity = len(data), hashlib.sha256(data).hexdigest()
+        if identity != expected_manifest_identity:
+            raise ValueError(f"APK directory manifest identity mismatch: {identity[0]} bytes, SHA-256 {identity[1]}")
     value = _json(data)
     return path, value, _validate_manifest(value)
 
 
-def read_manifest(manifest_path: Path) -> dict:
+def read_manifest(manifest_path: Path, *, expected_manifest_identity: tuple[int, str] | None = None) -> dict:
     """Read and validate manifest structure without reading logical inputs."""
-    return _load_manifest(manifest_path)[1]
+    return _load_manifest(manifest_path, expected_manifest_identity=expected_manifest_identity)[1]
 
 
-def input_inventory(manifest_path: Path) -> dict[str, tuple[int, str]]:
+def input_inventory(
+    manifest_path: Path, *, expected_manifest_identity: tuple[int, str] | None = None,
+) -> dict[str, tuple[int, str]]:
     """Return declared input identities, excluding the manifest itself."""
-    return _load_manifest(manifest_path)[2]
+    return _load_manifest(manifest_path, expected_manifest_identity=expected_manifest_identity)[2]
 
 
 def _read_exact(stream, length: int) -> bytes:
@@ -741,8 +754,8 @@ def export_apk(source: Path, output_dir: Path, *, expected_identity: tuple[int, 
     return value
 
 
-def _input_bytes(root: Path, path: str, identity: tuple[int, str]) -> bytes:
-    file = root / path
+def _input_bytes(paths: dict[str, Path], path: str, identity: tuple[int, str]) -> bytes:
+    file = paths[path]
     if identity[0] > MAX_METADATA or _regular(file).st_size != identity[0]:
         raise ValueError(f"input size mismatch or metadata limit exceeded: {path}")
     with file.open("rb") as stream:
@@ -777,8 +790,9 @@ def _payload_paths(entry: dict, value: dict):
         yield f"apk/{entry['path']}", None
 
 
-def _checked_file_blocks(root: Path, path: str, identity: tuple[int, str], bundle: dict | None, video: dict | None):
-    file = root / path
+def _checked_file_blocks(paths: dict[str, Path], path: str, identity: tuple[int, str],
+                         bundle: dict | None, video: dict | None):
+    file = paths[path]
     if _regular(file).st_size != identity[0]:
         raise ValueError(f"input size mismatch: {path}")
     sha = hashlib.sha256()
@@ -800,7 +814,7 @@ def _checked_file_blocks(root: Path, path: str, identity: tuple[int, str], bundl
             raise ValueError(f"input MD5 mismatch: {path}")
 
 
-def _replay_payload(root: Path, entry: dict, value: dict, files: dict, video: dict | None, emit) -> None:
+def _replay_payload(paths: dict[str, Path], entry: dict, value: dict, files: dict, video: dict | None, emit) -> None:
     name = entry["path"]
     compressor = _compressor() if entry["method"] == zipfile.ZIP_DEFLATED else None
     logical, compressed = hashlib.sha256(), hashlib.sha256()
@@ -815,7 +829,7 @@ def _replay_payload(root: Path, entry: dict, value: dict, files: dict, video: di
         emit(data)
 
     for relative, bundle in _payload_paths(entry, value):
-        for data in _checked_file_blocks(root, relative, files[relative], bundle, video):
+        for data in _checked_file_blocks(paths, relative, files[relative], bundle, video):
             logical.update(data)
             crc = zlib.crc32(data, crc)
             if compressor is None:
@@ -829,7 +843,7 @@ def _replay_payload(root: Path, entry: dict, value: dict, files: dict, video: di
         _check_deflate(name, (packed, compressed.hexdigest()), (entry["compressedSize"], entry["compressedSha256"]))
 
 
-def _replay(root: Path, value: dict, files: dict, headers: bytes, tail: bytes, output=None) -> None:
+def _replay(paths: dict[str, Path], value: dict, files: dict, headers: bytes, tail: bytes, output=None) -> None:
     source_size, original_sha = _identity(value["source"])
     position = 0
     full = hashlib.sha256()
@@ -850,19 +864,19 @@ def _replay(root: Path, value: dict, files: dict, headers: bytes, tail: bytes, o
         next_meta = meta_position + entry["dataOffset"] - position
         emit(headers[meta_position:next_meta])
         meta_position = next_meta
-        _replay_payload(root, entry, value, files, videos.get(entry["path"]), emit)
+        _replay_payload(paths, entry, value, files, videos.get(entry["path"]), emit)
     emit(tail)
     if (position, full.hexdigest()) != (source_size, original_sha):
         raise ValueError(f"restored APK identity mismatch (zlib {zlib.ZLIB_RUNTIME_VERSION}): "
                          f"expected {source_size} bytes / {original_sha}, got {position} bytes / {full.hexdigest()}")
 
 
-def _verify_player_assets(root: Path, volume: dict, entries: list[dict], files: dict) -> None:
+def _verify_player_assets(paths: dict[str, Path], volume: dict, entries: list[dict], files: dict) -> None:
     def read_entry(name: str) -> bytes:
         path = f"apk/{name}"
         if path not in files:
             raise ValueError(f"missing original PlayerAssets catalog or index input: {name}")
-        return _input_bytes(root, path, files[path])
+        return _input_bytes(paths, path, files[path])
 
     original = _player_assets(read_entry, {entry["path"]: entry for entry in entries})
     # SHA-256 is produced during export. The original catalog supplies each MD5.
@@ -872,40 +886,78 @@ def _verify_player_assets(root: Path, volume: dict, entries: list[dict], files: 
         raise ValueError("bundle and external video mapping does not match the original PlayerAssets catalog and index")
 
 
-def _verified_inputs(path: Path, value: dict, files: dict) -> tuple[bytes, bytes]:
-    verify_tree(path.parent, {path.name, *files})
-    headers = _input_bytes(path.parent, METADATA["localHeaders"], files[METADATA["localHeaders"]])
-    tail = _input_bytes(path.parent, METADATA["tail"], files[METADATA["tail"]])
+def _input_roots(path: Path, asset_root: Path | None) -> tuple[Path, ...]:
+    if asset_root is None:
+        return (path.parent,)
+    assets = separate_output(path.parent, asset_root, "APK asset root")
+    if not assets.is_dir():
+        raise ValueError(f"APK asset root must be a directory: {assets}")
+    return path.parent, assets
+
+
+def _bind_inputs(path: Path, roots: tuple[Path, ...], files: dict) -> dict[str, Path]:
+    if len(roots) == 1:
+        verify_tree(path.parent, {path.name, *files})
+        return {name: path.parent / name for name in files}
+
+    primary, assets = roots
+    asset_files = {name for name in files if asset_input(name)}
+    primary_files = files.keys() - asset_files
+    for name in primary_files:
+        if asset_input(name.casefold()):
+            raise ValueError(f"case alias of a split APK asset prefix: {name}")
+    verify_tree(primary, {path.name, *primary_files}, label="APK primary input")
+    verify_tree(assets, asset_files, label="APK asset input")
+    return {name: (assets if name in asset_files else primary) / name for name in files}
+
+
+def _verified_inputs(paths: dict[str, Path], value: dict, files: dict) -> tuple[bytes, bytes]:
+    headers = _input_bytes(paths, METADATA["localHeaders"], files[METADATA["localHeaders"]])
+    tail = _input_bytes(paths, METADATA["tail"], files[METADATA["tail"]])
     _validate_container(value["entries"], headers, tail, value["source"]["size"])
     if value["bundleVolume"] is not None:
-        _verify_player_assets(path.parent, value["bundleVolume"], value["entries"], files)
+        _verify_player_assets(paths, value["bundleVolume"], value["entries"], files)
     return headers, tail
 
 
-def verify_directory(manifest_path: Path, *, expected_identity: tuple[int, str] | None = None) -> dict:
+def verify_directory(
+    manifest_path: Path, *, expected_identity: tuple[int, str] | None = None,
+    asset_root: Path | None = None, expected_manifest_identity: tuple[int, str] | None = None,
+) -> dict:
     """Verify every input, compressed stream and the identity of the reconstructed APK."""
-    path, value, files = _load_manifest(manifest_path)
+    path, value, files = _load_manifest(manifest_path, expected_manifest_identity=expected_manifest_identity)
     _check_identity(_identity(value["source"]), expected_identity)
-    headers, tail = _verified_inputs(path, value, files)
-    _replay(path.parent, value, files, headers, tail)
+    paths = _bind_inputs(path, _input_roots(path, asset_root), files)
+    headers, tail = _verified_inputs(paths, value, files)
+    _replay(paths, value, files, headers, tail)
     return value
 
 
-def restore_apk(manifest_path: Path, output: Path, *, expected_identity: tuple[int, str] | None = None) -> dict:
+def _apk_output(roots: tuple[Path, ...], output: Path) -> Path:
+    for root in roots:
+        output = separate_output(root, output, "APK output")
+    return output
+
+
+def restore_apk(
+    manifest_path: Path, output: Path, *, expected_identity: tuple[int, str] | None = None,
+    asset_root: Path | None = None, expected_manifest_identity: tuple[int, str] | None = None,
+) -> dict:
     """Atomically publish the verified APK to a new file without replacing any output."""
-    path, value, files = _load_manifest(manifest_path)
+    path, value, files = _load_manifest(manifest_path, expected_manifest_identity=expected_manifest_identity)
     _check_identity(_identity(value["source"]), expected_identity)
-    output = separate_output(path.parent, output, "APK output")
-    if output.exists():
-        raise FileExistsError(f"APK output already exists: {output}")
-    headers, tail = _verified_inputs(path, value, files)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".apk-directory-", dir=output.parent) as scratch:
+    roots = _input_roots(path, asset_root)
+    target = _apk_output(roots, output)
+    if target.exists():
+        raise FileExistsError(f"APK output already exists: {target}")
+    paths = _bind_inputs(path, roots, files)
+    headers, tail = _verified_inputs(paths, value, files)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".apk-directory-", dir=target.parent) as scratch:
         pending = Path(scratch) / "apk"
         with pending.open("wb") as stream:
-            _replay(path.parent, value, files, headers, tail, output=stream)
-        output = separate_output(path.parent, output, "APK output")
-        _publish_new_file(pending, output)
+            _replay(paths, value, files, headers, tail, output=stream)
+        _publish_new_file(pending, _apk_output(roots, output))
     return value
 
 
@@ -917,13 +969,15 @@ def main() -> None:
     export.add_argument("--output-dir", required=True, type=Path)
     restore = commands.add_parser("restore", help="restore the exact fixed official APK from a directory")
     restore.add_argument("--manifest", required=True, type=Path)
+    restore.add_argument("--asset-root", type=Path, help="separate directory containing apk/assets and bundles")
     restore.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     try:
         if args.command == "export":
             result = export_apk(args.source, args.output_dir, expected_identity=project_inputs.APK_IDENTITY)
         else:
-            result = restore_apk(args.manifest, args.output, expected_identity=project_inputs.APK_IDENTITY)
+            result = restore_apk(args.manifest, args.output, expected_identity=project_inputs.APK_IDENTITY,
+                                 asset_root=args.asset_root)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(f"Official APK: {result['source']['size']} bytes, SHA-256 {result['source']['sha256']}")

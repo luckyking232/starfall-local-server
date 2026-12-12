@@ -4,7 +4,15 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from pathlib import Path
+import sys
+import tempfile
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools import apk_directory, project_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -78,9 +86,25 @@ def main() -> None:
     parser.add_argument("--seed", type=Path, default=ROOT / "config/local-seed.json")
     parser.add_argument("--output", type=Path, default=ROOT / ".local/packed-build/standalone.lua")
     args = parser.parse_args()
-    payload = compose(args.runtime, args.seed)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(payload)
+    roots = (project_inputs.base_root(), project_inputs.BASE_ROOT,
+             project_inputs.resource_root(), ROOT / "resources/game")
+
+    def runtime_output(path: Path) -> Path:
+        for root in dict.fromkeys(roots):
+            path = apk_directory.separate_output(apk_directory.checked_path(root), path, "runtime output")
+        return path
+
+    try:
+        output = runtime_output(args.output)
+        payload = compose(args.runtime, args.seed)
+        output = runtime_output(output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".runtime-", dir=output.parent) as directory:
+            temporary = Path(directory) / output.name
+            temporary.write_bytes(payload)
+            os.replace(temporary, runtime_output(output))
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"{parser.prog}: {error}\n")
     print(f"Composed {len(payload)} bytes: {args.output}")
 
 

@@ -61,6 +61,7 @@ jobs:
           tests/test_build_packed.py::test_login_stub_stays_in_the_textasset_slot
           tests/test_build_packed.py::test_packed_cli_keeps_outputs_outside_fixed_resources
           tests/test_build_packed.py::test_packed_cli_emits_stub_in_output_parent_of_resources
+          tests/test_build_packed.py::test_packed_cli_protects_the_program_base
 
       - name: Check and build the static progress site
         run: |

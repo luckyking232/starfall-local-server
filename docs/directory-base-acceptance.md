@@ -1,6 +1,6 @@
 # 目录化底包与进度页接入验收
 
-2026-12-12。官方底包已由固定分段改为真实目录输入：保留原 APK 文件、完整 Unity bundle 和小型容器元数据，再无损重建原包。游戏构建与运行路线保持，重建后的单机 APK 与此前验收包整包一致。公开进度页分别登记实现、宿主检查和设备结果。
+2026-12-12。本页记录分仓前从固定分段切换到真实目录输入时的验收。该版从原 APK 文件、完整 Unity bundle 和小型容器元数据无损重建原包，生成的单机 APK 与此前验收包整包一致。公开进度页分别登记实现、宿主检查和设备结果。当前布局与命令见[底包分仓验收](base-program-migration-acceptance.md)和[构建手册](build.md)。
 
 ## 固定复现基线
 
@@ -12,7 +12,20 @@
 | 总清单 | schema 2，SHA-256 `65bd54bf56316b7e4c5e77db271799e6db7a4b3e92aac7cb3263ff1f7f220cf3` |
 | 底包目录清单 | `apk-directory-v1`，SHA-256 `34ead8158c3558d6576207f0236ffbfa54ed26af7efba32acc9beb3636ee3f93` |
 
-固定源码标签保留实际构建输入版本，不依赖临时功能分支存续。标签中的 APK 构建源码与本轮集成版本相同；之后的进度证据、说明和站点图标更新不改变 APK。完整克隆、准备、签名和 PR 命令见[开发者手册](developer-guide.md)。
+固定源码标签保留当时的构建源码和资源引用。可在新的检出中执行以下命令，随后使用该标签内的 `docs/developer-guide.md` 和 `docs/build.md` 准备、构建与签名。
+
+```powershell
+git clone https://github.com/luckyking232/starfall-standalone.git starfall-directory-baseline
+if ($LASTEXITCODE) { throw 'source clone failed' }
+Set-Location starfall-directory-baseline -ErrorAction Stop
+git fetch origin tag directory-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'fixed source tag fetch failed' }
+git switch --detach directory-baseline-2026-12-12
+if ($LASTEXITCODE) { throw 'fixed source checkout failed' }
+git submodule update --init --recursive --depth 1
+if ($LASTEXITCODE) { throw 'fixed resource checkout failed' }
+git -C resources/game rev-parse HEAD
+```
 
 | 产物 | 字节数 | SHA-256 |
 | --- | ---: | --- |
