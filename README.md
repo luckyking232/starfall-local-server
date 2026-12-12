@@ -8,6 +8,8 @@
 
 **第一次参与开发请从[新开发者完整流程](docs/developer-guide.md)开始**，其中包含 Windows 命令、固定版本复现、资源准备、打包签名、MuMu 安装及两种权限模式的 PR 步骤。
 
+准备认领功能时查看[开发任务清单](docs/development-tasks.md)：按依赖列出缺失系统、子功能和完成标准，配有[联动验收用例](docs/system-acceptance.md)及[原版依据与现状](docs/system-evidence.md)。负责人由参与者自行认领；清单中的待开发项不代表当前 APK 已支持。
+
 完整构建需要约 4.35 GB 原始输入。资源子模块保存官方底包展开后的真实文件、完整 bundle、容器元数据和固定增量文件；准备工具逐项校验后，重建出与原件逐字节一致的官方底包。打包器以该底包为输入，生成独立的单机 APK。
 
 先安装 Python 3.13。下面快速命令使用 Bash；Windows 请用[完整流程](docs/developer-guide.md)中的 PowerShell 命令，直接调用虚拟环境，无需激活脚本。
